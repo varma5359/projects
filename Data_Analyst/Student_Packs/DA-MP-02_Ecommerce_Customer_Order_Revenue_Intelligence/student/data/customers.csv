@@ -1,0 +1,13 @@
+customer_id,signup_date,city,customer_segment
+C001,2025-01-12,Hyderabad,New
+C002,2025-01-18,Bengaluru,Returning
+C003,2025-02-02,Chennai,New
+C004,2025-02-15,Pune,Returning
+C005,2025-03-01,Hyderabad,Returning
+C006,2025-03-14,Mumbai,New
+C007,2025-04-08,Delhi,Returning
+C008,2025-04-22,Bengaluru,New
+C009,2025-05-09,Chennai,Returning
+C010,2025-05-28,Hyderabad,New
+C011,2025-06-11,Pune,Returning
+C012,2025-06-26,Mumbai,New
