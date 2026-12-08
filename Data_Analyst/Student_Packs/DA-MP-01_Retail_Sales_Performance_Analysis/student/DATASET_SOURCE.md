@@ -1,0 +1,3 @@
+# Dataset source and application integration
+
+The canonical Retail Sales Performance Analysis dataset is the one already served by the TechPhile.ai Project 01 student workspace. This repository intentionally does not generate a second dataset or silently replace the canonical application data. When integrating this pack, copy or reference the existing approved student dataset from the application workspace into its protected student-resource location. Preserve the raw file and the existing project cleaning assumptions. If the application owner wants a standalone public copy, export the exact approved student CSV from the application and commit that file separately after verifying its checksum and row-level contents.
