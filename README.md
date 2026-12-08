@@ -1,37 +1,36 @@
-# TechPhile.ai — Data Analyst Portfolio Projects
+# TechPhile.ai — Major Portfolio Project Catalogue
 
-Five independent, resume-oriented projects for beginner and early-career Data Analysts. Each project is designed to be completed and explained independently; students do not need to combine them into one mega-project.
+This public repository contains student-facing specifications for the ten TechPhile.ai career roles.
 
-## Project catalogue
+## Portfolio quality standard
 
-| ID | Project | Primary tools | Portfolio evidence |
-|---|---|---|---|
-| DA-MP-01 | Retail Sales Performance Analysis | Excel | Clean workbook, KPI analysis, PivotTables and dashboard |
-| DA-MP-02 | E-Commerce Customer, Orders and Revenue Intelligence | MySQL / SQL | Relational schema, analytical SQL and customer/product insights |
-| DA-MP-03 | Customer Segmentation and Purchasing Behaviour | Python, Pandas | Reproducible notebook, RFM features and segment profiles |
-| DA-MP-04 | HR Attrition and Workforce Analytics | SQL, Excel, Power BI | Metric definitions, SQL analysis and privacy-aware dashboard |
-| DA-MP-05 | Marketing Campaign Performance and Experiment Analysis | SQL, Python, Power BI | Funnel analysis, campaign dashboard and A/B test memo |
+A project is resume-worthy only when the student can demonstrate a working artifact, reproduce the implementation, explain architecture and trade-offs, show appropriate tests/evaluation, discuss limitations and support every resume metric with their own evidence. A project title or tutorial completion alone is not resume evidence.
 
-## Learning model
+## Career catalogue
 
-Students BUILD the analysis. Student materials provide the business problem, synthetic data, requirements, tasks, hints and submission checklists. They must create their own calculations, queries, notebook, dashboard and recommendations.
+| Folder | Career role | Major projects |
+|---|---|---:|
+| [01_Data_Analyst](Data_Analyst/README.md) | Data Analyst | 5 |
+| [02_Business_Analyst](02_Business_Analyst/README.md) | Business Analyst | 5 |
+| [03_Backend_Developer](03_Backend_Developer/README.md) | Backend Developer | 5 |
+| [04_Data_Science](04_Data_Science/README.md) | Data Science | 5 |
+| [05_Data_Engineer](05_Data_Engineer/README.md) | Data Engineer | 5 |
+| [06_Forward_Deployed_Engineer](06_Forward_Deployed_Engineer/README.md) | Forward Deployed Engineer | 5 |
+| [07_GenAI_Agentic_AI_Developer](07_GenAI_Agentic_AI_Developer/README.md) | GenAI / Agentic AI Developer | 5 |
+| [08_MLOps_LLMOps_Engineer](08_MLOps_LLMOps_Engineer/README.md) | MLOps / LLMOps Engineer | 5 |
+| [09_AI_Engineer](09_AI_Engineer/README.md) | AI Engineer | 5 |
+| [10_Machine_Learning_Engineer](10_Machine_Learning_Engineer/README.md) | Machine Learning Engineer | 5 |
 
-Every project should result in:
-- a working technical artifact;
-- a documented and reproducible analysis;
-- at least three evidence-backed findings;
-- at least two measurable recommendations;
-- limitations and a follow-up data request; and
-- interview-ready evidence of the student's own work.
+**Total: 10 roles and 50 independent major projects.** Data Analyst already has its catalogue and student starter resources. This branch adds the 45 project specifications for the other nine roles.
 
-## Security boundary
+## What these files are
 
-This repository is public. It contains student-facing material only. **Do not commit trainer solutions, answer keys, reference dashboards, expected numeric outputs, grading keys or confidential teaching notes here.** Store Trainer Packs in a private repository or protected application storage with server-side authorization on every page and download.
+Each role README defines five project briefs with business context, build scope, deliverables and resume-evidence guardrails. These are reviewed project specifications, not claims that complete application workspaces, datasets or trainer solutions have been implemented.
+
+## Public/private boundary
+
+This repository is public. Do not commit trainer solutions, answer keys, reference dashboards, confidential grading keys, credentials, customer information or private teaching notes. Keep Trainer Packs in private storage with server-side authorization.
 
 ## Data and resume integrity
 
-All supplied datasets are synthetic. Students must not describe synthetic findings as real client impact. Resume bullets must be based on the student's own completed and reviewed work, with verified metrics only.
-
-## Project 01 integration note
-
-The existing TechPhile Project 01 was previously built around a specific 184-row dataset and its own trainer workbook. This repository contains the project specification and integration checklist, not a replacement dataset. Preserve and reuse the existing Project 01 source files when integrating it into the application; do not silently substitute a different dataset.
+Use synthetic, licensed or appropriately public datasets. Label synthetic data clearly. Never invent client impact, production scale, model accuracy, savings or business outcomes. Resume claims must reflect verified student work.
