@@ -1,0 +1,17 @@
+order_id,customer_id,order_date,order_status,payment_method
+O5001,C001,2025-07-01,delivered,UPI
+O5002,C002,2025-07-02,delivered,Card
+O5003,C003,2025-07-03,cancelled,UPI
+O5004,C001,2025-07-08,delivered,Card
+O5005,C004,2025-07-11,returned,Card
+O5006,C005,2025-07-14,delivered,UPI
+O5007,C006,2025-07-19,delivered,NetBanking
+O5008,C007,2025-07-21,processing,UPI
+O5009,C008,2025-08-02,delivered,Card
+O5010,C009,2025-08-05,delivered,UPI
+O5011,C010,2025-08-08,delivered,Card
+O5012,C002,2025-08-13,delivered,UPI
+O5013,C011,2025-08-17,cancelled,Card
+O5014,C012,2025-08-22,delivered,NetBanking
+O5015,C005,2025-08-29,delivered,UPI
+O5016,C003,2025-09-04,delivered,Card

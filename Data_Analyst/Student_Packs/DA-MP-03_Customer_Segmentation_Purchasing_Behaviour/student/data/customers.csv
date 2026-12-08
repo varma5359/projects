@@ -1,0 +1,16 @@
+customer_id,signup_date,city,loyalty_tier
+C001,2024-10-02,Hyderabad,Silver
+C002,2024-11-15,Bengaluru,Gold
+C003,2025-01-10,Chennai,Bronze
+C004,2024-09-21,Pune,Gold
+C005,2025-02-12,Hyderabad,Silver
+C006,2024-12-04,Mumbai,Bronze
+C007,2024-08-17,Delhi,Gold
+C008,2025-03-01,Bengaluru,Silver
+C009,2024-07-09,Chennai,Gold
+C010,2025-01-29,Hyderabad,Bronze
+C011,2024-11-28,Pune,Silver
+C012,2025-04-05,Mumbai,Bronze
+C013,2024-06-19,Delhi,Gold
+C014,2025-02-26,Chennai,Silver
+C015,2024-10-30,Hyderabad,Gold

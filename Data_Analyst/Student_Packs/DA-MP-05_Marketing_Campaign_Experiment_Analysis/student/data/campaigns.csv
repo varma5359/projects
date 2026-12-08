@@ -1,0 +1,8 @@
+campaign_id,campaign_name,channel,start_date,end_date,spend_inr,objective
+M001,Monsoon Search,Search,2025-07-01,2025-07-14,18000,Purchase
+M002,Weekend Social,Social,2025-07-05,2025-07-18,12500,Purchase
+M003,Welcome Email,Email,2025-07-10,2025-07-24,4200,Retention
+M004,Product Video,Social,2025-08-01,2025-08-14,15000,Awareness
+M005,BackToWork Search,Search,2025-08-05,2025-08-20,21000,Purchase
+M006,Cart Reminder,Email,2025-08-10,2025-08-24,3800,Conversion
+M007,Checkout CTA Experiment,Website,2025-09-01,2025-09-14,8000,Conversion
