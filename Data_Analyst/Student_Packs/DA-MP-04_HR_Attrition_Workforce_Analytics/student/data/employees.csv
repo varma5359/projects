@@ -1,0 +1,25 @@
+employee_id,department,job_level,tenure_years,age_band,work_mode,satisfaction_score,overtime,employment_status,exit_reason
+E001,Sales,Junior,0.8,20-29,Hybrid,3,Yes,Active,
+E002,Sales,Mid,3.2,30-39,Office,2,Yes,Exited,Career change
+E003,Technology,Junior,1.1,20-29,Remote,4,No,Active,
+E004,Technology,Senior,7.5,40-49,Hybrid,4,No,Active,
+E005,Finance,Mid,4.0,30-39,Office,3,No,Active,
+E006,HR,Junior,1.6,20-29,Hybrid,2,Yes,Exited,Relocation
+E007,Operations,Mid,5.2,30-39,Office,3,Yes,Active,
+E008,Sales,Junior,0.5,20-29,Office,1,Yes,Exited,Workload
+E009,Technology,Mid,3.8,30-39,Remote,4,No,Active,
+E010,Finance,Senior,8.1,40-49,Hybrid,4,No,Active,
+E011,Operations,Junior,2.0,20-29,Office,2,No,Active,
+E012,HR,Mid,4.5,30-39,Hybrid,3,No,Active,
+E013,Sales,Senior,6.7,40-49,Office,3,Yes,Active,
+E014,Technology,Junior,0.9,20-29,Remote,2,Yes,Exited,Better offer
+E015,Operations,Mid,3.1,30-39,Hybrid,3,No,Active,
+E016,Finance,Junior,1.2,20-29,Office,4,No,Active,
+E017,HR,Senior,9.0,40-49,Hybrid,4,No,Active,
+E018,Sales,Mid,4.2,30-39,Hybrid,2,Yes,Exited,Workload
+E019,Technology,Senior,6.1,30-39,Remote,4,No,Active,
+E020,Operations,Junior,1.4,20-29,Office,2,Yes,Exited,Career change
+E021,Finance,Mid,2.7,30-39,Hybrid,3,No,Active,
+E022,HR,Junior,0.7,20-29,Office,3,No,Active,
+E023,Sales,Mid,3.6,30-39,Hybrid,3,No,Active,
+E024,Technology,Mid,4.8,30-39,Remote,3,Yes,Active
