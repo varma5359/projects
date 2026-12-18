@@ -77,3 +77,13 @@ Prepare at least 40 tasks across read-only lookup, multi-tool workflows, denied 
 ## Change request
 
 A downstream ticketing server introduces a new required field and deprecates one tool. Demonstrate runtime capability/schema refresh, graceful incompatibility handling, regression tests and no unauthorized fallback.
+
+## Implementation blueprint — MCP interoperability and server-side authorization
+
+Build mock MCP servers for knowledge search, staff directory and calendar. Implement a client that discovers capabilities and validates schemas before exposing tools to the LLM. Keep identity, tenant and role context in trusted application code. Use LangChain for model/tool binding and LangGraph for routing, state, checkpoint and approval. Enforce authorization inside each MCP server for every request; discovery only proves a capability exists. Return structured results with provenance/error categories. Require confirmation for writes and use idempotency keys/audit records.
+
+Implement discover_mcp_capabilities, validate_server_manifest, resolve_user_permissions, authorize_tool_call, invoke_mcp_tool, normalize_mcp_result, request_action_approval and record_tool_audit.
+
+Test server outage, schema drift, unauthorized user, tenant violation, malformed arguments, timeout, duplicate write, revoked permission and malicious tool output. Client-side allowlisting alone is insufficient.
+
+Evidence: topology, discovery transcript, permission matrix, schemas, approval flow, audit examples, contract tests and demo of denied calls.
