@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [DS-MP-01 — Retail Pricing and Promotion Effectiveness Study](DS-MP-01_retail-pricing-and-promotion-effectiveness-study/PROJECT_BRIEF.md)
+- [DS-MP-02 — Healthcare Readmission Risk-Factor Investigation](DS-MP-02_healthcare-readmission-risk-factor-investigation/PROJECT_BRIEF.md)
+- [DS-MP-03 — Financial Portfolio Risk and Volatility Analysis](DS-MP-03_financial-portfolio-risk-and-volatility-analysis/PROJECT_BRIEF.md)
+- [DS-MP-04 — Manufacturing Quality and Defect Root-Cause Analysis](DS-MP-04_manufacturing-quality-and-defect-root-cause-analysis/PROJECT_BRIEF.md)
+- [DS-MP-05 — Digital Product Experiment and A/B Test Analysis](DS-MP-05_digital-product-experiment-and-a-b-test-analysis/PROJECT_BRIEF.md)
