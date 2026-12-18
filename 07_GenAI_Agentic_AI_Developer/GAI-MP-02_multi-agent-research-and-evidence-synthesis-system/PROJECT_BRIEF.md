@@ -1,57 +1,78 @@
 # GAI-MP-02 — Multi-Agent Research and Evidence Synthesis System
 
-## GAI-MP-02 — Multi-Agent Research and Evidence Synthesis System
+**Simulated client:** Northstar Market Intelligence  
+**Business scenario:** Analysts spend hours collecting sources, extracting claims, comparing evidence and preparing research briefs. Build a bounded research workflow that gathers permitted sources, tracks provenance, checks claims and drafts an evidence-backed report for human review.
 
-**Business problem:** Coordinate research, source extraction, claim checking and report drafting with evidence requirements.
+## Engagement context and delivery rules
 
-**Build and submit:** LangGraph workflow, specialist agents, source registry, state management, citation validation and human review. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+This is a simulated enterprise engagement. Use fictional organizations and synthetic, public or properly licensed data. Record stakeholders, discovery questions, assumptions, in-scope/out-of-scope items, functional and non-functional requirements, risks and measurable acceptance criteria before implementation. Never use real credentials or confidential business data.
 
-**Resume evidence:** Evaluate source coverage, citation correctness and failure handling; require review before publication. Quantify only results reproduced by the student.
+**Required engineering stack:** Python; LangChain for model/provider integration, prompt composition and structured tool interfaces; LangGraph for explicit stateful workflow orchestration; LLM function/tool calling; MCP (Model Context Protocol) for at least one separately hosted or independently testable tool server/client integration. Use a model provider and vector store that can be run within the learner's available budget; keep provider configuration behind environment variables and adapters. FastAPI may expose the application API. Streamlit may be used for a lightweight demo UI.
 
-## Delivery requirements
+LangChain, LangGraph, MCP and tool calling are core requirements, not merely keywords in the README. Explain the responsibility of each library and show actual code paths, schemas, tool-call requests/results and workflow transitions. Do not use a single unstructured agent loop as a substitute for workflow design.
 
-Treat this as a simulated company engagement. Document stakeholders, discovery questions, assumptions, scope, exclusions, functional/non-functional requirements, business rules and measurable acceptance criteria before implementation.
+## Required engineering evidence
 
-Use only technologies taught in the matching TechPhile career curriculum as mandatory requirements. Untaught technologies are optional stretch work.
+- Architecture diagram and sequence diagram showing user request, LangChain/model calls, LangGraph nodes/edges/state, tool-call approval, MCP client/server boundary and persistence.
+- Typed Pydantic input/output models; JSON schemas for every tool; explicit tool descriptions, validation and error contracts.
+- LangGraph state definition, node responsibilities, conditional routing, bounded retry policy, checkpoint/resume behaviour and terminal states.
+- Tool registry documenting tool name, purpose, read/write classification, required role, input/output schema, timeout, idempotency and side effects.
+- Prompt/model/config versioning; structured logs with correlation IDs; latency, token usage and cost capture (without logging secrets or unnecessary personal data).
+- Unit tests for deterministic functions; integration tests for tool and MCP contracts; workflow tests for success, rejection, timeout, malformed output and recovery.
+- Evaluation dataset with expected outcomes, scoring rubric and baseline/results. Separate model quality from tool correctness and workflow reliability.
+- Threat model covering prompt injection, malicious retrieved content, tool misuse, excessive permissions, secret leakage and unsafe retries.
+- Reproducible setup, .env.example (no real secrets), runbook, limitations, demo script, change request with impact analysis and final handover.
 
-## Recommended student workspace
+## Suggested repository structure
 
 ```text
-gai-mp-02/
+project/
 ├── README.md
-├── docs/
-│   ├── discovery-notes.md
-│   ├── requirements.md
-│   ├── architecture-or-process-design.md
-│   ├── data-dictionary.md
-│   ├── decision-log.md
-│   ├── test-and-validation-report.md
-│   ├── change-request.md
-│   ├── deployment-and-runbook.md
-│   └── final-handover.md
-├── src/                 # role-appropriate implementation
-├── data/                # synthetic/permitted data only
-├── tests/               # tests or validation scripts
-└── reports/             # outputs and evidence
+├── pyproject.toml
+├── .env.example
+├── docs/                 # discovery, requirements, architecture, ADRs, threat model, runbook
+├── src/
+│   ├── api/              # optional FastAPI boundary
+│   ├── agents/           # LangChain model/prompt/tool adapters
+│   ├── workflows/        # LangGraph state, nodes, edges and checkpointers
+│   ├── tools/            # validated business tools
+│   ├── mcp_server/       # MCP server and tool/resource definitions
+│   ├── mcp_client/       # MCP connection and discovery
+│   ├── services/         # domain logic; no hidden LLM side effects
+│   └── observability/    # tracing, metrics and audit events
+├── evaluation/           # cases, expected outputs, scoring and results
+├── tests/                # unit, integration, security and workflow tests
+└── reports/              # reproducible evaluation and demo evidence
 ```
 
-Adapt this layout to the artifact; do not create empty folders. Data/pipeline work may include orchestration and quality assets; FDE work may prioritize discovery, adapters and handover; GenAI work must include evaluation and safety evidence.
+Adapt names to the solution; do not create empty folders or add infrastructure that the scope does not need.
 
-## Required delivery lifecycle
+## Acceptance and resume integrity
 
-1. Discovery and stakeholder expectations.
-2. Requirements baseline and traceability.
-3. Architecture/process/data design and decision log.
-4. Incremental end-to-end implementation.
-5. Role-appropriate tests, evaluation, edge-case and security review.
-6. Reproducible setup, observability/recovery notes and operational handover.
-7. One controlled change request with impact analysis and regression evidence.
-8. Stakeholder demo and interview explanation.
+The project is accepted only when a reviewer can run the documented flow, inspect tool schemas and workflow traces, reproduce evaluation results, observe safe failure behaviour and understand human approval boundaries. This is an independent simulated portfolio project, not paid employment, a real client engagement or proof of production use. Resume claims must reflect only implemented features and reproducible measurements.
 
-## Mentor review evidence boundary
+## Functional scope
 
-Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, notebooks or deployments and cannot visually inspect binary Excel/Power BI artifacts. Include text-based evidence, actual test/evaluation results and reproducible instructions. Do not claim a test ran unless it did.
+1. Accept a research brief with question, geography, date window, permitted domains/source types, exclusions and required report sections.
+2. Define specialist responsibilities: planner, source researcher, evidence extractor, claim verifier and report synthesizer. Agents must not duplicate each other's responsibilities.
+3. Use LangChain for model adapters, structured prompts, output schemas and research-tool bindings.
+4. Use LangGraph to orchestrate explicit state: plan → retrieve sources → extract claims → verify claims → assess coverage → draft → human review. Add conditional loops only for missing evidence and enforce a maximum research budget/iteration count.
+5. Implement tool calling for search_sources, open_source, extract_claims, compare_claims and calculate_source_coverage. Record source URL, title, publisher, publication date, access date and exact supporting passage reference.
+6. Expose source registry and approved internal research tools through an MCP server; use an MCP client in the workflow to discover and invoke tools. Clearly separate public-source tools from internal data tools.
+7. Add a human approval interrupt before report publication/export. A reviewer can approve, request more evidence or reject; preserve checkpoint state and resume the graph after review.
 
-## Resume integrity
+## Example interfaces
 
-This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+- `create_research_plan(brief: ResearchBrief) -> ResearchPlan`
+- `search_sources(query: str, allowed_domains: list[str], date_from: date, date_to: date) -> list[SourceRecord]`
+- `extract_claims(source: SourceRecord) -> list[EvidenceClaim]`
+- `verify_claim(claim: EvidenceClaim, corroborating_sources: list[SourceRecord]) -> ClaimAssessment`
+- `synthesize_report(state: ResearchState) -> DraftReport`
+
+## Evaluation and acceptance
+
+Prepare at least 30 research briefs with gold source sets and expected claims. Measure source coverage, claim support precision, unsupported-claim rate, citation validity, contradiction detection, reviewer edit/rejection rate and cost per completed brief. Include stale-source, contradictory-source, empty-results, tool-timeout and malicious-page tests. Every factual paragraph in the draft must link to evidence; unsupported claims must be labelled or omitted.
+
+## Change request
+
+A stakeholder narrows the allowed source domains and requires a newer publication window. Demonstrate how the plan, tool policy, cached evidence and evaluation set change, with no use of disallowed sources.
