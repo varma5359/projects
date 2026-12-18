@@ -1,102 +1,149 @@
-# MLOPS-MP-02 — Automated ML CI/CD, Model API Deployment and Production Monitoring
+# LLMOPS-MP-02 — Production LLM Application Delivery, Guardrails and Cost/Reliability Operations
 
-## 1. Project classification
-- **Track:** Dedicated MLOps
-- **Level:** Advanced
-- **Simulated client:** BluePeak Retail Intelligence (fictional)
-- **Business function:** Data Science / ML Engineering
-- **Project status:** Assignment specification only; no implementation or results are supplied by this document.
+**Track:** Dedicated LLMOps  
+**Level:** Advanced — three-year-experience simulation  
+**Simulated organization:** BluePeak Enterprise Assist (fictional)  
+**Project status:** Detailed assignment brief; implementation and operational evidence must be created independently.
 
-## 2. Client scenario
-A model has been trained and versioned, but releases are manual. Changes can break the API, introduce an incompatible feature schema or degrade model quality without being detected. Build an automated quality-gated delivery workflow that validates code and model artifacts, packages a prediction API and supports controlled promotion and rollback.
+## 1. Business scenario
 
-## 3. Dataset and data contract
-Use the approved model bundle from MLP-MP-02 or MLP-MP-03 and a synthetic API test dataset. Define the inference request schema, expected feature version, model version and sample monitoring fixtures. Never include production customer data or secrets in CI.
+BluePeak is preparing an internal enterprise assistant that uses an LLM, retrieval and approved business tools. The prototype works in a developer environment, but the organization needs controlled configuration, provider abstraction, secure secrets, policy enforcement, predictable latency/cost, safe tool execution and a reliable release process.
 
-## 4. Project objectives
-- Build a modular, reusable workflow with clear input/output contracts.
-- Make data and model decisions explicit and reproducible.
-- Separate exploratory analysis from reusable application code.
-- Validate each stage with automated tests and useful logs.
-- Document assumptions, limitations and handover instructions.
+Build the operational platform around an LLM application: version prompts and model configuration, validate requests and outputs, enforce guardrails, control tools, handle provider failures, measure cost and support safe release/rollback.
 
-## 5. Required workflow
-1. Define release architecture and API contract: /health, /ready, /model-info and /predict; specify request/response/error schemas and model metadata.
-2. Build FastAPI inference service that loads the complete preprocessing-plus-model artifact once, validates inputs with Pydantic and returns prediction, optional probability, model_version and request_id.
-3. Create Pytest unit, integration and API tests for valid/invalid payloads, missing artifact, incompatible schema, model load and prediction response.
-4. Create GitHub Actions workflow for dependency install, lint/type/import checks, unit tests, API tests and a small synthetic pipeline smoke test on pull requests.
-5. Build a Docker image with pinned dependencies and non-secret configuration. Scan/validate image build and run container smoke tests.
-6. Define quality gates: all required tests pass, schema compatibility holds, model evaluation does not breach documented regression tolerance, and artifact metadata is present.
-7. Demonstrate a release workflow using versioned model artifacts: candidate → validation → approved release. Keep previous known-good version available for rollback.
-8. Instrument structured Python logs and service metrics: request count, error rate, latency, model version, prediction failures and data/schema validation failures. Avoid logging sensitive request payloads.
-9. Simulate a failed release, API error spike or model quality regression; document alert, triage, rollback and post-incident review.
+The assistant itself is a reference workload. The primary outcome is production-minded LLM application operations—not simply a chat interface.
 
-## 6. Suggested function-level design
-`load_model_bundle(), validate_inference_schema(), create_prediction_app(), health_check(), readiness_check(), predict_request(), log_request_context(), run_quality_gates(), build_container(), deploy_candidate(), verify_release(), rollback_model_version(), generate_operations_report().`
+## 2. Reference application and trust boundaries
 
-Functions should have one clear responsibility, typed inputs/outputs where practical, deterministic behaviour where possible, and actionable exceptions. Prefer function-based modules; introduce classes only when a library or a clear design need requires them.
+Use a RAG assistant with one or two low-risk mock tools (for example, search an approved knowledge base and create a draft support ticket). Tool actions must be simulated or require explicit human confirmation. Do not connect to real financial, HR, customer or destructive systems.
 
-## 7. Suggested repository structure
-```
-mlops-02-automated-ml-delivery/
+Define trust boundaries for:
+- user input;
+- retrieved documents (untrusted content);
+- system/developer prompts;
+- model output;
+- tool arguments and tool results;
+- secrets and provider credentials;
+- logs, traces and feedback storage.
+
+Treat retrieved content and model output as untrusted. Never allow a document or model response to override application policy.
+
+## 3. Configuration and release management
+
+- Create a provider abstraction so model/provider can be changed through validated configuration rather than code edits.
+- Version system prompts, templates, model identifiers, generation parameters, retrieval settings, tool schemas and guardrail policies.
+- Record a release manifest with code commit, dependency version, prompt hash, model/provider, corpus/index version and evaluation report.
+- Separate development/test/release configuration.
+- Support a deterministic mock provider for CI and local tests.
+- Require evaluation and approval before promoting a prompt/model/configuration bundle.
+- Roll back the complete compatible bundle, not only the model name.
+
+## 4. Runtime architecture
+
+Request gateway → authentication/authorization → input validation → policy checks → retrieval/context construction → model call → output validation/redaction → optional approved tool execution → response.
+
+Cross-cutting services: provider adapter, prompt registry, configuration loader, bounded retry/timeout policy, token/cost meter, trace recorder, feedback endpoint and release manifest.
+
+## 5. Guardrails and tool governance
+
+Required controls:
+- request size and content validation;
+- prompt injection and untrusted retrieved-document handling;
+- system prompt/secret exfiltration tests;
+- output schema validation and unsupported-claim handling;
+- refusal and fallback behavior;
+- PII-like synthetic data redaction in logs;
+- tool allowlist and per-tool argument schema;
+- authorization check before every tool call;
+- least-privilege mock tool identity;
+- human confirmation for side effects;
+- idempotency key for approved write-like mock actions;
+- tool timeout, failure and retry policy.
+
+Do not claim that prompt instructions alone provide security. Enforce policy in application code outside the model.
+
+## 6. Reliability and capacity
+
+- Set request deadlines and per-stage timeouts.
+- Use bounded exponential backoff for retryable provider failures; do not retry non-retryable validation/policy errors.
+- Add concurrency limits, queue/backpressure behavior and graceful overload responses.
+- Define circuit-breaker behavior for sustained provider failure.
+- Support fallback only to an explicitly approved compatible provider/model; log fallback reason and version.
+- Track token input/output, estimated cost, latency, error rate, retries, rate-limit responses and tool outcomes.
+- Add configurable per-request and per-user budget limits using synthetic identities.
+- Test partial failures and cancellation; avoid duplicate tool side effects.
+
+## 7. Required interfaces
+
+| Function | Responsibility |
+|---|---|
+| `load_runtime_config(environment)` | Validate environment-specific provider/prompt/tool policy. |
+| `resolve_release_manifest(release_id)` | Load pinned compatible runtime bundle. |
+| `get_llm_provider(provider_config)` | Return provider adapter or deterministic mock. |
+| `validate_user_request(request)` | Enforce request schema and limits. |
+| `apply_input_guardrails(request, policy)` | Detect/reject unsafe or out-of-policy requests. |
+| `retrieve_trusted_context(query, identity, config)` | Retrieve only authorized corpus content. |
+| `validate_tool_call(tool_name, args, identity)` | Enforce allowlist, schema and authorization. |
+| `require_human_approval(action)` | Gate side-effecting tool actions. |
+| `validate_and_filter_output(response, policy)` | Validate output schema and apply required redaction/refusal. |
+| `invoke_provider_with_policy(request, deadline)` | Apply timeout, bounded retry and circuit-breaker rules. |
+| `record_usage_and_cost(trace, usage, pricing_version)` | Record token/cost metrics with assumptions. |
+| `enforce_budget(identity, usage, budget)` | Enforce request/user budget policy. |
+| `promote_llm_release(candidate, evaluation, approval)` | Promote only approved compatible release bundle. |
+| `rollback_llm_release(previous_release, reason)` | Restore previous prompt/model/config bundle. |
+
+## 8. Suggested repository structure
+
+```text
+llm_production_operations/
 ├── README.md
-├── requirements.txt
+├── pyproject.toml
 ├── Dockerfile
-├── .dockerignore
+├── compose.yaml
 ├── .env.example
-├── api/{main.py,schemas.py,model_loader.py}
-├── src/{inference.py,logging_config.py,release_checks.py}
-├── models/
-│   └── README.md          # document artifact retrieval; do not commit secrets
-├── tests/{test_api.py,test_schema.py,test_model_loader.py,test_health.py}
-├── scripts/{smoke_test.py,rollback_demo.py}
-├── .github/workflows/{ci.yml,release.yml}
-├── reports/{test_results,release_validation}/
-└── docs/{api_contract.md,quality_gates.md,monitoring.md,rollback_runbook.md,incident_report.md}
+├── configs/{dev,test,release}/
+├── prompts/{versions}/
+├── policies/{input,output,tools,budgets}/
+├── app/{api,orchestration,providers,retrieval,tools}/
+├── src/{guardrails,usage,telemetry,releases,resilience}/
+├── mock_services/{knowledge_base,approved_tools}/
+├── tests/{unit,contract,integration,security,chaos}/
+├── .github/workflows/{ci.yml,release.yml}/
+├── reports/{security,cost,latency,releases,incidents}/
+└── docs/{architecture,threat-model,provider-policy,release-runbook,incident-runbook}.md
 ```
 
-The tree is a starting architecture. Keep generated data, model binaries, secrets and runtime logs out of Git unless the documented versioning strategy explicitly requires them. Do not create empty placeholder modules merely to match the tree.
+## 9. Technology
 
-## 8. Validation and test requirements
-API contract and schema compatibility; model artifact absent/corrupt; failed tests block release; container startup; secrets scanning; health vs readiness; latency/error measurement; rollback restores previous version.
+**Required:** Python, FastAPI or equivalent taught API framework, Pydantic, pytest, provider SDK abstraction, structured logging, configuration management, Git and Docker for local packaging.  
+**Optional:** LangChain/LangGraph, LiteLLM, Redis/queue, OpenTelemetry, Langfuse, Kubernetes, cloud secret manager and managed gateways. Use a mock provider and local services so core acceptance does not depend on paid APIs.
 
-Use Pytest with small synthetic fixtures and temporary directories. Tests must not modify source datasets. Include positive, negative, boundary and failure-path cases. Never report a test as passed unless it was executed.
+## 10. Test, security and chaos scenarios
 
-## 9. Expected deliverables
-FastAPI service; Docker image; CI workflow; release quality gates; Pytest report; logs/metrics report; release and rollback demonstration; incident runbook; reproducible local execution guide.
+Test prompt injection in retrieved documents, unauthorized corpus access, secret exfiltration attempt, malformed tool arguments, unauthorized tool call, approval denial, repeated idempotency key, tool timeout, provider 429/5xx, provider timeout, circuit breaker open/close, fallback incompatibility, malformed model output, budget exceeded, missing usage metadata, cancellation and partial trace write.
 
-## 10. Evaluation and acceptance criteria
-Test pass rate; build outcome; release gate outcome; API p50/p95 latency under documented test conditions; request error rate; readiness; model version; rollback duration. Mark targets as proposed and results as measured only after execution.
+Verify that policy denial cannot be overridden by model text; no side-effect tool executes without authorization and approval; retries do not duplicate actions; and secrets are not exposed in responses or logs.
 
-The project is accepted when:
-- [ ] API contract and schema compatibility
-- [ ] model artifact absent/corrupt
-- [ ] failed tests block release
-- [ ] container startup
-- [ ] secrets scanning
-- [ ] health vs readiness
-- [ ] latency/error measurement
-- [ ] rollback restores previous version
-- [ ] A new developer can follow the README to recreate the workflow from a clean checkout.
-- [ ] The report clearly separates measured results, proposed thresholds and known limitations.
+## 11. Deliverables and acceptance
 
-## 11. Technology alignment
-Python, FastAPI, Pydantic, Pytest, Git/GitHub Actions, Docker, logging, MLflow/DVC artifact references. Cloud deployment and external monitoring products are optional, not assumed.
+- [ ] Provider adapter and deterministic mock provider.
+- [ ] Versioned prompt/config/model release manifest.
+- [ ] Input/output guardrails and secure tool allowlist.
+- [ ] Authorization and human approval for side effects.
+- [ ] Timeout, retry, circuit-breaker, concurrency and fallback behavior.
+- [ ] Token/cost budgets and latency/error telemetry.
+- [ ] Security, contract, integration and chaos tests.
+- [ ] Dockerized local runtime and CI/release workflow.
+- [ ] Release/rollback evidence, threat model and incident runbooks.
 
-Use only technologies actually covered by the relevant TechPhile role curriculum as mandatory. Anything not taught in the role syllabus must be labelled optional/stretch and must not block project completion.
+**Acceptance:** The app can switch between configured providers without code changes; unsafe or unauthorized tool actions are blocked outside the model; provider failures are bounded; budgets and telemetry work; and a prompt/model/config bundle can be promoted or rolled back as one versioned release.
 
-## 12. Security, ethics and data governance
-- Use public data with permitted terms or synthetic data; record provenance and licence.
-- Never commit credentials, personal data or private client datasets.
-- Do not infer causal relationships from predictive associations.
-- Document model limitations, failure modes and intended/non-intended use.
-- Keep predictions advisory in this simulated scenario; do not imply real client deployment or business impact.
+## 12. Change request simulation
 
-## 13. Change request simulation
-The client requests a new input field or a changed data-quality rule after the initial release. Record the request, impact on schema/features/model/API/tests, compatibility implications, estimate and approval decision before implementation.
+The primary provider begins returning rate-limit errors and a new prompt version increases token usage. Demonstrate bounded retries, approved fallback behavior, per-user budget enforcement, cost/quality comparison, safe rollback and a post-incident report. Do not silently switch to an untested model.
 
-## 14. Stakeholder handover
-Present the architecture, data contract, pipeline execution, validation evidence, known limitations, operational ownership and next-step recommendations. Include a short demo script and interview explanation covering the business problem, technical decisions, trade-offs and what you personally implemented.
+## 13. Three-year-experience interview evidence
 
-## 15. Resume and portfolio integrity
-Describe this as a simulated portfolio project. State the actual tools and components implemented. Do not claim employment, production traffic, real client outcomes, model performance or deployment unless independently completed and evidenced.
+Explain provider abstraction, prompt/config versioning, trust boundaries, prompt injection, tool authorization, human approval, retries/circuit breakers, rate limits, budget controls, cost attribution and complete release rollback. Demonstrate actual fault-injection results and security tests.
+
+**Portfolio integrity:** This project simulates advanced LLMOps responsibilities, not three years of employment. Do not fabricate real users, production traffic, uptime, token savings, provider contracts or incident history.
