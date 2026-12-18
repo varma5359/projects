@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — speech pipeline with grounded meeting outputs
+
+Use consented, licensed or synthetic audio and document language, sampling rate, noise and speaker conditions. Build a pipeline for audio validation, segmentation, speech recognition, optional diarization, punctuation and timestamp alignment. Treat transcript text as uncertain evidence, not authoritative truth. Generate structured decisions/action items only from transcript spans and retain timestamp/source references. Provide correction workflow for names, numbers and speaker attribution.
+
+Implement validate_audio_asset, segment_audio, transcribe_segments, align_word_timestamps, diarize_speakers_optional, normalize_transcript, extract_action_items and validate_transcript_grounding.
+
+Evaluate word error rate by audio condition, speaker-attribution quality if diarization is used, timestamp error and action-item precision/recall against human-labelled references. Test accents, overlapping speech, background noise, silence, long recordings, proper nouns and hallucinated action items. Add retention/deletion controls and avoid recording without consent.
+
+Evidence: audio manifest, transcription baseline, WER report, timestamp examples, action-item evaluation, correction flow, latency/resource measurements and privacy policy.
