@@ -1,61 +1,41 @@
-# MLOps / LLMOps Engineer — Five Major Portfolio Projects
+# MLOps Engineer — Five Industry-Style Projects
 
-**Audience:** Freshers and candidates with 0–1 year of experience.  
-**Suggested tools:** DVC, MLflow, Docker, CI/CD, FastAPI, Kubernetes fundamentals, Evidently, Langfuse
+This role contains **three Machine Learning pipeline projects and two dedicated MLOps projects**. The first three teach robust data preparation and model development. The final two operationalise those ML workflows through versioning, reproducibility, CI/CD, API delivery and monitoring.
 
-These are independent portfolio assignments. Students build, validate and explain their own work.
+## Project map
 
-## MLO-MP-01 — Reproducible ML Lifecycle and Experiment Tracking
+| Order | ID | Project | Track | Main learning outcome |
+|---:|---|---|---|---|
+| 1 | MLP-MP-01 | Customer Churn Data Cleaning and Preprocessing Pipeline | Machine Learning Pipeline | Strong validation, cleaning, transformations and leakage-safe preprocessing |
+| 2 | MLP-MP-02 | Multi-Algorithm Model Training, Tuning and Evaluation Pipeline | Machine Learning Pipeline | Train, tune and compare multiple regression models consistently |
+| 3 | MLP-MP-03 | End-to-End Customer Loan Risk Prediction Pipeline | Machine Learning Pipeline | Integrate cleaning, features, multi-model classification and prediction |
+| 4 | MLOPS-MP-01 | Reproducible ML Lifecycle with Git, DVC, DagsHub and MLflow | Dedicated MLOps | Data/code/model lineage, pipeline reproduction and experiment tracking |
+| 5 | MLOPS-MP-02 | Automated ML CI/CD, Model API Deployment and Production Monitoring | Dedicated MLOps | Automated testing, quality gates, FastAPI, Docker, release and rollback |
 
-**Business problem:** Version data, code, experiments and model artifacts in a repeatable ML workflow.
+## Recommended learning sequence
 
-**Build and submit:** DVC pipeline, MLflow tracking/registry, dataset versioning, reproducibility checks and model card. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+1. Complete MLP-MP-01 first. It establishes reliable data quality and preprocessing practices.
+2. Complete MLP-MP-02 next. It establishes multi-algorithm training, hyperparameter tuning and model selection.
+3. Complete MLP-MP-03 as an integrated classification pipeline with realistic leakage, imbalance and threshold considerations.
+4. Use one completed ML project as the input to MLOPS-MP-01. Do not rebuild the model from scratch just to demonstrate DVC/MLflow.
+5. Use the versioned model artifact from the earlier projects in MLOPS-MP-02 to implement automated release and serving.
 
-**Resume evidence:** Reproduce a run from versioned inputs and trace artifact to code/data version. Quantify only results reproduced by the student.
+## Track boundaries
 
-## MLO-MP-02 — Automated ML Validation and Deployment CI/CD
+- **Machine Learning pipeline projects (1–3):** data ingestion, profiling, cleaning, preprocessing, feature engineering, training, tuning, evaluation and model artifact creation. These projects may use MLflow for experiment records, but MLOps infrastructure is not their main objective.
+- **Dedicated MLOps projects (4–5):** lifecycle reproducibility, DVC/DagsHub, MLflow lineage, CI/CD, FastAPI model serving, Docker, logging, quality gates, monitoring, release and rollback.
 
-**Business problem:** Build CI/CD gates for code, data contracts, model quality and deployment readiness.
+## Shared engineering standards
 
-**Build and submit:** GitHub Actions, tests, data validation, quality gates, container build, staged deployment and rollback. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+- Use modular, function-based Python code and clear folder responsibilities.
+- Keep data contracts, configuration, code, tests and reports separate.
+- Use Scikit-learn Pipeline and ColumnTransformer for leakage-safe transformations.
+- Use train/validation/test strategy appropriate to the data; never tune on the final test set.
+- Use Pytest, meaningful logs, pinned dependencies and documented setup commands.
+- Use synthetic or permitted public data. Never commit secrets or private records.
+- Mark tools outside the taught curriculum as optional/stretch.
+- Do not claim production deployment or business outcomes unless actually completed and verified.
 
-**Resume evidence:** Show passing/failing pipelines, release gates and rollback. Quantify only results reproduced by the student.
+## Important distinction
 
-## MLO-MP-03 — Production Model Serving and Reliability Platform
-
-**Business problem:** Serve models through an API with validation, health checks, load tests and reliability metrics.
-
-**Build and submit:** FastAPI, Docker, load testing, latency/error dashboards, model version routing and runbook. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
-
-**Resume evidence:** Report p50/p95 latency, throughput, errors and recovery behaviour. Quantify only results reproduced by the student.
-
-## MLO-MP-04 — RAG and LLM Evaluation and Observability Platform
-
-**Business problem:** Evaluate retrieval/generation quality and track latency, token cost, failures and feedback.
-
-**Build and submit:** Evaluation set, retrieval metrics, groundedness checks, tracing, prompt/version tracking and alerts. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
-
-**Resume evidence:** Compare baseline and changed systems with quality/cost evidence. Quantify only results reproduced by the student.
-
-## MLO-MP-05 — ML/LLM Production Operations and Incident Response
-
-**Business problem:** Operate model services with release tracking, monitoring, security controls and incident response.
-
-**Build and submit:** Service inventory, SLOs, drift/quality alerts, secrets handling, access controls, incident playbooks and postmortems. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
-
-**Resume evidence:** Demonstrate simulated incident detection, diagnosis, mitigation and improvement. Quantify only results reproduced by the student.
-
-
-## Completion standard
-A project is not resume-ready merely because a student followed a tutorial. The student must explain architecture, decisions, trade-offs, evaluation, failures and individual contribution.
-
-## Trainer security
-Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
-
-## Detailed project briefs
-
-- [MLO-MP-01 — Reproducible ML Lifecycle and Experiment Tracking](MLO-MP-01_reproducible-ml-lifecycle-and-experiment-tracking/PROJECT_BRIEF.md)
-- [MLO-MP-02 — Automated ML Validation and Deployment CI/CD](MLO-MP-02_automated-ml-validation-and-deployment-ci-cd/PROJECT_BRIEF.md)
-- [MLO-MP-03 — Production Model Serving and Reliability Platform](MLO-MP-03_production-model-serving-and-reliability-platform/PROJECT_BRIEF.md)
-- [MLO-MP-04 — RAG and LLM Evaluation and Observability Platform](MLO-MP-04_rag-and-llm-evaluation-and-observability-platform/PROJECT_BRIEF.md)
-- [MLO-MP-05 — ML/LLM Production Operations and Incident Response](MLO-MP-05_ml-llm-production-operations-and-incident-response/PROJECT_BRIEF.md)
+These are detailed **project assignment briefs**, not completed implementations. Each repository folder must be populated with code, data access instructions, tests and evidence as the learner completes the project.
