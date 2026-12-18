@@ -65,3 +65,13 @@ Implement ingest_document, render_or_ocr_pages, classify_document, extract_candi
 Evaluate document macro-F1, field exact match, per-field precision/recall, numeric/date normalization and confidence-risk curves. Test rotated/blurred scans, unseen templates, missing pages, handwriting if in scope, duplicate documents, OCR failure and adversarial embedded instructions. Do not let extracted text trigger external actions.
 
 Evidence: dataset card, split policy, baseline/model comparison, field-level report, error gallery, review threshold analysis, API contract and privacy/licensing notes.
+
+## Implementation blueprint — document AI with field-level quality controls
+
+Create a synthetic or licensed corpus of invoices, purchase orders and forms with document-level labels and field-level ground truth. Split by source/template/vendor so near-duplicate layouts do not leak across train and test. Build document-type classification baseline, then compare OCR + layout-aware extraction or a suitable pretrained document model. Normalize fields into a versioned Pydantic schema; preserve page/region provenance and confidence. Apply deterministic business validation after model extraction and route uncertain/conflicting fields to review.
+
+Implement ingest_document, render_or_ocr_pages, classify_document, extract_candidate_fields, normalize_field_values, validate_document_schema, calculate_field_confidence and create_human_review_case.
+
+Evaluate document macro-F1, field exact match, per-field precision/recall, numeric/date normalization and confidence-risk curves. Test rotated/blurred scans, unseen templates, missing pages, duplicate documents, OCR failure and adversarial embedded instructions. Extracted text must never trigger external actions.
+
+Evidence: dataset card, split policy, baseline/model comparison, field-level report, error gallery, review threshold analysis, API contract and privacy/licensing notes.
