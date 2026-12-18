@@ -1,28 +1,36 @@
-# Data Analyst — Five Independent Major Portfolio Projects
+# Data Analyst — Five Guided Industry Project Blueprints
 
-These are five separate resume-oriented projects, not one combined project.
+These five projects are independent, role-specific learning engagements for the TechPhile Project Learning Hub. Each brief defines a realistic simulated company scenario, business decisions, data grain, skill matrix, guided modules, reference package structure, acceptance criteria and AI Mentor teaching contract. They are learning blueprints, not student submission or grading assignments.
 
-1. **DA-MP-01:** Retail Sales Performance Analysis — Excel
-2. **DA-MP-02:** E-Commerce Customer, Orders and Revenue Intelligence — MySQL / SQL
-3. **DA-MP-03:** Customer Segmentation and Purchasing Behaviour — Python / Pandas
-4. **DA-MP-04:** HR Attrition and Workforce Analytics — SQL / Excel / Power BI
-5. **DA-MP-05:** Marketing Campaign Performance and Experiment Analysis — SQL / Python / Power BI
+## Project catalogue
 
-## Student resources
-The student-facing materials are in [`Student_Packs/`](Student_Packs/README.md). They include project instructions, synthetic datasets for Projects 02–05, starter SQL/Python code, an Excel workbook-template builder, a common submission template and a project-specific data-source note for Project 01.
+| ID | Project | Primary tools | Difficulty |
+|---|---|---|---|
+| DA-MP-01 | Retail Sales Performance and Profitability Intelligence | Excel, PivotTables, Power Query | Beginner |
+| DA-MP-02 | E-Commerce Customer, Orders and Revenue Intelligence | MySQL 8+, SQL | Beginner–Intermediate |
+| DA-MP-03 | Customer Segmentation and Purchasing Behaviour | Python, Pandas, Jupyter | Intermediate |
+| DA-MP-04 | HR Workforce Composition and Attrition Insights | SQL, Excel, Power BI | Intermediate |
+| DA-MP-05 | Marketing Campaign Performance and A/B Experiment Analysis | SQL, Python, Statistics, Power BI | Intermediate–Advanced |
 
-Each project should result in a working technical artifact, reproducible analysis, data-quality log, evidence-backed findings, measurable recommendations, limitations and an interview explanation. Resume claims must use only results verified in the student's own submission.
+## Common learning standard
+- Fictional business scenario and explicit stakeholder decisions.
+- Scope, exclusions, discovery questions and assumptions.
+- Data grain, metric definitions and domain-specific guardrails.
+- Core, supporting and optional stretch skills.
+- Ordered module-by-module learning path.
+- Project-specific reference package structure.
+- Acceptance criteria and validation expectations.
+- AI Mentor teaching instructions and interview outcomes.
 
-## Trainer security
-This repository is public. It contains student-facing specifications and starter resources only. Keep trainer solutions, answer keys, reference dashboards, numeric grading keys and teaching notes in private application storage or a private repository. Never commit trainer packs here.
+## Project briefs
+1. [DA-MP-01 — Retail Sales Performance and Profitability Intelligence](DA-MP-01_Retail_Sales_Performance_Analysis/PROJECT_BRIEF.md)
+2. [DA-MP-02 — E-Commerce Customer, Orders and Revenue Intelligence](DA-MP-02_Ecommerce_Customer_Order_Revenue_Intelligence/PROJECT_BRIEF.md)
+3. [DA-MP-03 — Customer Segmentation and Purchasing Behaviour](DA-MP-03_Customer_Segmentation_Purchasing_Behaviour/PROJECT_BRIEF.md)
+4. [DA-MP-04 — HR Workforce Composition and Attrition Insights](DA-MP-04_HR_Attrition_Workforce_Analytics/PROJECT_BRIEF.md)
+5. [DA-MP-05 — Marketing Campaign Performance and A/B Experiment Analysis](DA-MP-05_Marketing_Campaign_Experiment_Analysis/PROJECT_BRIEF.md)
 
-## Project 01 integration
-Preserve the existing TechPhile implementation and its 184-row dataset/reference workbook. The standalone public student pack intentionally points to the canonical TechPhile dataset instead of generating a conflicting duplicate. The exact Project 01 dataset was not available in the tracked TechPhile `main` tree inspected for this work, so it has not been copied here.
+## Data and privacy
+Use synthetic or properly licensed data only. Keep employee/customer identifiers out of public reports. Never commit credentials, real personal data, trainer solutions or private learner records. The existing canonical TechPhile Project 01 dataset/reference workbook remains authoritative; do not create a conflicting replacement.
 
-## Detailed project briefs
-
-- [DA-MP-01 — Retail Sales Performance Analysis](DA-MP-01_Retail_Sales_Performance_Analysis/PROJECT_BRIEF.md)
-- [DA-MP-02 — E-Commerce Customer, Orders and Revenue Intelligence](DA-MP-02_Ecommerce_Customer_Order_Revenue_Intelligence/PROJECT_BRIEF.md)
-- [DA-MP-03 — Customer Segmentation and Purchasing Behaviour](DA-MP-03_Customer_Segmentation_Purchasing_Behaviour/PROJECT_BRIEF.md)
-- [DA-MP-04 — HR Attrition and Workforce Analytics](DA-MP-04_HR_Attrition_Workforce_Analytics/PROJECT_BRIEF.md)
-- [DA-MP-05 — Marketing Campaign Performance and Experiment Analysis](DA-MP-05_Marketing_Campaign_Experiment_Analysis/PROJECT_BRIEF.md)
+## Implementation status
+These are detailed learning blueprints. Complete curated source-code packages, datasets and machine-readable Mentor module maps are separate implementation work and must not be represented as complete until they exist. Check the TechPhile day-wise class notes before making a skill mandatory; label untaught extensions as optional stretch.
