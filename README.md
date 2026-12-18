@@ -1,36 +1,34 @@
 # TechPhile.ai — Major Portfolio Project Catalogue
 
-This public repository contains student-facing specifications for the ten TechPhile.ai career roles.
-
-## Portfolio quality standard
-
-A project is resume-worthy only when the student can demonstrate a working artifact, reproduce the implementation, explain architecture and trade-offs, show appropriate tests/evaluation, discuss limitations and support every resume metric with their own evidence. A project title or tutorial completion alone is not resume evidence.
+This public repository contains **50 independent major projects across 10 TechPhile career roles**. The project briefs are designed as simulated company engagements, not tutorial clones: students discover requirements, design, build, validate, manage a change request and present a stakeholder handover.
 
 ## Career catalogue
 
-| Folder | Career role | Major projects |
-|---|---|---:|
-| [01_Data_Analyst](Data_Analyst/README.md) | Data Analyst | 5 |
-| [02_Business_Analyst](02_Business_Analyst/README.md) | Business Analyst | 5 |
-| [03_Backend_Developer](03_Backend_Developer/README.md) | Backend Developer | 5 |
-| [04_Data_Science](04_Data_Science/README.md) | Data Science | 5 |
-| [05_Data_Engineer](05_Data_Engineer/README.md) | Data Engineer | 5 |
-| [06_Forward_Deployed_Engineer](06_Forward_Deployed_Engineer/README.md) | Forward Deployed Engineer | 5 |
-| [07_GenAI_Agentic_AI_Developer](07_GenAI_Agentic_AI_Developer/README.md) | GenAI / Agentic AI Developer | 5 |
-| [08_MLOps_LLMOps_Engineer](08_MLOps_LLMOps_Engineer/README.md) | MLOps / LLMOps Engineer | 5 |
-| [09_AI_Engineer](09_AI_Engineer/README.md) | AI Engineer | 5 |
-| [10_Machine_Learning_Engineer](10_Machine_Learning_Engineer/README.md) | Machine Learning Engineer | 5 |
+| Career role | Catalogue |
+|---|---|
+| Data Analyst | [Five projects and student packs](Data_Analyst/README.md) |
+| Business Analyst | [Five projects](02_Business_Analyst/README.md) |
+| Backend Developer | [Five projects](03_Backend_Developer/README.md) |
+| Data Science | [Five projects](04_Data_Science/README.md) |
+| Data Engineer | [Five projects](05_Data_Engineer/README.md) |
+| Forward Deployed Engineer | [Five projects](06_Forward_Deployed_Engineer/README.md) |
+| GenAI / Agentic AI Developer | [Five projects](07_GenAI_Agentic_AI_Developer/README.md) |
+| MLOps / LLMOps Engineer | [Five projects](08_MLOps_LLMOps_Engineer/README.md) |
+| AI Engineer | [Five projects](09_AI_Engineer/README.md) |
+| Machine Learning Engineer | [Five projects](10_Machine_Learning_Engineer/README.md) |
 
-**Total: 10 roles and 50 independent major projects.** Data Analyst already has its catalogue and student starter resources. This branch adds the 45 project specifications for the other nine roles.
+## Start here
+- [Industry Project Standard](INDUSTRY_PROJECT_STANDARD.md)
+- [Project Structure Template](PROJECT_STRUCTURE_TEMPLATE.md)
+- [Data Analyst Student Packs](Data_Analyst/Student_Packs/README.md)
 
-## What these files are
+## Student expectations
+Projects are standalone portfolio engagements, separate from daily coursework and phase projects. Students define requirements, build a working artifact, validate it, complete a change request and present a handover. Use technologies taught in the matching TechPhile curriculum; optional stretch tools must be labelled.
 
-Each role README defines five project briefs with business context, build scope, deliverables and resume-evidence guardrails. These are reviewed project specifications, not claims that complete application workspaces, datasets or trainer solutions have been implemented.
+## Evidence and integrity
+Mentor review evaluates the submitted snapshot; it does not execute code, SQL, notebooks, tests or deployments and cannot visually inspect binary Excel/Power BI artifacts. File names alone do not prove correctness. Include reproducible setup and text-based evidence.
+
+All scenarios are simulated. Do not present them as employment, real client delivery or production deployment, and do not invent impact metrics.
 
 ## Public/private boundary
-
-This repository is public. Do not commit trainer solutions, answer keys, reference dashboards, confidential grading keys, credentials, customer information or private teaching notes. Keep Trainer Packs in private storage with server-side authorization.
-
-## Data and resume integrity
-
-Use synthetic, licensed or appropriately public datasets. Label synthetic data clearly. Never invent client impact, production scale, model accuracy, savings or business outcomes. Resume claims must reflect verified student work.
+Only student-facing briefs, safe datasets, starter scaffolds and templates belong here. Keep trainer solutions, answer keys, reference dashboards, private grading guidance, credentials and learner records in private storage.
