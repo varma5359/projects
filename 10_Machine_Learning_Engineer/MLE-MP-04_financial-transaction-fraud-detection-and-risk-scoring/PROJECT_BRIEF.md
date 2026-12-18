@@ -55,3 +55,23 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — imbalanced, time-aware fraud risk model
+
+Define transaction scoring time, fraud label maturity window and what information is available at authorization time. Use chronological splits and group related entities where necessary to prevent identity leakage. Compare rule-based and simple linear baselines with tree/boosting candidates. Apply imbalance methods only within training folds. Evaluate PR-AUC, precision/recall at a fixed review capacity, recall at a controlled false-positive rate, calibration and expected review workload. Select thresholds using an explicit analyst capacity and asymmetric cost model.
+
+Implement validate_transaction_events, build_point_in_time_features, create_temporal_entity_splits, train_fraud_baselines, tune_imbalance_strategy, calibrate_fraud_scores, evaluate_alert_capacity and score_transaction_batch.
+
+Test delayed labels, duplicate transactions, unseen merchants, extreme amounts, missing device fields, concept drift, class imbalance and leakage from post-authorization chargeback fields. Keep sensitive identifiers protected and avoid presenting model scores as proof of fraud.
+
+Evidence: label maturity policy, feature timing map, split design, PR curve, threshold/capacity table, false-positive case review, calibration, batch/API scoring and limitations.
+
+## Implementation blueprint — imbalanced, time-aware fraud risk model
+
+Define transaction scoring time, fraud label maturity window and information available at authorization time. Use chronological splits and group related entities where necessary to prevent identity leakage. Compare rule-based and simple linear baselines with tree/boosting candidates. Apply imbalance methods only within training folds. Evaluate PR-AUC, precision/recall at fixed review capacity, recall at controlled false-positive rate, calibration and expected review workload. Select thresholds using analyst capacity and asymmetric cost.
+
+Implement validate_transaction_events, build_point_in_time_features, create_temporal_entity_splits, train_fraud_baselines, tune_imbalance_strategy, calibrate_fraud_scores, evaluate_alert_capacity and score_transaction_batch.
+
+Test delayed labels, duplicate transactions, unseen merchants, extreme amounts, missing device fields, concept drift, class imbalance and leakage from post-authorization chargeback fields. Protect sensitive identifiers and never present model scores as proof of fraud.
+
+Evidence: label maturity policy, feature timing map, split design, PR curve, threshold/capacity table, false-positive review, calibration, batch/API scoring and limitations.

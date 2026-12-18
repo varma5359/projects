@@ -59,3 +59,20 @@ Do not store answer keys, completed reference solutions or confidential grading 
 - [AIE-MP-03 — Speech-to-Text Meeting Intelligence Assistant](AIE-MP-03_speech-to-text-meeting-intelligence-assistant/PROJECT_BRIEF.md)
 - [AIE-MP-04 — Semantic Search and Personalized Recommendation Engine](AIE-MP-04_semantic-search-and-personalized-recommendation-engine/PROJECT_BRIEF.md)
 - [AIE-MP-05 — Multimodal Product Understanding Assistant](AIE-MP-05_multimodal-product-understanding-assistant/PROJECT_BRIEF.md)
+
+## Strong implementation standard — applied AI systems
+
+AI Engineer projects must demonstrate an AI capability beyond a notebook or a thin API wrapper. Each solution should connect data preparation, model choice, evaluation, application integration and safe operation.
+
+- Establish a measurable task definition and licensed/synthetic dataset with train/validation/test separation.
+- Compare a simple baseline with a suitable pretrained, fine-tuned or classical model; justify the choice against compute, latency, quality and privacy constraints.
+- Implement reusable preprocessing/inference modules, typed input/output contracts and model/provider adapters.
+- Evaluate task-specific quality and failure slices; retain representative false positives, false negatives and uncertainty cases.
+- Add confidence/abstention or human review when model output is uncertain or consequential.
+- Build an application interface/API with input validation, batching/limits, timeouts, structured errors and privacy-aware logs.
+- Test adversarial, malformed, out-of-distribution and degraded dependency scenarios.
+- Include reproducible setup, model/data licenses, artifact provenance, measured latency/resource use and limitations.
+
+Role boundary: AI Engineer integrates applied AI capabilities such as document AI, vision, speech, semantic retrieval and multimodal models into usable applications. ML Engineer focuses on predictive model engineering and algorithm/feature pipelines. GenAI / Agentic AI focuses on LLM-driven reasoning, tool use and agent workflows. Do not duplicate those roles.
+
+Experience progression: 0–1 year delivers a bounded AI task with baseline and evaluation; 1–2 years adds robust inference, human review, deployment and error analysis; 2–3 years demonstrates optimization, model adaptation, multimodal/system integration, security and measured operational trade-offs.

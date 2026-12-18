@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — cross-system workflow integration
+
+Map a process across mock CRM, ticketing and notification systems. Define canonical customer/case identifiers, state transitions, ownership, SLA clocks and permitted side effects. Implement orchestration with adapters for each external API, durable workflow state, idempotency keys, bounded retries, dead-letter/exception queue and reconciliation. Keep human approval before consequential updates or outbound messages. Provide an operator view for stalled and failed cases.
+
+Implement normalize_incoming_case, validate_transition, upsert_crm_record, create_ticket, schedule_notification, persist_workflow_checkpoint, retry_or_escalate and reconcile_system_state.
+
+Test partial success (CRM succeeded/ticket failed), timeout after remote write, duplicate webhook, out-of-order events, expired credentials, rate limit, retry exhaustion, manual correction and replay. Prove retries cannot create duplicate tickets or notifications.
+
+Evidence: process map, sequence diagram, API contracts, state machine, idempotency design, exception queue, recovery transcript, UAT scripts and measured end-to-end workflow timings.

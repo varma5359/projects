@@ -55,3 +55,23 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — leakage-safe churn scoring system
+
+Define the prediction unit (customer/account), observation date, prediction window and churn event precisely. Build point-in-time features using only information available at the observation date; exclude post-churn signals, future invoices and label-derived fields. Create a chronological train/validation/test split and a simple majority/rule baseline. Compare regularized logistic regression with a tree/boosting model. Tune only on training/validation data, calibrate probabilities, then select a threshold using retention-team capacity and false-positive/false-negative costs.
+
+Implement build_as_of_customer_features, create_temporal_splits, fit_preprocessing_pipeline, train_churn_baseline, train_candidate_models, calibrate_risk_scores, evaluate_threshold_capacity and score_customers. Persist preprocessing and model together; API/batch scoring must use identical feature transformations.
+
+Test leakage probes, unseen categories, missing values, new customers, duplicate customer snapshots, class imbalance, probability calibration and train/serve parity. Report ROC-AUC, PR-AUC, calibration, recall/precision at review capacity and subgroup slices. Do not claim revenue saved without a real controlled intervention.
+
+Evidence: label definition, feature availability matrix, split dates, baseline comparison, threshold decision table, error analysis, model artifact and inference demo.
+
+## Implementation blueprint — leakage-safe churn scoring system
+
+Define the prediction unit (customer/account), observation date, prediction window and churn event precisely. Build point-in-time features using only information available at the observation date; exclude post-churn signals, future invoices and label-derived fields. Create a chronological train/validation/test split and a simple majority/rule baseline. Compare regularized logistic regression with a tree/boosting model. Tune only on training/validation data, calibrate probabilities, then select a threshold using retention-team capacity and false-positive/false-negative costs.
+
+Implement build_as_of_customer_features, create_temporal_splits, fit_preprocessing_pipeline, train_churn_baseline, train_candidate_models, calibrate_risk_scores, evaluate_threshold_capacity and score_customers. Persist preprocessing and model together; API/batch scoring must use identical feature transformations.
+
+Test leakage probes, unseen categories, missing values, new customers, duplicate snapshots, class imbalance, calibration and train/serve parity. Report ROC-AUC, PR-AUC, calibration, recall/precision at review capacity and subgroup slices. Do not claim revenue saved without a controlled intervention.
+
+Evidence: label definition, feature availability matrix, split dates, baseline comparison, threshold decision table, error analysis, model artifact and inference demo.

@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — field operations integration and adoption
+
+Simulate dispatchers, technicians and operations managers. Map work-order lifecycle, technician identity, asset manuals, parts availability, offline/low-connectivity conditions and escalation policies. Integrate mock work-order, inventory and knowledge APIs. Provide a field-facing interface that retrieves instructions, checks part availability and proposes work-order updates; require confirmation and authorization before writes. Support sync status, conflict resolution and audit history.
+
+Implement get_assigned_work_orders, retrieve_asset_instructions, check_part_availability, validate_technician_scope, propose_work_order_update, confirm_and_submit_update, queue_offline_action and reconcile_offline_changes.
+
+Test expired tokens, technician access to another region, inventory outage, stale manual, duplicate work-order update, offline edits, conflicting updates, retry after uncertain response and unsafe instruction. Model output cannot override safety procedures or technician authorization.
+
+Evidence: stakeholder map, workflow diagram, integration contracts, permission matrix, offline/conflict demo, UAT feedback, rollout/training plan, operational dashboard and support handover.

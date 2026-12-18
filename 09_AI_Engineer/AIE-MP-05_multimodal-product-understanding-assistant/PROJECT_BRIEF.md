@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — grounded image-and-text product understanding
+
+Create a licensed/synthetic product catalogue linking product IDs, images, attributes and verified descriptions. Build image and text ingestion with stable asset IDs; retrieve candidate catalogue records before answering. Use a multimodal model or image encoder plus text model, but constrain product facts to retrieved catalogue fields. Preserve image/product provenance and distinguish visible observations from verified catalogue facts. Abstain when image identity is ambiguous or evidence conflicts.
+
+Implement validate_product_assets, encode_or_analyze_image, retrieve_catalogue_candidates, fuse_image_text_evidence, build_grounded_product_context, generate_structured_answer and validate_claim_support.
+
+Evaluate product matching top-K, attribute extraction accuracy, grounded answer correctness and unsupported-claim rate on held-out products/images. Test visually similar variants, unseen products, low-quality images, misleading user text, missing catalogue entries, conflicting attributes and image prompt injection. Do not infer sensitive traits from images.
+
+Evidence: catalogue manifest, model/system comparison, match metrics, attribute report, grounded/abstention examples, adversarial tests and measured inference cost/latency.

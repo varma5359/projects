@@ -59,3 +59,20 @@ Do not store answer keys, completed reference solutions or confidential grading 
 - [FDE-MP-03 — Enterprise Data Integration and Decision Support Deployment](FDE-MP-03_enterprise-data-integration-and-decision-support-deployment/PROJECT_BRIEF.md)
 - [FDE-MP-04 — Intelligent Document Intake and Approval Deployment](FDE-MP-04_intelligent-document-intake-and-approval-deployment/PROJECT_BRIEF.md)
 - [FDE-MP-05 — Field Service Operations Copilot and Integration](FDE-MP-05_field-service-operations-copilot-and-integration/PROJECT_BRIEF.md)
+
+## Strong implementation standard — customer-facing solution delivery
+
+FDE work is measured by turning an ambiguous customer problem into an accepted, supportable solution. It is not simply building an AI demo or deploying someone else's model.
+
+- Start with discovery: stakeholder map, workflow observation, current-state pain points, constraints, success measures and explicit out-of-scope items.
+- Convert findings into requirements, process maps, integration contracts, acceptance tests and a delivery plan.
+- Build adapters around customer-like APIs/data sources; handle authentication, pagination, rate limits, retries, idempotency, schema mapping and partial failure.
+- Keep customer data isolated by tenant, least-privilege access and auditable operations. Use synthetic data in portfolio work.
+- Demonstrate deployment/release, configuration, secrets handling, health checks, logs/metrics, runbooks, support escalation and rollback.
+- Include UAT, feedback triage, change requests, training/handover and measurable sign-off evidence.
+- Design for constrained customer environments: local-first option, network restrictions, data residency, latency and limited compute.
+- Report only measured results from the simulation. Never imply a real client engagement or claim production customer impact.
+
+Role boundary: FDE owns discovery, solution architecture, integrations, deployment, adoption and customer handover. GenAI builds agent/RAG capabilities; Backend builds reusable product APIs; Data Engineer builds data platforms. FDE may integrate these components but must demonstrate the customer delivery layer.
+
+Experience progression: 0–1 year delivers a bounded integration with clear requirements and acceptance tests; 1–2 years handles multiple systems, auth, failure recovery and UAT; 2–3 years leads a complex rollout with security, observability, change management, support and trade-off decisions.
