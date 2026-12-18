@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — SKU-level forecasting with honest backtesting
+
+Define demand grain (SKU × location × day/week), target, forecast horizons, stockout/censoring assumptions, promotions and calendar effects. Build a calendar-complete panel and document zero-sales versus missing data. Compare naive, seasonal-naive and moving-average baselines before statistical/ML candidates. Use rolling-origin backtesting with no random shuffle; tune using historical folds only. Report horizon- and segment-level MAE/WAPE/bias and prediction-interval coverage. Convert forecasts into reorder signals using explicit lead time, safety stock and service-level assumptions; keep business rules separate from model output.
+
+Implement build_demand_panel, validate_calendar_coverage, create_rolling_folds, build_lag_features, train_forecast_candidates, backtest_by_horizon, estimate_prediction_intervals and calculate_reorder_signal.
+
+Test new SKU cold start, sparse/intermittent demand, missing dates, stockout periods, promotion spikes, returns/negative quantities, changing lead times and future-data leakage. Compare model results to seasonal-naive baseline and report under-forecast/over-forecast costs separately.
+
+Evidence: panel contract, fold timeline, baseline/model table, horizon error slices, residual analysis, forecast intervals, reorder simulation and reproducible forecast output.
