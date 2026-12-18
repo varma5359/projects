@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — semantic retrieval and explainable ranking
+
+Define catalogue entities, searchable fields, user intent and relevance judgments. This project owns semantic search over catalogue content and a hybrid ranking layer; it is not a general-purpose RAG assistant and should not duplicate MLE-MP-03's interaction-model training. Build lexical and embedding retrieval baselines, compare hybrid fusion/reranking, and use only permitted interaction signals for personalization. Separate anonymous/default ranking from personalized ranking; provide privacy-safe opt-out.
+
+Implement normalize_catalogue_item, build_embedding_index, retrieve_lexical_candidates, retrieve_semantic_candidates, fuse_candidate_scores, apply_personalization_context, rerank_results and explain_ranked_result.
+
+Evaluate Recall@K, MRR/NDCG, latency, coverage and relevance slices using labelled queries. Test typo-heavy queries, synonyms, ambiguous terms, empty results, stale/deleted products, cold-start/no-history users, popularity bias and embedding/index version mismatch. Explanations must match actual ranking signals.
+
+Evidence: catalogue schema, query set, lexical-vs-vector-vs-hybrid comparison, relevance metrics, latency profile, cold-start demo, privacy controls and explainability examples.
