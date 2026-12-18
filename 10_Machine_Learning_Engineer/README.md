@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [MLE-MP-01 — Customer Churn Prediction and Decision Support](MLE-MP-01_customer-churn-prediction-and-decision-support/PROJECT_BRIEF.md)
+- [MLE-MP-02 — Retail Demand Forecasting and Inventory Planning](MLE-MP-02_retail-demand-forecasting-and-inventory-planning/PROJECT_BRIEF.md)
+- [MLE-MP-03 — E-Commerce Product Recommendation Model](MLE-MP-03_e-commerce-product-recommendation-model/PROJECT_BRIEF.md)
+- [MLE-MP-04 — Financial Transaction Fraud Detection and Risk Scoring](MLE-MP-04_financial-transaction-fraud-detection-and-risk-scoring/PROJECT_BRIEF.md)
+- [MLE-MP-05 — Predictive Maintenance and Equipment Failure Model](MLE-MP-05_predictive-maintenance-and-equipment-failure-model/PROJECT_BRIEF.md)
