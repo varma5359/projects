@@ -41,3 +41,29 @@ The AI Mentor should follow the ordered learning modules in each project, use th
 - Check mandatory skills against the matching TechPhile day-wise class notes; untaught technologies must be optional stretch topics.
 - These documents define the intended reference implementation. Do not claim that source-code packages, datasets, dashboards or Mentor maps exist until those assets are actually added.
 - This Project Learning Hub is for guided learning. It does not require student packs, trainer packs, mandatory submissions or project scoring.
+
+
+## Implementation quality and project governance
+
+The five briefs are assignment specifications for an admin-curated Project Learning Hub. They are not student-pack or submission workflows. The AI Mentor should teach from the project brief, its approved source data and the reference implementation maintained in the protected TechPhile environment.
+
+### Required engineering evidence by project
+
+| Project | Core implementation evidence |
+|---|---|
+| DA-MP-01 | Refreshable Excel/Power Query pipeline, reusable M functions, quality log, KPI reconciliation and interactive dashboard |
+| DA-MP-02 | Relational grain analysis, safe SQL joins, reusable views, customer/order/product reporting and revenue reconciliation |
+| DA-MP-03 | Reproducible Pandas pipeline, configurable RFM features, transparent segment rules and sensitivity analysis |
+| DA-MP-04 | Snapshot-versus-period workforce metrics, SQL views, documented DAX measures and privacy-aware Power BI reporting |
+| DA-MP-05 | Campaign SQL at correct source grain, unit-level experiment analysis, assignment diagnostics, uncertainty and decision memo |
+
+### Shared delivery standard
+
+Every project must preserve raw inputs, document source grain and field definitions, expose cleaning/exclusion decisions, use explicit KPI denominators, reconcile important totals, include validation cases and communicate limitations. Use synthetic or licensed data. Never fabricate client outcomes, employment history or measured business impact.
+
+### Learning Hub operating model
+
+- Project briefs define the client scenario, requirements, implementation contracts and acceptance criteria.
+- The AI Mentor guides learners module by module and references the actual project artefacts.
+- Reference solutions, completed dashboards and trainer-only material belong in protected TechPhile application storage, not this public repository.
+- Do not introduce Student Pack, Trainer Pack, submission, grading or scoring folders into this repository.
