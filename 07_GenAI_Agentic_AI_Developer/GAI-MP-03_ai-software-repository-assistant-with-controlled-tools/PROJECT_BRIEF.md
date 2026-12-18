@@ -77,3 +77,13 @@ Build at least 40 repository tasks across navigation, explanation, test discover
 ## Change request
 
 The repository default branch advances while a user is reviewing a proposed patch. Detect the stale base SHA, invalidate or rebase the proposal safely and require renewed review.
+
+## Implementation blueprint — repository assistant with strict action boundaries
+
+Index approved repository paths and selected text with commit SHA and provenance; exclude secrets, generated files and oversized binaries. Provide read-only search, file read, symbol lookup and test discovery tools scoped to approved paths. Use LangChain model/tool binding and typed schemas; validate every request in the executor. Use LangGraph for plan → inspect → evidence summary → patch proposal → human review with bounded tool calls and persisted state. Generate diffs only; no arbitrary shell, push or deployment. Verify file/line references against the indexed commit.
+
+Implement resolve_repository_scope, search_repository, read_approved_file, discover_tests, validate_tool_request, build_change_plan, generate_patch_proposal, validate_diff_scope and record_approval.
+
+Test path traversal, hidden secrets, prompt injection in source comments, stale index, oversized file, malformed diff, tool timeout, unauthorized repo, shell-execution attempt and approval denial. Model text cannot widen permissions.
+
+Evidence: threat model, permission matrix, grounded answers, safe diff, approval trace, test discovery and adversarial test output.
