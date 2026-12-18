@@ -66,3 +66,20 @@ A project is not resume-ready merely because a tutorial was followed or a projec
 - [GAI-MP-03 — AI Software Repository Assistant with Controlled Tools](GAI-MP-03_ai-software-repository-assistant-with-controlled-tools/PROJECT_BRIEF.md)
 - [GAI-MP-04 — Invoice and Procurement Operations Agent](GAI-MP-04_invoice-and-procurement-operations-agent/PROJECT_BRIEF.md)
 - [GAI-MP-05 — MCP-Based Enterprise Tool Integration Assistant](GAI-MP-05_mcp-based-enterprise-tool-integration-assistant/PROJECT_BRIEF.md)
+
+## Strong implementation standard
+
+The deliverable is a working LLM-powered application or bounded agent workflow, not a prompt-only demo.
+
+- Use a provider/model abstraction, environment-based secrets, .env.example and deterministic mock mode for tests.
+- Use LangChain for model integration, prompt templates, structured outputs and tool interfaces where appropriate.
+- Use LangGraph for stateful workflows requiring routing, checkpointing, pause/resume, retries or human approval; do not force simple chains into graphs.
+- Use MCP client/server for standard external tool boundaries. MCP discovery does not grant authorization.
+- Tool calls require typed schemas, server-side validation, allowlists, identity/permission checks and timeouts.
+- Treat user input, retrieved documents, tool output and model output as untrusted; enforce security in application code.
+- Version evaluation datasets and test quality, grounding, citations, abstention, safety and adversarial cases.
+- Trace prompt/model version, request ID, tokens, latency, retries and tool outcomes while redacting secrets.
+
+Reference execution: User Request → Application Policy/Validation → LangGraph Workflow → LangChain Chat Model (LLM) → Tool-Call Decision → Local Tool or MCP Client/Server → Validated Tool Result → Graph State Update → LLM Response → Output Validation → Final Answer. The LLM proposes; application code authorizes and executes. Human approval is required for consequential side effects.
+
+Experience progression: 0–1 year builds one bounded model use case and safe tool; 1–2 years adds RAG/multi-step workflow, checkpointing and access controls; 2–3 years demonstrates robust orchestration, MCP, adversarial tests, observability, cost controls and release evaluation. Paid APIs/cloud services remain optional.
