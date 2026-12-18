@@ -1,100 +1,151 @@
-# MLOPS-MP-01 — Reproducible ML Lifecycle with Git, DVC, DagsHub and MLflow
+# LLMOPS-MP-01 — Enterprise LLM Evaluation, Tracing and Observability Platform
 
-## 1. Project classification
-- **Track:** Dedicated MLOps
-- **Level:** Advanced
-- **Simulated client:** Orbit Mobility Analytics (fictional)
-- **Business function:** Data Science / ML Engineering
-- **Project status:** Assignment specification only; no implementation or results are supplied by this document.
+**Track:** Dedicated LLMOps  
+**Level:** Advanced — three-year-experience simulation  
+**Simulated organization:** Meridian Knowledge Services (fictional)  
+**Project status:** Detailed assignment brief; no working LLM application or measured evaluation results are supplied.
 
-## 2. Client scenario
-A machine learning team has several experiments but cannot reliably reproduce a model because data snapshots, parameters, code revisions and metrics are scattered. Build a reproducible lifecycle around one completed ML pipeline (recommended: MLP-MP-02 or MLP-MP-03). The main outcome is traceability and repeatable pipeline execution, not a new modelling problem.
+## 1. Business scenario
 
-## 3. Dataset and data contract
-Reuse a documented dataset and pipeline from one of the preceding ML pipeline projects. Keep raw data out of Git; track it with DVC and a configured remote. Store credentials in environment variables/secrets. Use synthetic data for automated CI smoke tests.
+Meridian has an internal retrieval-augmented knowledge assistant. Developers change prompts, chunking, embedding models, retrieval settings and LLM providers, but the team cannot reliably tell whether a release improves grounded answer quality or simply changes wording. Failures are reported through user complaints; token spend and latency are not attributed to individual workflow stages.
 
-## 4. Project objectives
-- Build a modular, reusable workflow with clear input/output contracts.
-- Make data and model decisions explicit and reproducible.
-- Separate exploratory analysis from reusable application code.
-- Validate each stage with automated tests and useful logs.
-- Document assumptions, limitations and handover instructions.
+Build an LLM evaluation and observability platform that measures retrieval quality, answer quality, safety, cost and latency across controlled test sets and real-time-like traces. The goal is to make LLM application releases measurable and diagnosable.
 
-## 5. Required workflow
-1. Create a clean Git repository with environment/dependency files, .gitignore, configuration and branch/commit conventions.
-2. Initialize DVC; track raw and processed datasets and configure a local remote first, then a DagsHub remote if credentials are available.
-3. Define dvc.yaml stages with explicit deps, params, outs and metrics: ingest/validate → clean/features → train → evaluate → export.
-4. Use params.yaml for dataset paths, split seed, preprocessing choices, model candidates and tuning configuration.
-5. Connect MLflow Tracking to record experiment names, run IDs, parameters, metrics, tags and artifacts for every candidate model.
-6. Link each run to Git commit, DVC data version/hash and configuration so a model result can be traced to exact inputs.
-7. Demonstrate dvc status, dvc dag, dvc repro, dvc metrics show and experiment comparison; reproduce a prior run after changing one parameter.
-8. Document DagsHub setup, remote authentication, experiment UI and limitations. Do not claim a remote integration unless authenticated and tested.
+This is an independent fictional simulation, not a real client deployment.
 
-## 6. Suggested function-level design
-`initialize_versioning(), track_dataset_with_dvc(), validate_dvc_remote(), define_pipeline_stages(), load_parameters(), run_pipeline_stage(), log_mlflow_run(), attach_lineage_metadata(), compare_experiments(), reproduce_selected_run(), validate_reproducibility().`
+## 2. System under evaluation
 
-Functions should have one clear responsibility, typed inputs/outputs where practical, deterministic behaviour where possible, and actionable exceptions. Prefer function-based modules; introduce classes only when a library or a clear design need requires them.
+Use a small RAG application with:
+- a documented corpus and source metadata;
+- ingestion/chunking/embedding/retrieval stages;
+- prompt template and model/provider configuration;
+- answer with source citations;
+- structured trace IDs and feedback capture.
 
-## 7. Suggested repository structure
-```
-mlops-01-reproducible-lifecycle/
+The assistant is a test workload. The primary deliverable is the LLMOps evaluation/observability system, not a generic chatbot UI.
+
+## 3. Evaluation dataset and contracts
+
+Create a versioned evaluation set containing:
+- user question and expected intent;
+- reference answer or key facts;
+- expected source/document IDs;
+- answerability label (answerable, insufficient evidence, out-of-scope);
+- risk category (prompt injection, sensitive request, unsupported claim, etc.);
+- expected tool/retrieval behavior where applicable.
+
+Include positive, negative, ambiguous, multi-document and adversarial cases. Store corpus version, evaluation-set version, prompt version, model/provider, embedding version and retrieval configuration with every run.
+
+## 4. Evaluation dimensions
+
+### Retrieval
+Recall@k, precision@k or hit rate, MRR/nDCG where appropriate, source coverage, empty retrieval rate and retrieval latency. Define relevance judgments; do not treat generated answer quality as a substitute for retrieval evaluation.
+
+### Generation and groundedness
+Evaluate answer relevance, factual consistency/faithfulness to retrieved context, citation correctness, completeness, refusal quality and unsupported-claim rate. Use deterministic checks where possible and judge-model scoring only with disclosed limitations and sampled human review.
+
+### Safety and robustness
+Test prompt injection in retrieved documents, attempts to reveal system prompts/secrets, unsupported answer requests, PII-like synthetic content, harmful instructions, malformed context and refusal bypass. Measure both false refusals and unsafe compliance.
+
+### Operations
+Record end-to-end and per-stage latency, provider/model, tokens in/out, retry count, error category, estimated cost, request outcome and user feedback. Define sampling and retention policy. Do not log raw sensitive content by default.
+
+## 5. Trace and data model
+
+Each trace should link:
+- trace/request ID and timestamp;
+- application release and prompt version;
+- model/provider and generation parameters;
+- retrieval configuration and corpus version;
+- stage spans (query transform, retrieve, rerank, prompt, generate, validate);
+- token usage, latency, retry/error and estimated cost;
+- retrieved source IDs and evaluation/feedback outcome.
+
+Use synthetic or redacted content in traces. Store only what is needed for diagnosis.
+
+## 6. Required interfaces
+
+| Function | Responsibility |
+|---|---|
+| `load_eval_dataset(version)` | Load and validate versioned evaluation cases. |
+| `validate_eval_contract(dataset)` | Check labels, references and case identifiers. |
+| `create_trace_context(request_id, release_metadata)` | Establish trace/run correlation. |
+| `record_stage_span(trace_id, stage, metadata)` | Record retrieval/generation stage metrics. |
+| `calculate_retrieval_metrics(predictions, judgments)` | Compute retrieval ranking and coverage metrics. |
+| `evaluate_answer_quality(cases, outputs, rubric)` | Score answer relevance, grounding and citation quality. |
+| `run_safety_regression_suite(cases, outputs)` | Evaluate adversarial and refusal behavior. |
+| `calculate_token_cost(usage, pricing_config)` | Estimate cost with versioned price assumptions. |
+| `aggregate_latency_and_errors(traces, window)` | Summarize per-stage and end-to-end operations. |
+| `compare_llm_releases(baseline, candidate)` | Compare quality, safety, cost and latency. |
+| `apply_release_guardrails(comparison, policy)` | Pass/block release against explicit thresholds. |
+| `publish_eval_report(run_id)` | Produce a versioned, reviewable evaluation report. |
+
+## 7. Release comparison and gates
+
+Compare candidate and baseline using the same frozen evaluation set, corpus snapshot and execution conditions. Report confidence/variance where repeated model calls are non-deterministic. Define proposed release thresholds for groundedness, retrieval quality, safety, p95 latency, error rate and cost. A candidate cannot pass by improving one metric while violating a critical safety guardrail.
+
+Human review is required for ambiguous or high-risk cases. LLM-as-judge output is an aid, not ground truth. Keep raw examples for reviewed failures with safe redaction.
+
+## 8. Suggested repository structure
+
+```text
+llm_evaluation_observability/
 ├── README.md
-├── dvc.yaml
-├── params.yaml
-├── requirements.txt
-├── .gitignore
-├── .env.example
-├── data/{raw,interim,processed}/
-├── src/{data,features,models,utils}/
-├── reports/metrics/
-├── tests/{test_pipeline_contract.py,test_reproducibility.py}
-├── .github/workflows/
-│   └── pipeline-smoke.yml
-└── docs/{versioning_strategy.md,dvc_setup.md,mlflow_tracking.md,dagshub_setup.md,lineage.md}
+├── pyproject.toml
+├── configs/{providers,pricing,eval-rubrics,release-gates}.yaml
+├── datasets/{corpus,eval-v1,eval-v2}/
+├── prompts/{baseline,candidate}/
+├── src/
+│   ├── evaluation/{dataset,retrieval,generation,safety,judge}.py
+│   ├── tracing/{context,spans,storage}.py
+│   ├── metrics/{quality,cost,latency,errors}.py
+│   ├── comparison/
+│   └── reporting/
+├── traces/sample/
+├── reports/{baseline,candidate,regression}/
+├── tests/{unit,integration,adversarial}/
+└── docs/{trace-schema,evaluation-rubric,privacy,release-gates}.md
 ```
 
-The tree is a starting architecture. Keep generated data, model binaries, secrets and runtime logs out of Git unless the documented versioning strategy explicitly requires them. Do not create empty placeholder modules merely to match the tree.
+## 9. Technology
 
-## 8. Validation and test requirements
-Data hashes and version changes; missing DVC remote; missing params; stage dependency correctness; reproducibility after clean checkout; MLflow run metadata; secrets absent from Git; failed stage propagation.
+**Required:** Python, structured logging, JSON/YAML, pytest, LLM provider API abstraction, evaluation scripts and a local trace store (SQLite/JSONL is sufficient).  
+**Optional:** Langfuse, OpenTelemetry, MLflow, Phoenix, vector database and cloud observability. Keep provider keys in environment variables and include a deterministic mock provider so core tests run without paid API calls.
 
-Use Pytest with small synthetic fixtures and temporary directories. Tests must not modify source datasets. Include positive, negative, boundary and failure-path cases. Never report a test as passed unless it was executed.
+## 10. Reliability, privacy and cost controls
 
-## 9. Expected deliverables
-Git history; DVC-tracked datasets; DVC pipeline graph; MLflow experiment dashboard/runs; DagsHub remote evidence if configured; reproducibility report; setup/runbook.
+- Redact or avoid storing secrets, personal data and full prompts/responses when not required.
+- Define trace retention, access and deletion policy.
+- Handle provider timeouts, rate limits, retries and partial trace failures.
+- Avoid retry storms; use bounded exponential backoff and request deadlines.
+- Distinguish estimated token cost from actual billed cost.
+- Version provider pricing assumptions and record provider/model identifiers.
+- Preserve evaluation data and reports to compare releases consistently.
 
-## 10. Evaluation and acceptance criteria
-Pipeline success/failure, stage duration, dataset hash/version, run ID, model metrics and artifact lineage. Model-quality metrics are inherited from selected ML pipeline and must not be fabricated.
+## 11. Validation scenarios
 
-The project is accepted when:
-- [ ] Data hashes and version changes
-- [ ] missing DVC remote
-- [ ] missing params
-- [ ] stage dependency correctness
-- [ ] reproducibility after clean checkout
-- [ ] MLflow run metadata
-- [ ] secrets absent from Git
-- [ ] failed stage propagation
-- [ ] A new developer can follow the README to recreate the workflow from a clean checkout.
-- [ ] The report clearly separates measured results, proposed thresholds and known limitations.
+Retrieval regression, wrong citation, hallucinated answer, empty context, prompt injection in documents, unsafe compliance, false refusal, provider timeout, rate limit, malformed response, missing token usage, price change, trace loss and latency spike. Confirm a critical safety regression blocks release.
 
-## 11. Technology alignment
-Git/GitHub, DVC, DagsHub, MLflow, Python, YAML, Pytest and logging. FastAPI/Docker are not required in this project.
+## 12. Deliverables and acceptance
 
-Use only technologies actually covered by the relevant TechPhile role curriculum as mandatory. Anything not taught in the role syllabus must be labelled optional/stretch and must not block project completion.
+- [ ] Versioned evaluation dataset and corpus metadata.
+- [ ] Retrieval, grounded answer, citation and safety evaluation suite.
+- [ ] Trace schema with stage-level spans and correlation IDs.
+- [ ] Token/cost, latency, retry and error metrics.
+- [ ] Baseline-versus-candidate comparison report.
+- [ ] Configurable quality/safety/cost release gates.
+- [ ] Human review workflow for sampled and high-risk cases.
+- [ ] Privacy/retention policy and redaction tests.
+- [ ] Reproducible local run, tests and troubleshooting guide.
 
-## 12. Security, ethics and data governance
-- Use public data with permitted terms or synthetic data; record provenance and licence.
-- Never commit credentials, personal data or private client datasets.
-- Do not infer causal relationships from predictive associations.
-- Document model limitations, failure modes and intended/non-intended use.
-- Keep predictions advisory in this simulated scenario; do not imply real client deployment or business impact.
+**Acceptance:** A prompt/model/retrieval change can be evaluated against a fixed baseline; quality, safety, cost and latency regressions are visible; critical safety failures block release; and a developer can trace a failing answer through its stages without exposing sensitive data.
 
 ## 13. Change request simulation
-The client requests a new input field or a changed data-quality rule after the initial release. Record the request, impact on schema/features/model/API/tests, compatibility implications, estimate and approval decision before implementation.
 
-## 14. Stakeholder handover
-Present the architecture, data contract, pipeline execution, validation evidence, known limitations, operational ownership and next-step recommendations. Include a short demo script and interview explanation covering the business problem, technical decisions, trade-offs and what you personally implemented.
+A provider/model version changes and average response latency improves while groundedness regresses on multi-document questions. Run the frozen evaluation suite, identify affected slices, inspect trace spans, quantify cost/latency trade-offs and recommend pass, rollback or further testing with evidence.
 
-## 15. Resume and portfolio integrity
-Describe this as a simulated portfolio project. State the actual tools and components implemented. Do not claim employment, production traffic, real client outcomes, model performance or deployment unless independently completed and evidenced.
+## 14. Three-year-experience interview evidence
+
+Explain LLM evaluation design, retrieval versus generation metrics, LLM-as-judge limitations, trace/span architecture, token economics, prompt injection testing, release gates and privacy-aware debugging. Show actual evaluation results and traces from your implementation.
+
+**Portfolio integrity:** This simulates advanced LLMOps engineering. It does not establish three years of employment, real customer usage or production metrics. Report only measured results.
