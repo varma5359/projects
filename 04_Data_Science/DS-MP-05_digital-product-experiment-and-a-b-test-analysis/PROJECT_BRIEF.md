@@ -1,156 +1,199 @@
-# DS-MP-05 — Digital Product Experiment and A/B Test Analysis
+# DS-MP-05 — Customer Lifetime Value and Retention Economics Analytics Pipeline
 
-**Simulated client:** Orbit Digital Products  
-**Industry:** Digital product experimentation  
-**Level:** Beginner-to-intermediate, with optional advanced extensions  
-**Project type:** End-to-end applied Data Science investigation  
-**Data policy:** Synthetic or appropriately licensed/public data only; never commit personal, confidential or regulated records.
+**Simulated client:** Orbit Subscription Services  
+**Industry:** Subscription commerce and customer analytics  
+**Level:** Intermediate, with advanced extensions clearly marked  
+**Project type:** End-to-end Data Science investigation with automated multi-source preparation  
+**Data policy:** Synthetic or appropriately licensed/public data only. Use synthetic customer identifiers; never commit personal records.
 
 ## 1. Client scenario
 
-Orbit is a fictional subscription software company testing a redesigned onboarding flow. Product leadership needs to decide whether the new experience improves activation without harming downstream quality. Unlike a campaign dashboard, this project centers on experimental design, randomized assignment, inference and a pre-agreed ship/no-ship decision.
+Orbit is a fictional subscription business receiving customer, subscription, invoice, payment and product-usage exports from separate systems. The exports are not consistent: column names change between releases, timestamps use different formats, some monetary values are strings, customer IDs have formatting differences, cancelled subscriptions appear in later snapshots, and payment events may be duplicated or arrive late.
 
-This is a fictional portfolio engagement, not paid employment, a real client engagement or a production deployment.
+Leadership cannot reliably compare customer cohorts, recurring revenue, repeat purchases, retention and lifetime value because analysts manually repair every new export. Build a reusable data preparation and analysis system that handles changing source schemas safely and produces traceable customer-lifecycle datasets.
+
+This is not a churn-classification project. The focus is customer economics, cohort analysis, retention measurement and defensible estimation—not building a production recommendation or churn model.
+
+This is an independent simulated portfolio project, not paid employment or a real client engagement.
 
 ## 2. Business objective
 
-Convert a business question into a defined analytical dataset, validated methodology, defensible findings and a practical decision recommendation. Demonstrate why the method is appropriate, what uncertainty remains and what the business should do next—not just charts or a model.
+Create a configuration-driven pipeline that ingests changing customer and transaction datasets, profiles and validates them, applies documented cleaning and reconciliation rules, and builds analysis-ready customer and monthly cohort tables.
+
+Use the trusted outputs to answer:
+- Which acquisition cohorts retain paying customers over time?
+- How do repeat purchase/subscription patterns vary by segment?
+- What is the distribution of observed customer revenue and contribution margin?
+- How sensitive are lifetime value estimates to observation windows, refunds, costs and censoring?
+- Which retention patterns merit further investigation?
 
 ## 3. Stakeholders and discovery
 
-Primary stakeholders: business sponsor, domain/operations manager, data owner, Data Science lead and decision-maker. Record answers to at least these discovery questions before implementation:
+Stakeholders: subscription business lead, finance analyst, customer operations manager, product analyst, data owner and data science reviewer.
 
-1. What are the hypothesis, experimental unit, eligible population and primary outcome?
-2. Was assignment randomized and balanced on pre-treatment characteristics?
-3. Are sample size, power and minimum detectable effect adequate?
-4. What is the estimated treatment effect with confidence interval and practical significance?
-5. Did guardrails such as error rate, early cancellation or support contact worsen?
-6. Are there sample-ratio mismatch, exposure, logging or missing-outcome problems?
-7. Should the team ship, reject, continue or redesign under the pre-agreed decision rule?
+Clarify:
+1. What is a customer, subscription, active month, renewal, cancellation and reactivation?
+2. What is the grain and key of each source system?
+3. Are invoices, payments, refunds and credits separate events?
+4. Which event timestamp is authoritative: created, effective, paid or ingested?
+5. How should duplicate payment notifications and late refunds be reconciled?
+6. What currency, tax, discount and revenue-recognition assumptions apply?
+7. How are incomplete observation windows and right-censored cohorts handled?
+8. What minimum cohort size is required before reporting segment results?
 
-Also document the sponsor's decision, reporting cadence, access constraints, success measures, assumptions, exclusions and sign-off owner.
+Record business definitions, owners, exclusions, privacy rules and sign-off.
 
-## 4. Scope
+## 4. Scope and boundaries
 
-**In scope:** problem framing; requirements and acceptance criteria; data inventory/dictionary; quality assessment; reproducible preparation; exploratory and statistical analysis; validation; visual communication; evidence-backed findings; report and handover.
+**In scope:** multi-source ingestion; dynamic schema mapping; profiling; validation; customer ID normalization; timestamp and currency checks; duplicate/event reconciliation; safe cleaning; quarantine; cohort and revenue modelling; retention and CLV analysis; tests; reporting and handover.
 
-**Out of scope:** confidential real client data; unsupported causal claims; unnecessary cloud/MLOps/deep-learning infrastructure; unsupported production-readiness or business-impact claims. Advanced tools are optional unless verified as taught in the TechPhile Data Science curriculum.
+**Out of scope:** production churn prediction, individualized pricing, customer targeting, automated marketing actions, payment processing, personal data and unsupported causal claims.
 
-## 5. Data specification
+## 5. Source data contract
 
-Use documented synthetic data generation or public/permitted sources. These minimum tables define the analytical contract; add fields only with a documented reason.
+Use synthetic datasets with a documented generator or public/permitted data. Define source grain and stable keys.
 
-| `experiment_assignments.csv` | `experiment_id`, synthetic `user_id`, `variant`, `assigned_at`, `eligible_flag`, `platform`, `country_group`, `new_or_returning` |
-| `user_outcomes.csv` | `user_id`, `signup_at`, `activated_flag`, `activation_timestamp`, `sessions_7d`, `cancelled_14d`, `support_contact_7d` |
-| `experiment_config.csv` | `experiment_id`, `start_date`, `end_date`, `randomization_unit`, `primary_metric`, `planned_mde`, `target_power`, `alpha` |
-| `exposure_events.csv` | `user_id`, `experiment_id`, `variant`, `exposed_at`, `event_name` |
+| Input | Minimum canonical fields | Grain / key |
+|---|---|---|
+| `customers.csv` | `customer_id`, `signup_timestamp`, `acquisition_channel`, `country_group`, `customer_type` | One customer; `customer_id` |
+| `subscriptions.csv` | `subscription_id`, `customer_id`, `plan_id`, `start_timestamp`, `end_timestamp`, `subscription_status`, `billing_frequency` | One subscription period; `subscription_id` |
+| `billing_events.csv` | `event_id`, `invoice_id`, `customer_id`, `event_type`, `event_timestamp`, `amount`, `currency`, `status` | One billing event; `event_id` |
+| `product_usage.csv` | `usage_event_id`, `customer_id`, `event_timestamp`, `activity_type`, `quantity` | One usage event; `usage_event_id` |
+| `plan_reference.csv` | `plan_id`, `plan_name`, `list_price`, `currency`, `effective_from`, `effective_to` | One plan/version period |
 
-### Data quality and modelling rules
-- Preserve immutable raw inputs and write processed data separately.
-- Record row counts, unique keys, missingness, duplicates, invalid values and join coverage before/after transformations.
-- Declare grain and primary/foreign keys for every table. Check join cardinality to prevent duplicated facts and inflated measures.
-- Maintain a dictionary with type, definition, unit, allowed values, null meaning and derivation.
-- Make date ranges, eligibility/cohort rules and exclusions explicit; never silently drop records.
+## 6. Dynamic dataset and automated cleaning requirements
 
-## 6. Required analytical methodology
+Support provider-specific aliases such as `client_id`, `customer_key` → `customer_id`; `created_at`, `event_date` → the appropriate canonical timestamp only when source configuration identifies its meaning.
 
-- Write a pre-analysis plan before examining outcomes: hypothesis, unit, eligibility, assignment, primary metric, guardrails, alpha, power, MDE, duration and stopping rule.
-- Validate one assignment per experimental unit, assignment/exposure consistency, sample-ratio mismatch and event completeness.
-- Calculate baseline conversion and sample size using documented two-proportion power assumptions.
-- Estimate intention-to-treat effect; report absolute/relative differences, confidence intervals, p-values and practical significance.
-- Select tests for outcome type/design and handle repeated observations at user level correctly.
-- Evaluate guardrails and multiplicity; document adjustment or hierarchical testing.
-- Pre-specify segments; treat underpowered or post-hoc segments as exploratory.
-- Check novelty effects, exposure compliance, missing events, instrumentation changes, peeking and early stopping.
-- Role boundary: DA-MP-05 is campaign/funnel reporting; this project is experimental validity, causal estimand and inference.
+Required pipeline behavior:
+- Normalize headers and map aliases through version-controlled source configuration.
+- Profile every input dynamically: types, nulls, uniqueness, cardinality, numeric ranges, date coverage, category drift and duplicate candidates.
+- Validate required fields, types, keys, foreign keys, allowed event types, currencies and effective-date rules.
+- Normalize identifiers conservatively (trim whitespace, preserve leading zeros where identifiers are strings); do not merge customers based on fuzzy name matching.
+- Parse timestamps with explicit timezone assumptions and preserve original values for audit.
+- Parse monetary strings, decimal separators and currency codes using source-specific rules. Never combine currencies without a documented conversion source/date.
+- Treat refunds, chargebacks, credits and failed payments as distinct event types; do not count every positive invoice as realized revenue.
+- Deduplicate only using stable event identifiers and a documented conflict policy. Conflicting duplicate IDs are quarantined.
+- Reconcile subscription snapshots and billing events; do not infer cancellation from a missing row.
+- Handle late events and revised exports using event time, ingestion time and batch identity.
+- Distinguish true zero, missing, not applicable and unknown. Never fill unknown revenue or usage with zero without a documented semantic rule.
+- Keep new optional columns in a raw/extended layer and report schema drift. Missing required fields or ambiguous mappings must stop the affected source.
+- Quarantine invalid rows with source, batch, row/event ID, failed rule and reason. No silent drops.
 
-Every statistical result must state population, sample size, estimate, uncertainty and assumptions. A p-value alone is not a business conclusion. Separate descriptive findings, statistical associations and causal conclusions.
+## 7. Automated pipeline stages
 
-## 7. Required deliverables
+1. Discover source files and create batch manifest, hashes and source metadata.
+2. Load immutable raw exports using source-specific parser settings.
+3. Normalize aliases, identifiers, timestamps, currencies and canonical types.
+4. Profile every source and compare schema snapshots to prior accepted versions.
+5. Validate contracts, keys, event types, ranges and referential integrity.
+6. Clean only according to explicit configuration; attach quality flags and provenance.
+7. Quarantine invalid/conflicting events with rule-level explanations.
+8. Reconcile billing events, refunds, subscriptions and customer references.
+9. Build customer-month, subscription-period and cohort fact tables at explicit grains.
+10. Calculate retention, revenue and observed-value metrics; generate a run report.
+11. Publish only after critical gates and reconciliation pass; fail with actionable messages otherwise.
 
-- Experiment brief and pre-analysis plan.
-- Synthetic assignment/exposure/outcome data dictionary and instrumentation QA report.
-- Randomization and sample-ratio mismatch checks.
-- Sample-size and power calculation with assumptions.
-- Reproducible inference for primary metric and guardrails.
-- Decision memo using pre-agreed criteria, confidence intervals and practical significance.
-- Post-experiment recommendations and stakeholder handover.
+## 8. Required Data Science analysis
 
-## 8. Required Python function interfaces
+- Define cohort entry, active paying customer, retained customer, churned subscription, reactivation, gross revenue, refunds, net revenue and contribution margin.
+- Build monthly acquisition cohorts and retention tables with correct denominators and incomplete-period handling.
+- Calculate repeat purchase/subscription rates and revenue distribution by pre-defined segments.
+- Distinguish recognized/collected revenue from invoice value; document refunds, discounts, tax and currency treatment.
+- Estimate observed customer value over fixed windows; if estimating future CLV, state assumptions, validate against held-out historical cohorts and present sensitivity ranges.
+- Use survival analysis only as an optional stretch unless taught; explain censoring if used.
+- Compare segments with sample sizes, confidence intervals and effect sizes; avoid causal claims from observational data.
+- Perform sensitivity analysis for refunds, costs, observation windows and cohort eligibility.
+- Do not build or imply a churn prediction model; that belongs to a separate predictive ML project.
 
-Implement these reusable functions in Python modules. Typed parameters may be added, but preserve names and documented return behavior for consistent review.
+## 9. Required Python interfaces
 
-| `load_experiment_data(data_dir)` | Load assignments, outcomes, exposures and config. |
-| `validate_experiment_design(assignments, exposures, config)` | Check assignment uniqueness, variant mapping and exposure integrity. |
-| `check_sample_ratio_mismatch(assignments, expected_ratio)` | Compare observed allocation with expected allocation. |
-| `calculate_required_sample_size(baseline_rate, mde, alpha, power)` | Return sample-size estimate and assumptions. |
-| `estimate_binary_treatment_effect(df, outcome_col)` | Return ITT effects, confidence interval and test details. |
-| `evaluate_experiment_guardrails(df, guardrail_cols)` | Summarize treatment/control guardrail differences. |
-| `make_experiment_decision(results, decision_rules)` | Apply documented ship/continue/stop rules. |
-| `export_experiment_decision_memo(results, output_dir)` | Save tables and memo-ready outputs. |
+| Function | Responsibility |
+|---|---|
+| `discover_customer_data_sources(data_dir, config)` | Find files and record batch/source metadata. |
+| `normalize_customer_schema(df, source_name, mapping_config)` | Map aliases deterministically. |
+| `profile_customer_dataset(df, source_name)` | Produce dynamic column and quality profiles. |
+| `validate_customer_contract(df, source_name, schema_config)` | Validate required fields, types and domain rules. |
+| `normalize_customer_identifiers(df, id_config)` | Apply safe identifier normalization. |
+| `clean_billing_events(df, cleaning_config)` | Parse amounts and flag invalid/ambiguous events. |
+| `reconcile_billing_events(events_df, reconciliation_config)` | Resolve duplicates, refunds and event consistency. |
+| `quarantine_customer_records(df, validation_report)` | Preserve invalid rows and reasons. |
+| `build_customer_month_facts(customers, subscriptions, billing, usage)` | Build grain-correct analytical tables. |
+| `calculate_cohort_retention(customer_month_df)` | Return cohort denominators and retention. |
+| `estimate_customer_value(customer_month_df, assumptions)` | Return observed value and optional scenario estimates. |
+| `run_customer_analytics_pipeline(data_dir, config_path, output_dir)` | Run the complete workflow with logs and reconciliation. |
 
-Functions need docstrings, input/output expectations and deterministic behavior where possible. Separate data access, validation, statistical calculations and presentation. Notebooks should orchestrate and explain analysis rather than contain the entire application in one unstructured script.
-
-## 9. Recommended project structure
+## 10. Recommended implementation structure
 
 ```text
-digital_product_experiment/
+customer_lifetime_value_analytics/
 ├── README.md
 ├── requirements.txt
-├── data/{raw,processed,sample}/
-├── docs/{experiment-brief,pre-analysis-plan,metric-definitions,instrumentation-qa,decision-rules}.md
-├── notebooks/01_design_and_data_checks.ipynb
-├── notebooks/02_power_and_sample_size.ipynb
-├── notebooks/03_experiment_inference.ipynb
-├── src/{validation,power,inference,decision}.py
+├── config/{schemas,source_mappings,cleaning_rules,metric_rules}/
+├── data/{raw,sample,processed,quarantine}/
+├── docs/{data-dictionary,metric-definitions,revenue-policy,cohort-methodology}.md
+├── notebooks/01_data_quality_and_reconciliation.ipynb
+├── notebooks/02_cohort_retention.ipynb
+├── notebooks/03_customer_value_analysis.ipynb
+├── src/
+│   ├── ingestion.py
+│   ├── schema_mapping.py
+│   ├── profiling.py
+│   ├── cleaning.py
+│   ├── validation.py
+│   ├── billing_reconciliation.py
+│   ├── customer_facts.py
+│   ├── cohort_analysis.py
+│   ├── customer_value.py
+│   ├── pipeline.py
+│   └── reporting.py
+├── logs/
 ├── reports/
-├── tests/
+├── tests/{unit,integration,fixtures}/
 └── outputs/
 ```
 
-Adapt only when justified; do not create empty folders. Keep large raw data out of version control and provide a small synthetic sample or generator for reproducibility.
+## 11. Technology and developer expectations
 
-## 10. Technology stack
+**Core:** Python, Pandas, NumPy, Jupyter, Matplotlib/Seaborn, SciPy/statistics, logging, pathlib, YAML/JSON configuration and pytest.  
+**Optional:** SQL database, Parquet, Pydantic, Streamlit or orchestration only if taught or labeled stretch.
 
-**Core:** Python, Pandas, NumPy, Jupyter Notebook, Matplotlib/Seaborn, SciPy/statistics and pytest or equivalent validation.  
-**Optional presentation:** Streamlit for an interactive analytical summary where useful and covered by the role curriculum. A notebook and report are sufficient when a dashboard adds little value.  
-**Optional stretch:** Additional statistical modelling/deployment tools only when labeled optional.
+Implement modular, reusable functions with type hints, docstrings, deterministic behavior, explicit exceptions, structured logs and configurable rules. Keep notebooks for exploration and explanation; keep reusable pipeline logic in modules.
 
-Use concepts and tools taught in the matching TechPhile Data Science curriculum. Do not make an untaught tool a mandatory dependency.
+## 12. Validation and test plan
 
-## 11. Validation and testing
+Test:
+- Header aliases, column order changes, optional new columns, missing required fields and ambiguous mappings.
+- Mixed date/time formats, timezone assumptions, decimal separators, currency mismatches and invalid numeric strings.
+- Identifier whitespace/leading zeros, duplicate customers and foreign-key failures.
+- Duplicate billing events, conflicting IDs, late refunds, failed payments and subscription state transitions.
+- Missing versus zero revenue/usage; no silent imputation.
+- Join cardinality, customer-month grain, cohort denominators and revenue reconciliation.
+- Incomplete cohorts, small groups, zero denominators, refunds exceeding charges and negative net revenue.
+- Idempotent reruns and input/accepted/quarantined/duplicate count reconciliation.
+- Hand-calculated cohort retention and observed customer value examples.
 
-Include reproducible checks for required columns/types/keys/allowed values; missingness and duplicate handling; invalid dates/ranges and referential integrity; analytical grain and join cardinality; hand-calculated examples for core metrics/statistics; empty groups, zero denominators, small samples and missing periods; and reproducibility of generated datasets and outputs.
+Record actual commands/results. Do not claim tests passed unless run.
 
-Record actual command, environment, date and result. Do not claim tests passed unless executed. Include expected-versus-actual checks for key calculations.
+## 13. Deliverables and acceptance criteria
 
-## 12. Acceptance criteria
+- [ ] Source contracts, field dictionary, aliases and metric/revenue definitions.
+- [ ] Dynamic profiling and schema-drift report for every input batch.
+- [ ] Configurable automated cleaning, validation and quarantine pipeline.
+- [ ] Batch lineage, structured logs, event reconciliation and idempotent reruns.
+- [ ] Customer-month and cohort datasets with explicit grains and join checks.
+- [ ] Retention, revenue and customer-value analysis with uncertainty and caveats.
+- [ ] Sensitivity analysis and stakeholder decision memo.
+- [ ] Unit/integration tests for schema changes, event edge cases and calculations.
+- [ ] README with setup, configuration, commands, sample outputs and troubleshooting.
+- [ ] Handover explains quality failures, data limitations and rerun/recovery steps.
 
-- [ ] Pre-analysis plan defines hypothesis, unit, eligible population, primary metric, guardrails, alpha, power, MDE and stopping rule.
-- [ ] Assignment integrity and sample-ratio mismatch are checked before outcome interpretation.
-- [ ] Sample-size assumptions and achieved sample size are reported.
-- [ ] Primary result includes absolute/relative effect, confidence interval, p-value and sample counts.
-- [ ] Intention-to-treat is used unless another estimand is justified.
-- [ ] Guardrails, instrumentation, multiple metrics and segment limitations are reviewed.
-- [ ] Decision follows pre-agreed rules and separates statistical from practical significance.
-- [ ] Causal claims match the randomized design and its limitations.
-- [ ] README explains business problem, setup, data provenance, run commands, outputs, findings, limitations and next steps.
-- [ ] A stakeholder can understand the recommendation without reading the notebook line by line.
-- [ ] A reviewer can reproduce the analysis from documented inputs and commands.
-- [ ] Resume claims are limited to personally completed and verifiable work.
+## 14. Controlled change request
 
-## 13. Controlled change request
+The billing provider renames `customer_id`, introduces a new `credit_note` event, changes amount formatting and sends a refund after the original monthly close. Update source configuration and event rules; do not hard-code a one-off patch. Demonstrate schema-drift detection, safe parsing, late-event reconciliation, corrected cohort metrics and a regression report.
 
-After baseline analysis, document one realistic stakeholder change (for example, a new segment, revised reporting window or additional guardrail). Assess impact on data, assumptions, code, tests and conclusions. Preserve the baseline result and record regression evidence.
+## 15. Interview and resume evidence
 
-## 14. Final stakeholder handover
+Be prepared to explain source contracts, schema drift, dynamic profiling, customer identity rules, revenue reconciliation, event-time versus ingestion-time, cohort denominators, censoring, observed versus projected CLV and why observational retention differences are not causal effects.
 
-Provide executive summary, decision requested, key findings with uncertainty, limitations, recommended next action, reproducibility instructions and open questions. Explain what evidence would change the conclusion. Include a short demonstration and prepare to defend data preparation, method selection, assumptions, validation and trade-offs in an interview.
-
-## 15. Mentor review evidence boundary
-
-A mentor can review submitted files and written evidence but cannot assume code, notebooks, tests or dashboards have executed correctly. Include actual logs, result tables, screenshots where useful and reproducible commands. Binary dashboards need exported evidence and written explanation.
-
-## 16. Resume integrity
-
-This is an independent simulated portfolio project. Never present the fictional organization as an employer or real client. Do not invent sample sizes, significance, model performance, savings or business outcomes. Report only results from your own reproducible implementation.
+Describe this as an independent customer analytics pipeline built against a fictional subscription scenario. Do not claim employment at Orbit, real customer impact or production deployment. Resume metrics must come from your own reproducible implementation.
