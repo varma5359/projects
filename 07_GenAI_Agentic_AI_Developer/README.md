@@ -1,56 +1,63 @@
-# GenAI / Agentic AI Developer — Five Major Portfolio Projects
+# GenAI / Agentic AI Engineer — Five Industry-Style Portfolio Assignments
 
-**Audience:** Freshers and candidates with 0–1 year of experience.  
-**Suggested tools:** Python, LLM APIs, LangChain/LangGraph, embeddings, vector search, MCP, evaluation
+**Audience:** Freshers and early-career developers building practical GenAI and agent engineering capability.  
+**Core stack across this role:** Python, LangChain, LangGraph, LLM function/tool calling, MCP (Model Context Protocol), Pydantic, evaluation and observability. FastAPI and Streamlit may be used where useful.
 
-These are independent portfolio assignments. Students build, validate and explain their own work.
+These are five independent simulated enterprise assignments. They are not five chatbot tutorials: each has a distinct business workflow, architecture, tool boundary and evaluation problem.
 
-## GAI-MP-01 — Enterprise Multi-Document RAG Knowledge Assistant
+## Required technology responsibilities
 
-**Business problem:** Build ingestion, chunking, embeddings, hybrid retrieval and grounded answers over controlled documents.
+| Technology | Required use |
+|---|---|
+| LangChain | LLM/provider abstraction, prompt composition, structured output, retrievers and tool interfaces |
+| LangGraph | Explicit stateful orchestration, nodes/edges, conditional routing, retries, checkpointing and human-in-the-loop |
+| Function/tool calling | Typed, validated model-requested tool invocation with controlled results and error handling |
+| MCP | A real MCP server/client boundary for capability discovery and tool/resource invocation |
+| Pydantic | Input/output contracts and validation |
+| Evaluation/observability | Reproducible quality, safety, reliability, latency and token-cost evidence |
 
-**Build and submit:** Parsers, retrieval pipeline, citations, access-aware retrieval, evaluation dataset, metrics and API/UI. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+Do not simply list these packages in requirements. Each project brief defines where they must be used and what evidence must be submitted. A simple direct function call may be used inside deterministic business logic, but the agent's model-mediated tool use must demonstrate tool-call selection, schema validation, execution and result hand-back.
 
-**Resume evidence:** Measure retrieval and answer quality; include citation checks and prompt-injection tests. Quantify only results reproduced by the student.
+## Project portfolio
 
-## GAI-MP-02 — Multi-Agent Research and Evidence Synthesis System
+### GAI-MP-01 — Enterprise Multi-Document RAG Knowledge Assistant
+Permission-aware document ingestion and hybrid retrieval, grounded answers, citations, LangGraph abstention flow and MCP document search tools.
 
-**Business problem:** Coordinate research, source extraction, claim checking and report drafting with evidence requirements.
+**Distinct competency:** RAG engineering, retrieval evaluation, document permissions and grounded response quality.
 
-**Build and submit:** LangGraph workflow, specialist agents, source registry, state management, citation validation and human review. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+### GAI-MP-02 — Multi-Agent Research and Evidence Synthesis System
+Specialist research workflow for planning, source discovery, evidence extraction, claim verification and human-approved report drafting.
 
-**Resume evidence:** Evaluate source coverage, citation correctness and failure handling; require review before publication. Quantify only results reproduced by the student.
+**Distinct competency:** Multi-agent orchestration, evidence provenance, source quality and checkpointed human review.
 
-## GAI-MP-03 — AI Software Repository Assistant with Controlled Tools
+### GAI-MP-03 — AI Software Repository Assistant with Controlled Tools
+Repository navigation and explanation, safe read-only inspection, test discovery and reviewed patch proposals.
 
-**Business problem:** Build an assistant that searches a codebase, explains modules, drafts tests and proposes reviewed patches.
+**Distinct competency:** Developer tooling, repository retrieval, least-privilege tools and safe patch workflow.
 
-**Build and submit:** Repository indexing, retrieval, restricted tool schemas, patch review, tests and audit logs. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+### GAI-MP-04 — Invoice and Procurement Operations Agent
+Structured invoice extraction, PO/receipt reconciliation, exception handling and human-approved action preparation.
 
-**Resume evidence:** Benchmark task success and secure permissions; no unrestricted shell execution. Quantify only results reproduced by the student.
+**Distinct competency:** Document-to-workflow automation, deterministic validation, financial controls and auditability.
 
-## GAI-MP-04 — Invoice and Procurement Operations Agent
+### GAI-MP-05 — MCP-Based Enterprise Tool Integration Assistant
+Runtime discovery and orchestration across ticketing, directory and knowledge/calendar MCP servers.
 
-**Business problem:** Extract invoice fields, match purchase orders, flag discrepancies and prepare actions for human approval.
+**Distinct competency:** MCP interoperability, dynamic tool discovery, authorization at server boundaries and multi-tool reliability.
 
-**Build and submit:** Structured extraction, schema validation, lookup tools, exception handling, audit trail and evaluation. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+## Recommended implementation sequence
 
-**Resume evidence:** Measure extraction/match precision; require human approval for consequential actions. Quantify only results reproduced by the student.
+1. GAI-MP-01 establishes LangChain, RAG, tool calling and a basic LangGraph state machine.
+2. GAI-MP-02 develops multi-agent coordination, evidence handling and human-in-the-loop checkpoints.
+3. GAI-MP-03 applies controlled tools to a software repository and introduces strict read/write boundaries.
+4. GAI-MP-04 applies agents to a business process with deterministic reconciliation and consequential-action approval.
+5. GAI-MP-05 deepens MCP interoperability with multiple servers, dynamic capability discovery and authorization.
 
-## GAI-MP-05 — MCP-Based Enterprise Tool Integration Assistant
+Each project can still be completed independently; this sequence is a learning progression, not a dependency.
 
-**Business problem:** Expose selected business tools through MCP and let an agent discover and invoke only authorized tools.
+## Completion and resume standard
 
-**Build and submit:** MCP server, typed schemas, auth/authorization, resource prompts, audit logging and integration tests. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
-
-**Resume evidence:** Demonstrate interoperability and permission-denial tests. Quantify only results reproduced by the student.
-
-
-## Completion standard
-A project is not resume-ready merely because a student followed a tutorial. The student must explain architecture, decisions, trade-offs, evaluation, failures and individual contribution.
-
-## Trainer security
-Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+A project is not resume-ready merely because a tutorial was followed or a project brief was completed. The learner must implement it, explain architecture and trade-offs, show actual tool-call traces and LangGraph state transitions, run the documented tests/evaluations, and report only reproducible results. These are simulated portfolio projects, not paid employment or proof of production deployment.
 
 ## Detailed project briefs
 

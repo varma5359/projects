@@ -1,57 +1,79 @@
 # GAI-MP-03 — AI Software Repository Assistant with Controlled Tools
 
-## GAI-MP-03 — AI Software Repository Assistant with Controlled Tools
+**Simulated client:** BlueOak Software Engineering  
+**Business scenario:** Engineering teams need faster repository onboarding and issue investigation. Build an assistant that can explain a repository, locate relevant code, run approved read-only checks and prepare proposed changes, while preventing uncontrolled execution or unreviewed writes.
 
-**Business problem:** Build an assistant that searches a codebase, explains modules, drafts tests and proposes reviewed patches.
+## Engagement context and delivery rules
 
-**Build and submit:** Repository indexing, retrieval, restricted tool schemas, patch review, tests and audit logs. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+This is a simulated enterprise engagement. Use fictional organizations and synthetic, public or properly licensed data. Record stakeholders, discovery questions, assumptions, in-scope/out-of-scope items, functional and non-functional requirements, risks and measurable acceptance criteria before implementation. Never use real credentials or confidential business data.
 
-**Resume evidence:** Benchmark task success and secure permissions; no unrestricted shell execution. Quantify only results reproduced by the student.
+**Required engineering stack:** Python; LangChain for model/provider integration, prompt composition and structured tool interfaces; LangGraph for explicit stateful workflow orchestration; LLM function/tool calling; MCP (Model Context Protocol) for at least one separately hosted or independently testable tool server/client integration. Use a model provider and vector store that can be run within the learner's available budget; keep provider configuration behind environment variables and adapters. FastAPI may expose the application API. Streamlit may be used for a lightweight demo UI.
 
-## Delivery requirements
+LangChain, LangGraph, MCP and tool calling are core requirements, not merely keywords in the README. Explain the responsibility of each library and show actual code paths, schemas, tool-call requests/results and workflow transitions. Do not use a single unstructured agent loop as a substitute for workflow design.
 
-Treat this as a simulated company engagement. Document stakeholders, discovery questions, assumptions, scope, exclusions, functional/non-functional requirements, business rules and measurable acceptance criteria before implementation.
+## Required engineering evidence
 
-Use only technologies taught in the matching TechPhile career curriculum as mandatory requirements. Untaught technologies are optional stretch work.
+- Architecture diagram and sequence diagram showing user request, LangChain/model calls, LangGraph nodes/edges/state, tool-call approval, MCP client/server boundary and persistence.
+- Typed Pydantic input/output models; JSON schemas for every tool; explicit tool descriptions, validation and error contracts.
+- LangGraph state definition, node responsibilities, conditional routing, bounded retry policy, checkpoint/resume behaviour and terminal states.
+- Tool registry documenting tool name, purpose, read/write classification, required role, input/output schema, timeout, idempotency and side effects.
+- Prompt/model/config versioning; structured logs with correlation IDs; latency, token usage and cost capture (without logging secrets or unnecessary personal data).
+- Unit tests for deterministic functions; integration tests for tool and MCP contracts; workflow tests for success, rejection, timeout, malformed output and recovery.
+- Evaluation dataset with expected outcomes, scoring rubric and baseline/results. Separate model quality from tool correctness and workflow reliability.
+- Threat model covering prompt injection, malicious retrieved content, tool misuse, excessive permissions, secret leakage and unsafe retries.
+- Reproducible setup, .env.example (no real secrets), runbook, limitations, demo script, change request with impact analysis and final handover.
 
-## Recommended student workspace
+## Suggested repository structure
 
 ```text
-gai-mp-03/
+project/
 ├── README.md
-├── docs/
-│   ├── discovery-notes.md
-│   ├── requirements.md
-│   ├── architecture-or-process-design.md
-│   ├── data-dictionary.md
-│   ├── decision-log.md
-│   ├── test-and-validation-report.md
-│   ├── change-request.md
-│   ├── deployment-and-runbook.md
-│   └── final-handover.md
-├── src/                 # role-appropriate implementation
-├── data/                # synthetic/permitted data only
-├── tests/               # tests or validation scripts
-└── reports/             # outputs and evidence
+├── pyproject.toml
+├── .env.example
+├── docs/                 # discovery, requirements, architecture, ADRs, threat model, runbook
+├── src/
+│   ├── api/              # optional FastAPI boundary
+│   ├── agents/           # LangChain model/prompt/tool adapters
+│   ├── workflows/        # LangGraph state, nodes, edges and checkpointers
+│   ├── tools/            # validated business tools
+│   ├── mcp_server/       # MCP server and tool/resource definitions
+│   ├── mcp_client/       # MCP connection and discovery
+│   ├── services/         # domain logic; no hidden LLM side effects
+│   └── observability/    # tracing, metrics and audit events
+├── evaluation/           # cases, expected outputs, scoring and results
+├── tests/                # unit, integration, security and workflow tests
+└── reports/              # reproducible evaluation and demo evidence
 ```
 
-Adapt this layout to the artifact; do not create empty folders. Data/pipeline work may include orchestration and quality assets; FDE work may prioritize discovery, adapters and handover; GenAI work must include evaluation and safety evidence.
+Adapt names to the solution; do not create empty folders or add infrastructure that the scope does not need.
 
-## Required delivery lifecycle
+## Acceptance and resume integrity
 
-1. Discovery and stakeholder expectations.
-2. Requirements baseline and traceability.
-3. Architecture/process/data design and decision log.
-4. Incremental end-to-end implementation.
-5. Role-appropriate tests, evaluation, edge-case and security review.
-6. Reproducible setup, observability/recovery notes and operational handover.
-7. One controlled change request with impact analysis and regression evidence.
-8. Stakeholder demo and interview explanation.
+The project is accepted only when a reviewer can run the documented flow, inspect tool schemas and workflow traces, reproduce evaluation results, observe safe failure behaviour and understand human approval boundaries. This is an independent simulated portfolio project, not paid employment, a real client engagement or proof of production use. Resume claims must reflect only implemented features and reproducible measurements.
 
-## Mentor review evidence boundary
+## Functional scope
 
-Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, notebooks or deployments and cannot visually inspect binary Excel/Power BI artifacts. Include text-based evidence, actual test/evaluation results and reproducible instructions. Do not claim a test ran unless it did.
+1. Index a selected local Git repository: file paths, language, symbols, README/docs and dependency manifests. Exclude secrets, build output, virtual environments and configured sensitive paths.
+2. Support tasks: explain a module, trace a request path, locate a configuration, summarize a test failure and draft a test or patch proposal.
+3. Use LangChain for repository retrieval, prompt templates, structured task classification and model/tool integration.
+4. Use LangGraph for classify → retrieve context → plan → request tool → validate result → synthesize explanation/proposal. Maintain state with repository commit SHA so answers and patches are tied to a known snapshot.
+5. Implement function/tool calling for list_files, search_code, read_file, inspect_dependencies and run_allowlisted_tests. All tools use typed schemas, path traversal protection, output-size limits and timeouts.
+6. Expose repository metadata and safe read-only inspection tools through an MCP server; connect through MCP client discovery. Keep write-capable patch application outside the default agent permission set.
+7. Patch generation produces a diff only. Require explicit human review and a separate local approval action before any patch is applied. No unrestricted shell, arbitrary command, credential access or autonomous push/deploy.
+8. Record tool calls, arguments after secret redaction, result summaries, actor, repository SHA and approval decisions.
 
-## Resume integrity
+## Example interfaces
 
-This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+- `search_code(query: str, path_glob: str | None) -> list[CodeMatch]`
+- `read_file(path: str, start_line: int, end_line: int) -> FileExcerpt`
+- `run_allowlisted_tests(test_target: str) -> TestSummary`
+- `propose_patch(task: str, context: list[CodeExcerpt]) -> PatchProposal`
+- `validate_patch(proposal: PatchProposal, base_sha: str) -> PatchValidation`
+
+## Evaluation and acceptance
+
+Build at least 40 repository tasks across navigation, explanation, test discovery and patch drafting. Measure task completion, file/line localization accuracy, test-command correctness, patch applicability and unsafe-tool-call rejection. Test path traversal, prompt injection in README/comments, secret-file requests, unsupported commands, stale repository SHA and oversized tool output. Demonstrate that read-only requests work without write permission and that patch application is blocked until approval.
+
+## Change request
+
+The repository default branch advances while a user is reviewing a proposed patch. Detect the stale base SHA, invalidate or rebase the proposal safely and require renewed review.
