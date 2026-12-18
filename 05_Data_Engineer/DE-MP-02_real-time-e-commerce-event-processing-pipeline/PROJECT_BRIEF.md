@@ -1,57 +1,100 @@
 # DE-MP-02 — Real-Time E-Commerce Event Processing Pipeline
 
-## DE-MP-02 — Real-Time E-Commerce Event Processing Pipeline
+**Simulated client:** CartOrbit Commerce  
+**Business sponsor:** Head of Fulfilment | **Technical owner:** Streaming Platform Engineer
 
-**Business problem and build:** Process simulated order/payment/shipment events including duplicates and late arrivals. Deliver Kafka-compatible stream, schema, idempotent consumer, dead-letter handling and windowed aggregates.
+## Business problem
 
-**Resume evidence and guardrail:** Evidence: throughput/latency measurements and replay correctness.
+CartOrbit's operational dashboard updates from periodic exports. Support agents cannot see payment and shipment changes promptly. Producers retry delivery, events arrive out of order, and consumers restart after downtime.
 
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
+Build a replayable event pipeline that validates contracts, handles duplicates and late events, routes poison messages safely and produces trustworthy order lifecycle aggregates.
 
-## Delivery requirements
+**In scope:** event contracts, producer simulator, Kafka-compatible broker, consumer groups, idempotent processing, event-time windows, dead-letter queue (DLQ), replay, monitoring and runbook.  
+**Out of scope:** live payment execution, real customer PII, card data and financial settlement.
 
-Treat this as a simulated company engagement. Document stakeholders, discovery questions, assumptions, scope, exclusions, functional/non-functional requirements, business rules and measurable acceptance criteria before implementation.
+## Event contract
 
-Use only technologies taught in the matching TechPhile career curriculum as mandatory requirements. Untaught technologies are optional stretch work.
+Use synthetic JSON events with a common envelope:
 
-## Recommended student workspace
+| Field | Type and rule |
+|---|---|
+| event_id | Globally unique UUID; idempotency key |
+| event_type | ORDER_CREATED, PAYMENT_AUTHORIZED, PAYMENT_FAILED, ORDER_CANCELLED, SHIPMENT_DISPATCHED, SHIPMENT_DELIVERED |
+| event_version | Positive schema version |
+| aggregate_id | Order identifier |
+| occurred_at | Source event time in UTC |
+| produced_at | Broker publication time in UTC |
+| producer | Source system |
+| correlation_id | Lifecycle trace identifier |
+| payload | Validated type-specific object |
 
-```text
-de-mp-02/
-├── README.md
-├── docs/
-│   ├── discovery-notes.md
-│   ├── requirements.md
-│   ├── architecture-or-process-design.md
-│   ├── data-dictionary.md
-│   ├── decision-log.md
-│   ├── test-and-validation-report.md
-│   ├── change-request.md
-│   ├── deployment-and-runbook.md
-│   └── final-handover.md
-├── src/                 # role-appropriate implementation
-├── data/                # synthetic/permitted data only
-├── tests/               # tests or validation scripts
-└── reports/             # outputs and evidence
-```
+Minimum payloads:
+- ORDER_CREATED: customer_ref, currency, order_total, line_items with line_id, sku, quantity and unit_price.
+- PAYMENT_AUTHORIZED / PAYMENT_FAILED: payment_ref, amount, currency and outcome_code.
+- ORDER_CANCELLED: reason_code and cancelled_by.
+- SHIPMENT_DISPATCHED / SHIPMENT_DELIVERED: shipment_id, carrier_code, tracking_ref and status.
 
-Adapt this layout to the artifact; do not create empty folders. Data/pipeline work may include orchestration and quality assets; FDE work may prioritize discovery, adapters and handover; GenAI work must include evaluation and safety evidence.
+Define required fields, allowed transitions, decimal precision, timestamp policy and compatibility rules. Never include card numbers or secrets.
 
-## Required delivery lifecycle
+## Topic design and flow
 
-1. Discovery and stakeholder expectations.
-2. Requirements baseline and traceability.
-3. Architecture/process/data design and decision log.
-4. Incremental end-to-end implementation.
-5. Role-appropriate tests, evaluation, edge-case and security review.
-6. Reproducible setup, observability/recovery notes and operational handover.
-7. One controlled change request with impact analysis and regression evidence.
-8. Stakeholder demo and interview explanation.
+Suggested topics: orders.events.v1, payments.events.v1, shipments.events.v1 and orders.events.dlq. Partition by aggregate_id to preserve per-order ordering as far as broker guarantees allow. Explain retention, replication and key choice.
 
-## Mentor review evidence boundary
+Event simulator → broker → schema validation → consumer → deduplication/state transition → event-time aggregation → output store/API → metrics and DLQ.
 
-Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, notebooks or deployments and cannot visually inspect binary Excel/Power BI artifacts. Include text-based evidence, actual test/evaluation results and reproducible instructions. Do not claim a test ran unless it did.
+Use consumer groups and an explicit offset/acknowledgement strategy. Persist processed event IDs before acknowledging success. Duplicate delivery must not apply a business transition twice. Use a documented state machine for out-of-order events; do not overwrite newer state with older events. Define event-time watermarks and allowed lateness. Permanently invalid events go to DLQ with original payload, headers, failure stage and reason. Provide controlled replay without duplicate side effects.
+
+## Outputs and business semantics
+
+Produce current order lifecycle state, payment outcome counts/amounts by event-time window, shipment dispatch-to-delivery duration, duplicate/late/invalid counters, consumer lag and processing delay.
+
+Event arrival is not business occurrence. Payment authorization is not settlement. A cancellation after dispatch must preserve shipment history and create an exception state rather than erase history.
+
+## Recommended repository structure
+
+- contracts/events, contracts/schemas and compatibility rules
+- config/topics, consumer settings and windows
+- src/producers/: deterministic event simulator
+- src/consumers/: consumer groups and offset policy
+- src/validation/: envelope and payload validation
+- src/processing/: deduplication, state machine and event-time windows
+- src/storage/: processed IDs and aggregates
+- src/replay/: safe DLQ replay
+- src/monitoring/: lag and latency metrics
+- infra/: local broker configuration
+- tests/unit, tests/integration and tests/fixtures
+- reports/: benchmark and replay evidence
+- docs/: architecture, runbook, decisions and incident playbook
+
+Suggested functions: build_event, validate_event, publish_event, deduplicate_event, apply_order_transition, assign_event_window, route_to_dlq and replay_dlq_batch.
+
+## Reliability and observability
+
+Use bounded retries with backoff for transient errors; classify permanent validation errors separately. Define graceful shutdown, offset commit policy, consumer restart behavior and poison-message handling. Keep credentials in environment variables. Log event_id, aggregate_id, topic, partition, offset, correlation_id and processing outcome without sensitive payload fields.
+
+Measure throughput, p50/p95 processing delay, consumer lag, duplicate rate, late-event rate and DLQ volume under a documented synthetic workload. Report machine/configuration/dataset details; do not claim production throughput from a laptop benchmark.
+
+## Acceptance criteria
+
+1. Valid events are consumed and reflected in outputs within a stated local target.
+2. Re-delivering an event_id does not double-apply a transition or aggregate.
+3. Out-of-order events follow the state machine and retain event history.
+4. Events within allowed lateness update the correct window; older events follow documented policy.
+5. Invalid events reach DLQ with diagnostic metadata.
+6. Consumer restart and replay recover without data loss or duplicate effects.
+7. Schema tests cover compatible additions and rejected breaking changes.
+8. Tests cover broker interruption, duplicate delivery, invalid payload, poison event, late event and replay.
+
+## Required evidence and change request
+
+Submit schemas, topic/partition design, state-transition diagram, local startup instructions, test output, DLQ sample, replay report, latency/throughput measurements and incident runbook.
+
+**Change request:** Add REFUND_ISSUED, which may arrive before the original authorization due to upstream replay. Add versioned contract/state handling, explain ordering/reconciliation and add regression tests.
+
+## Interview topics
+
+Explain at-least-once delivery, idempotent consumers, partition keys, offset commits, event time vs processing time, watermarks, DLQ, replay safety, consumer lag and the limits of exactly-once claims.
 
 ## Resume integrity
 
-This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+This is an independent simulated portfolio assignment. Report measured local results and personally implemented components; do not represent a local broker demo as a live production system.
