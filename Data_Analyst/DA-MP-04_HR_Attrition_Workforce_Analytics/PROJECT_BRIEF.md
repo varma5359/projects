@@ -1,93 +1,335 @@
 # DA-MP-04 — HR Workforce Composition and Attrition Insights
+## Client Assignment Documentation | Intermediate
 
-**Career role:** Data Analyst | **Difficulty:** Intermediate | **Tools:** SQL, Excel, Power BI | **Effort:** 10–12 guided hours
+**Client:** HarborPoint Services (fictional)  
+**Department:** Human Resources and People Analytics  
+**Your role:** Junior People/Data Analyst  
+**Primary tools:** MySQL, SQL, Excel, Power BI, Power Query and DAX  
+**Estimated guided learning:** 12–16 hours  
+**Project type:** Workforce Reporting and Responsible People Analytics  
+**Data note:** Use synthetic employee data only. Do not use this analysis to make decisions about individual employees.
 
-## 1. Company scenario
-HarborPoint Services is a fictional organisation. HR leadership has a workforce snapshot containing employee attributes and exit status, but teams report inconsistent headcount and attrition figures. Leaders want a privacy-aware dashboard to understand workforce composition and identify patterns for further investigation.
+---
 
-The data is synthetic. The analysis must not be used to make individual employment decisions.
+# 1. Project Overview
 
-## 2. Business objective
-Describe workforce composition by department, role and tenure band; calculate the number and share of records marked exited in the supplied snapshot; identify aggregate patterns that warrant follow-up; and explain what additional longitudinal data is needed for a valid period attrition rate.
+## 1.1 What is this project?
 
-## 3. Stakeholders and discovery
-HR director: which aggregate questions matter? HR operations: what does each row and exit flag mean? Department leaders: which comparisons are useful? Data governance: which fields must be protected? BI team: what refresh date and definitions appear on the dashboard? Confirm snapshot date, population, exit-flag meaning, missing-value policy, tenure definition and privacy rules.
+HarborPoint Services is a fictional organisation with teams across several departments. HR leadership receives workforce spreadsheets from different teams. The spreadsheets contain employee attributes and an exit indicator, but the definitions are not consistent.
 
-## 4. Scope and exclusions
-**In scope:** synthetic snapshot import, quality checks, SQL group summaries, Excel reconciliation, aggregate Power BI dashboard and cautious insight memo.
+The HR Director wants a clear view of workforce composition and exit patterns. You are assigned as a junior People Analyst. Your task is to validate the supplied snapshot, define the metrics correctly, summarize the information with SQL, reconcile the results in Excel and build a privacy-aware Power BI dashboard.
 
-**Out of scope:** predicting individual exits, ranking employees, employment recommendations, causal inference or labelling snapshot exit share as annual attrition.
+## 1.2 Client request
 
-## 5. Data grain and metric definitions
-Expected grain: one row per employee in a single snapshot. Confirm actual source structure.
+> "We need a trustworthy overview of our workforce. Show the current headcount represented in the file, how many records are marked as exited, and how the snapshot differs by department, job role and tenure group. Make the definitions clear. Do not expose employee-level details in the dashboard."
 
-- Snapshot headcount = count of valid unique employee records in the defined population.
-- Snapshot exits = count of records with exit flag true under the supplied definition.
-- Snapshot exit share = snapshot exits ÷ snapshot headcount.
+## 1.3 Important interpretation warning
 
-This is not a validated annual attrition rate. A period rate needs period-specific exits and an appropriate average headcount denominator over the same period. The snapshot may not contain hire/termination dates or history. Satisfaction is ordinal; do not assume equal distances without justification. Exclude employee identifiers from visuals, screenshots and exports.
+A single employee snapshot with an exit flag can support a **snapshot exit share**. It does not automatically support a valid monthly or annual attrition rate.
 
-## 6. Skill matrix
-| Skill | Priority | Outcome |
+A period attrition rate requires period-specific exits and an appropriate average headcount denominator for that same period. Do not label snapshot exit share as annual attrition.
+
+---
+
+# 2. Business Objectives
+
+1. Understand the workforce data and its snapshot date.
+2. Confirm that each row represents one employee record.
+3. Validate employee identifiers, categories, dates and numeric ranges.
+4. Calculate headcount and snapshot exit metrics using explicit denominators.
+5. Compare aggregate workforce composition by department, role and tenure band.
+6. Reconcile SQL results with Excel calculations.
+7. Build a Power BI data model and dashboard using aggregate information only.
+8. Explain patterns carefully without claiming causes or predicting individual exits.
+9. Identify what additional historical data HR would need for period attrition reporting.
+
+---
+
+# 3. Stakeholders and Discovery Questions
+
+| Stakeholder | Need | Questions |
 |---|---|---|
-| SQL import and data profiling | Core | Validate snapshot data |
-| Aggregation and CASE | Core | Build group summaries |
-| Metric/denominator design | Core | Avoid misleading rates |
-| Excel reconciliation | Core | Independently check totals |
-| Power BI modelling and DAX | Core | Create reusable measures |
-| Dashboard interaction/design | Core | Communicate aggregate patterns |
-| Privacy-aware reporting | Core | Protect employee-level information |
-| Power Query | Supporting | Repeat preparation |
-| Statistical inference | Stretch | Explore uncertainty when justified |
+| HR Director | Workforce overview | Which population is included in the snapshot? |
+| HR Operations | Accurate employee records | What does the exit flag mean and when was it captured? |
+| Department Leaders | Aggregate department comparison | Which department hierarchy should be shown? |
+| Finance | Headcount consistency | Which employee categories are included/excluded? |
+| Data Governance | Privacy and access | Which fields must never appear in published visuals? |
+| BI Team | Dashboard refresh | What is the snapshot date and refresh process? |
 
-## 7. Guided modules
-1. People analytics context and privacy.
-2. Snapshot dataset, fields and row grain.
-3. Quality checks: unique key, nulls, ranges and categories.
-4. SQL headcount and exit summaries.
-5. Metric interpretation and denominator design.
-6. Excel reconciliation.
-7. Power BI model and aggregate tables.
-8. DAX measures for headcount, exits and snapshot exit share.
-9. Dashboard pages: overview, department/role, tenure/experience.
-10. Responsible findings, limitations and additional data needs.
+Confirm:
+- Snapshot date.
+- Whether active and former employees are both included.
+- Meaning and allowed values of the exit flag.
+- Whether contractors/interns are included.
+- Whether employee IDs are unique.
+- How missing department/job-role values should be handled.
+- Whether tenure is supplied or must be derived.
+- Whether dates are available to calculate period-specific exits.
+- Minimum group size/privacy suppression policy for small groups.
 
-## 8. Implementation requirements
-Import the synthetic snapshot into MySQL. Validate row count, employee-key uniqueness, nulls, categories and numeric ranges. Define the population and denominator before querying. Calculate aggregate headcount and snapshot exit share by department, role and tenure band. Export only aggregate tables to Power BI. Create explicit DAX measures, build the three dashboard pages and reconcile Power BI totals to SQL and Excel. Remove identifiers from all visuals. Write findings and list the longitudinal fields needed to calculate period attrition.
+Record unresolved questions as assumptions.
 
-## 9. Reference package structure
-~~~text
+---
+
+# 4. Scope and Exclusions
+
+## In scope
+
+- Synthetic workforce snapshot analysis.
+- SQL import and data-quality checks.
+- Headcount and snapshot exit summaries.
+- Department, role and tenure-band analysis.
+- Excel reconciliation.
+- Power BI modelling and DAX measures.
+- Aggregate-only dashboard.
+- Responsible findings and data-gap recommendations.
+
+## Out of scope
+
+- Individual employee risk scores.
+- Predicting which employee may leave.
+- Ranking managers or employees.
+- Automated hiring, promotion or termination decisions.
+- Causal claims about why employees leave.
+- Annual attrition calculations without appropriate period data.
+- Publishing personally identifiable employee information.
+
+---
+
+# 5. Dataset Design and Data Dictionary
+
+## 5.1 Expected dataset
+
+Expected file: `employee_workforce_snapshot.csv`
+
+**Expected grain:** one row per employee in one defined snapshot.
+
+| Column | Meaning | Validation |
+|---|---|---|
+| employee_id | Unique employee reference | Required, unique; never publish |
+| department | Department name | Standardized category |
+| job_role | Role/title group | Standardized category |
+| location | Office/location group | Controlled category |
+| hire_date | Employment start date | Valid date, not after snapshot |
+| tenure_years | Tenure at snapshot, if supplied | Non-negative; reconcile if derivable |
+| employment_status | Active/exited/etc. | Allowed values documented |
+| exit_flag | Whether the record is marked exited | Boolean or mapped category |
+| age_band | Age group, if supplied | Use only if approved and necessary |
+| satisfaction_score | Supplied ordinal measure, if present | Valid range and meaning documented |
+
+The exact fields depend on the approved synthetic dataset. Do not create fields or infer values that are not present.
+
+## 5.2 Data dictionary
+
+Document field meaning, type, example, allowed values, missing-value handling, privacy classification and whether the field is used in a visual or calculation.
+
+Employee_ID must remain in the restricted source layer only. Use aggregated data for dashboard pages and exports.
+
+---
+
+# 6. Business Rules and KPI Definitions
+
+| Metric | Definition |
+|---|---|
+| Snapshot headcount | Count of valid unique employee records in the defined snapshot population |
+| Snapshot exits | Count of records marked exited under the supplied exit-flag definition |
+| Snapshot exit share | Snapshot exits ÷ snapshot headcount |
+| Active snapshot records | Count of records marked active under the supplied status definition |
+| Average tenure | Average tenure among the explicitly stated population |
+| Department headcount | Unique employee count by department |
+| Department snapshot exit share | Exited records in department ÷ all included records in department |
+
+### Rules
+
+1. State the snapshot date and population.
+2. State the numerator and denominator for every percentage.
+3. Do not call snapshot exit share annual attrition.
+4. Do not compare groups with very small counts without privacy and reliability caveats.
+5. Treat satisfaction as an ordinal score unless the data definition justifies a stronger interpretation.
+6. Do not infer that department, manager, age or satisfaction caused an exit.
+7. Do not publish employee IDs or employee-level rows.
+
+---
+
+# 7. Data Quality Requirements
+
+Check:
+
+- Duplicate or missing employee IDs.
+- Missing department or job-role values.
+- Unrecognized employment status and exit-flag values.
+- Hire dates after snapshot date.
+- Negative tenure.
+- Implausible numeric values.
+- Conflicts between exit_flag and employment_status.
+- Missing snapshot date or inconsistent snapshot dates.
+- Small groups that may reveal individuals.
+
+Maintain a data-quality log with issue, row count, handling decision and business impact. Keep raw data unchanged.
+
+---
+
+# 8. Required SQL Analysis
+
+Create the following query files:
+
+| SQL file | Purpose |
+|---|---|
+| `01_workforce_profile.sql` | Row counts, columns and snapshot profile |
+| `02_employee_key_quality.sql` | Missing and duplicate employee IDs |
+| `03_status_reconciliation.sql` | Employment status versus exit flag |
+| `04_snapshot_headcount.sql` | Defined population headcount |
+| `05_snapshot_exit_summary.sql` | Exited records and snapshot exit share |
+| `06_department_summary.sql` | Headcount and snapshot exit share by department |
+| `07_role_summary.sql` | Aggregate role comparison |
+| `08_tenure_band_analysis.sql` | Aggregate tenure distribution |
+| `09_data_quality_exceptions.sql` | Invalid and conflicting records |
+| `10_dashboard_aggregate_tables.sql` | Privacy-safe summary tables for Power BI |
+
+Use COUNT(DISTINCT employee_id) where appropriate. Do not use row count as headcount until uniqueness has been established.
+
+---
+
+# 9. Excel Reconciliation Requirements
+
+Create an Excel workbook with:
+
+- `Read_Me`
+- `Raw_Data` (restricted synthetic source)
+- `Data_Dictionary`
+- `Data_Quality_Log`
+- `SQL_Results`
+- `Reconciliation`
+- `Metric_Definitions`
+
+Recalculate headcount, exits and snapshot exit share independently. Compare Excel results with SQL. Document any difference and its cause. Do not distribute the raw employee-level sheet as a public dashboard artefact.
+
+---
+
+# 10. Power BI Dashboard Requirements
+
+Create aggregate-only pages.
+
+## Page 1 — Workforce Overview
+- Snapshot date.
+- Snapshot headcount.
+- Snapshot exits.
+- Snapshot exit share.
+- Workforce distribution by department.
+
+## Page 2 — Department and Role Composition
+- Headcount by department.
+- Role distribution.
+- Aggregate snapshot exit share by department/role, subject to minimum group-size rules.
+
+## Page 3 — Tenure and Workforce Profile
+- Tenure-band distribution.
+- Aggregate tenure comparison.
+- Optional approved demographic group summaries only when privacy rules permit.
+
+All visuals must:
+- Display the snapshot date.
+- Use clear metric definitions.
+- Suppress or combine small groups according to the agreed privacy rule.
+- Avoid employee names, IDs and row-level drill-through.
+- Avoid red/green labels that imply individual performance judgements.
+
+---
+
+# 11. Required Project Folder Structure
+
+```text
 DA-MP-04_HR_Attrition_Workforce_Analytics/
 ├── README.md
 ├── project.json
 ├── documentation/
-│   ├── 00_business_case_and_overview.md
+│   ├── 00_client_brief_and_project_overview.md
 │   ├── 01_stakeholders_and_discovery.md
-│   ├── 02_requirements_and_acceptance.md
-│   ├── 03_data_dictionary_and_snapshot_grain.md
-│   ├── 04_privacy_and_data_quality.md
-│   ├── 05_metric_definitions_and_denominators.md
-│   ├── 06_sql_analysis_design.md
-│   ├── 07_power_bi_model_and_dax.md
-│   ├── 08_dashboard_and_reconciliation.md
-│   └── 09_findings_limitations_and_handover.md
-├── data/raw/
-├── data/reference/
-├── source_code/sql/
-├── source_code/excel/
-├── source_code/power_bi/
-├── reports/privacy_safe_insights.md
+│   ├── 02_business_requirements_brd.md
+│   ├── 03_functional_requirements_frd.md
+│   ├── 04_data_dictionary_and_snapshot_grain.md
+│   ├── 05_privacy_and_data_quality_rules.md
+│   ├── 06_kpi_definitions_and_denominators.md
+│   ├── 07_sql_analysis_requirements.md
+│   ├── 08_power_bi_model_and_dashboard.md
+│   ├── 09_validation_and_reconciliation.md
+│   └── 10_findings_limitations_and_handover.md
+├── data/
+│   ├── raw/
+│   └── reference/
+├── source_code/
+│   ├── sql/
+│   ├── excel/
+│   └── power_bi/
+├── reports/
+│   └── privacy_safe_people_analytics_report.md
 └── mentor/
     ├── learning_path.json
     ├── module_map.json
     └── mentor_instructions.md
-~~~
+```
 
-## 10. Acceptance criteria
-Snapshot grain is confirmed; key uniqueness and quality exceptions are reported; numerator/denominator are documented; snapshot share is not called annual attrition; SQL, Excel and Power BI reconcile; visuals are aggregate-only; group differences are interpreted cautiously; no individual risk score is created.
+Power BI files may be binary. The reference package must also include a text explanation of the model, measures, page design and validation so the Mentor can teach the implementation.
 
-## 11. AI Mentor teaching contract
-Teach the difference between headcount, snapshot exits, snapshot exit share and period attrition. Explain denominators before percentages. Use actual SQL and DAX. Reinforce privacy rules when asked for employee-level detail. Never infer causes or generate individual employment recommendations.
+---
 
-## 12. Interview and resume integrity
-The learner must explain snapshot grain, denominator design, SQL aggregation, DAX, dashboard modelling and privacy. State that the data is synthetic and descriptive. Do not claim to predict attrition or improve retention.
+# 12. Validation and Reconciliation
+
+1. Confirm snapshot date and included population.
+2. Confirm employee ID uniqueness before counting headcount.
+3. Reconcile raw row count, valid unique IDs and excluded records.
+4. Compare exit_flag with employment_status.
+5. Manually recalculate headcount and snapshot exit share.
+6. Reconcile SQL aggregates with Excel.
+7. Reconcile Power BI measures with SQL aggregate tables.
+8. Verify no employee identifiers appear in report pages or exported summaries.
+9. Confirm small-group suppression.
+10. Record why a period attrition rate cannot be calculated if history is unavailable.
+
+---
+
+# 13. Client Report Requirements
+
+Create `reports/privacy_safe_people_analytics_report.md` with:
+
+1. Executive summary.
+2. Snapshot date and population definition.
+3. Data source, grain and data dictionary.
+4. Data-quality findings.
+5. Headcount and snapshot exit definitions.
+6. Department, role and tenure summaries.
+7. Dashboard explanation.
+8. Reconciliation evidence.
+9. Cautious observations and follow-up questions.
+10. Limitations and additional data required for period attrition.
+
+For each finding, state the observed pattern, supporting aggregate, possible business relevance and what HR should investigate. Do not claim causation.
+
+---
+
+# 14. AI Mentor — Module-by-Module Teaching Plan
+
+| Module | Mentor teaching topic | Project artefact |
+|---|---|---|
+| 1 | HR business context and responsible analytics | Client brief |
+| 2 | Snapshot grain and data dictionary | Data dictionary |
+| 3 | Privacy and data-quality checks | Quality log |
+| 4 | SQL filtering and aggregation | SQL files |
+| 5 | Headcount, exits and denominator logic | KPI queries |
+| 6 | Department/role/tenure analysis | Aggregate tables |
+| 7 | Excel reconciliation | Reconciliation workbook |
+| 8 | Power BI model and DAX measures | Power BI model |
+| 9 | Dashboard design and privacy | Dashboard pages |
+| 10 | Findings, limitations and client handover | Final report |
+
+For each module, explain: **What is it? Why do we need it? What does the client expect? What data is needed? How do we implement it? What should the output look like? What decision can it support?**
+
+The Mentor must reinforce the difference between snapshot exit share and period attrition. It must not expose employee-level information or create individual risk scores.
+
+---
+
+# 15. Final Learning Outcome
+
+The learner should be able to explain how to prepare a workforce snapshot, validate employee records, define headcount and exit metrics, use SQL to create aggregate tables, reconcile results in Excel, build a Power BI dashboard and communicate findings responsibly.
+
+This is a simulated project using synthetic employee data. It is not an actual HR engagement, a validated attrition study or a tool for making employment decisions.

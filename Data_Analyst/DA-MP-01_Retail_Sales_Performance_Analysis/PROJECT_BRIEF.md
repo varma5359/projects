@@ -1,103 +1,390 @@
 # DA-MP-01 — Retail Sales Performance and Profitability Intelligence
+## Client Assignment Documentation | Beginner to Intermediate
 
-**Career role:** Data Analyst | **Difficulty:** Beginner | **Tools:** Excel, Power Query, PivotTables | **Effort:** 8–10 guided hours
+**Client:** Northstar Retail Group (fictional)  
+**Department:** Commercial Finance and Retail Operations  
+**Your role:** Junior Data Analyst  
+**Primary tools:** Microsoft Excel, Excel Tables, formulas, PivotTables, PivotCharts, Power Query  
+**Estimated guided learning:** 8–12 hours  
+**Project type:** Business Analytics and Reporting  
+**Data note:** This is a simulated portfolio engagement. Use the canonical TechPhile Project 01 dataset/reference workbook where applicable. Do not replace it with an incompatible dataset.
 
-## 1. Company scenario
-Northstar Retail is a fictional omnichannel retailer with stores and an online shop across several regions. Regional teams send weekly spreadsheets, but date formats, product attributes and discount treatment are inconsistent. Finance and commercial leaders cannot agree on net sales, gross profit or average order value. They need a reproducible weekly report before making pricing, product-mix and regional decisions.
+---
 
-The learner acts as a junior Data Analyst and creates an auditable Excel reporting solution. The scenario and data are simulated; they do not represent a real client.
+# 1. Project Overview
 
-## 2. Business objective
-Create a workbook that converts transaction-level sales data into trusted KPIs, regional/product analysis and a concise management dashboard. Answer which regions, channels and categories contribute sales and profit; whether high-revenue products are also profitable; and where discounts, returns or data-quality issues require investigation.
+## 1.1 What is this project?
 
-## 3. Stakeholders and discovery
-- Commercial director: which KPIs and reporting period support weekly trading decisions?
-- Regional managers: which region/store/channel comparisons are meaningful?
-- Finance analyst: how are net sales, cost, discounts and returns defined?
-- Merchandising manager: which products/categories need review?
-- Data owner: what does each row represent and how should corrections be recorded?
+Northstar Retail Group operates physical stores and an online sales channel. The company sells products across several categories and regions. Every week, store operations and the e-commerce team export transaction reports. The commercial director receives several spreadsheets, but the figures do not always agree.
 
-Clarify currency, timezone, return/cancellation policy, discount meaning, cost basis and reporting period. Record unanswered questions as assumptions.
+You have been assigned as a junior Data Analyst. Your responsibility is to understand the sales data, prepare a reliable analysis workbook, calculate agreed business KPIs, build a management dashboard and explain what the numbers mean.
 
-## 4. Scope and exclusions
-**In scope:** preserve raw data, profile quality, clean a separate table, define KPIs, analyse time/region/channel/category/product, build PivotTables and dashboard, reconcile totals and communicate findings.
+This is not simply an exercise in creating charts. The client expects a workbook that helps managers answer business questions and decide what they should investigate next.
 
-**Out of scope:** forecasting, causal claims, automated pricing, inventory optimization and live system integration.
+## 1.2 Why does the client need this project?
 
-## 5. Data grain and KPI definitions
-**Grain:** one row per sale line. Sale_ID identifies a line; Order_ID may repeat because an order can contain multiple lines. Never deduplicate by Order_ID.
+The company currently faces these problems:
 
-Expected fields include sale ID, order ID, date, region, channel/store, product/category, units, unit price, unit cost, discount and status. Document actual supplied fields.
+1. Regional managers report sales using different date ranges.
+2. Some reports use order count while others count individual product lines.
+3. Discounts and returns are not treated consistently.
+4. Management can see revenue but cannot easily compare revenue with product cost and gross profit.
+5. Large sales numbers sometimes hide low-margin products.
+6. Weekly reporting takes too long because analysts repeat manual formatting and calculations.
 
-- Gross sales before discount = Units × Unit Price
-- Net sales = Units × Unit Price × (1 − Discount Rate)
-- COGS = Units × Unit Cost
-- Gross profit = Net Sales − COGS
-- Overall gross margin = Total Gross Profit ÷ Total Net Sales
-- AOV = Net Sales ÷ distinct eligible orders
+The company wants one consistent reporting process.
 
-Do not average row-level margin percentages to calculate overall margin. Define treatment for cancelled and returned transactions; disclose if current cost is used for historical profit.
+## 1.3 Client request
 
-## 6. Skill matrix
-| Skill | Priority | Outcome |
+The Commercial Director has asked:
+
+> "Give us one reliable weekly sales report. We need to know how much we sold, how much profit we generated, which regions and product categories are performing, and where discounts or returns may be affecting profitability. Please make the report easy for a regional manager to understand without asking an analyst to explain every chart."
+
+## 1.4 What should the business be able to decide?
+
+After reviewing the workbook, a manager should be able to answer:
+
+- Which regions and channels contribute the most net sales?
+- Which product categories generate the most gross profit?
+- Are high-revenue products also profitable?
+- Which products have high discounts or return activity?
+- How are sales and profit changing month by month?
+- Which areas should management investigate in the next review?
+
+The analysis must show evidence. Do not invent a reason for a trend simply because a chart shows a difference.
+
+---
+
+# 2. Business Objectives
+
+The project has the following objectives:
+
+1. Establish a consistent definition of sales, orders, discounts, returns, cost and gross profit.
+2. Preserve the original transaction data and create a separate analysis-ready table.
+3. Identify missing, duplicate, invalid and inconsistent records.
+4. Calculate sales and profitability KPIs using documented formulas.
+5. Compare performance by date, region, channel, category and product.
+6. Build an interactive Excel dashboard using PivotTables, PivotCharts and slicers where supported.
+7. Reconcile dashboard totals with the cleaned transaction table.
+8. Prepare a short management summary with evidence-backed findings and practical recommendations.
+
+---
+
+# 3. Client Stakeholders and Discovery Questions
+
+Before starting the analysis, understand who will use it and what they mean by each metric.
+
+| Stakeholder | What they need | Questions to clarify |
 |---|---|---|
-| Excel tables and structured references | Core | Maintainable analysis ranges |
-| Data profiling and cleaning | Core | Detect invalid, missing and duplicate records |
-| IF, SUMIFS, COUNTIFS, lookup functions | Core | Traceable calculations |
-| PivotTables and PivotCharts | Core | Summarize business dimensions |
-| KPI/metric definition | Core | Consistent calculations |
-| Dashboard and data storytelling | Core | Communicate decisions |
-| Power Query | Supporting | Repeatable cleaning |
-| What-if/sensitivity analysis | Stretch | Explore discount/margin scenarios |
+| Commercial Director | Overall sales and profit performance | Which KPIs are reviewed weekly? |
+| Finance Analyst | Trusted financial calculations | Are prices tax-inclusive? How are returns and discounts recorded? |
+| Regional Manager | Regional/store comparison | Which region and store hierarchy should be used? |
+| Merchandising Manager | Product and category performance | Are product categories standardized? |
+| E-commerce Manager | Online channel performance | How are cancelled and returned online orders represented? |
+| Data Owner | Source-data explanation | What does one row represent? Which ID is unique? |
 
-Mandatory skills must be checked against the TechPhile class notes; stretch skills remain optional.
+## 3.1 Questions that must be resolved
 
-## 7. Guided modules
-1. Business context, stakeholders and decisions.
-2. Dataset inspection, field meaning and row grain.
-3. Data-quality profiling and exception identification.
-4. Raw-data preservation, cleaning rules and quality log.
-5. KPI calculations and business definitions.
-6. Time, region, channel, category and product analysis.
-7. PivotTables, charts and management dashboard.
-8. Manual reconciliation, findings, recommendations and limitations.
+Document the answer or record an explicit assumption for each question:
 
-## 8. Implementation requirements
-Import the canonical source CSV into a raw sheet and preserve it unchanged. Build a data dictionary and separate clean table. Log every exclusion/correction with reason. Calculate KPIs, create monthly and dimensional PivotTables, and build a one-page dashboard with period, filters, units and metric definitions. Manually validate at least two sale lines and reconcile dashboard totals to the clean table. Prepare three evidence-backed findings, two recommendations, one limitation and one follow-up question.
+- Is one row a complete order or one product line within an order?
+- Can an order contain multiple products?
+- Is the sale ID unique for every line?
+- Does the discount field contain a percentage or a currency amount?
+- Is unit cost available for the same period as the sale?
+- Are cancelled orders included in the source?
+- Are returned items represented as negative quantities, separate rows or a status?
+- Which currency is used?
+- What is the reporting period and business timezone?
 
-## 9. Reference package structure
-~~~text
+**Important:** Do not calculate average order value by dividing sales by the number of transaction lines. Use distinct eligible Order_ID values.
+
+---
+
+# 4. Project Scope
+
+## 4.1 Included in this assignment
+
+- Understand the business problem and metric definitions.
+- Inspect the supplied workbook/CSV and document its structure.
+- Preserve the original raw data.
+- Profile and clean a separate working table.
+- Record data-quality issues and cleaning decisions.
+- Calculate sales, order, discount, return and profitability KPIs.
+- Analyse performance across business dimensions.
+- Build PivotTables, PivotCharts and a dashboard.
+- Reconcile calculations and write a management summary.
+- Explain limitations and next steps.
+
+## 4.2 Not included
+
+- Sales forecasting or machine-learning models.
+- Automated pricing recommendations.
+- Live connection to the retailer's ERP or point-of-sale system.
+- Automated inventory replenishment.
+- Claims that a discount caused a change in sales without an experiment.
+- Financial accounting or tax certification.
+
+---
+
+# 5. Data Requirements and Dataset Design
+
+## 5.1 Expected source
+
+Use the canonical TechPhile Project 01 dataset/reference workbook. If a separate CSV is supplied for this assignment, treat it as the source extract and do not edit it directly.
+
+**Expected grain:** one row per sale line. An order may contain multiple lines.
+
+## 5.2 Expected fields
+
+| Column | Meaning | Expected type | Example / rule |
+|---|---|---|---|
+| Sale_ID | Unique transaction-line identifier | Text | Must be unique |
+| Order_ID | Customer order identifier | Text | May repeat across product lines |
+| Order_Date | Date the order was placed | Date | Must be a valid date |
+| Customer_ID | Customer reference | Text | May repeat |
+| Region | Sales region | Text | Standardized category |
+| Store_ID | Store reference | Text | May be blank for online orders |
+| Channel | Store or online channel | Text | Standardized category |
+| Product_ID | Product identifier | Text | Must map to product |
+| Product_Name | Display name | Text | Trim extra spaces |
+| Category | Product category | Text | Standardized category |
+| Quantity | Number of units sold | Whole number | Positive for eligible sales |
+| Unit_Price | Selling price per unit | Decimal | Non-negative |
+| Unit_Cost | Cost per unit | Decimal | Non-negative |
+| Discount_Rate | Discount percentage | Decimal | Confirm whether 0.10 means 10% |
+| Order_Status | Order/return status | Text | Apply documented eligibility rules |
+
+If the actual canonical source uses different column names, create a documented mapping. Do not silently rename fields without recording the mapping.
+
+## 5.3 Data dictionary
+
+Create `documentation/data_dictionary.md` or an equivalent workbook sheet. For every actual field, document its business meaning, data type, example, allowed values, null policy and whether it is used in a KPI.
+
+## 5.4 Data-quality problems to investigate
+
+Check for:
+
+- Duplicate Sale_ID values.
+- Missing Order_ID, Order_Date, Product_ID or Region.
+- Invalid dates or dates outside the agreed reporting period.
+- Negative or zero quantities.
+- Negative prices or costs.
+- Discount values outside the accepted range.
+- Inconsistent channel, region, category or status spelling.
+- Product IDs that do not match the product reference.
+- Returned/cancelled transactions included in sales totals incorrectly.
+
+Do not delete a row just because it looks unusual. First determine whether it is an error, a valid return, a correction or a legitimate business exception.
+
+---
+
+# 6. Business Rules and KPI Definitions
+
+All KPIs must use the same definitions in formulas, PivotTables and dashboard labels.
+
+| KPI | Definition |
+|---|---|
+| Gross sales before discount | Quantity × Unit_Price |
+| Discount amount | Gross sales before discount × Discount_Rate |
+| Net sales | Gross sales before discount − Discount amount |
+| Cost of goods sold (COGS) | Quantity × Unit_Cost |
+| Gross profit | Net sales − COGS |
+| Gross margin % | Total gross profit ÷ Total net sales |
+| Total units sold | Sum of eligible Quantity |
+| Total orders | Distinct count of eligible Order_ID |
+| Average order value (AOV) | Eligible net sales ÷ distinct eligible orders |
+| Return rate | Returned eligible units or orders ÷ the matching sales denominator; state which |
+| Discount rate | Total discount amount ÷ gross sales before discount |
+
+### Rules
+
+1. Calculate overall gross margin from total profit divided by total net sales. Do not average row-level margin percentages.
+2. Distinguish an order from a sale line.
+3. State whether cancelled orders are excluded.
+4. State how returned items affect net sales, units and profit.
+5. If historical unit cost is unavailable, disclose that current cost is being used as a proxy.
+6. If the return policy cannot be determined from the data, show returns separately and record the limitation.
+7. Do not call gross profit "net profit"; operating expenses may not be included.
+
+---
+
+# 7. Required Excel Workbook Structure
+
+Use clear sheet names so another analyst can understand the workbook.
+
+| Sheet | Purpose |
+|---|---|
+| `Read_Me` | Workbook purpose, refresh steps and metric notes |
+| `Raw_Data` | Unmodified source data or a source connection |
+| `Data_Dictionary` | Field definitions and source mapping |
+| `Data_Quality_Log` | Issue, affected field, decision and row count |
+| `Clean_Data` | Analysis-ready transaction table |
+| `KPI_Calculations` | Formula-driven business metrics |
+| `Pivot_Analysis` | PivotTables for business dimensions |
+| `Dashboard` | Management-facing summary |
+| `Management_Summary` | Findings, recommendations and limitations |
+
+Do not put all calculations directly into dashboard cells. Keep the source, preparation, analysis and presentation layers understandable.
+
+---
+
+# 8. Required Analysis and Business Questions
+
+## 8.1 Overall performance
+
+Calculate total gross sales, discount amount, net sales, COGS, gross profit, gross margin, units sold, distinct orders and AOV.
+
+**Business question:** Is the business generating sales and gross profit, and are the two moving in the same direction?
+
+## 8.2 Monthly trend
+
+Group eligible sales by month. Show net sales, gross profit, gross margin and order count.
+
+**Business question:** Which months show meaningful changes that management should investigate?
+
+## 8.3 Regional performance
+
+Compare net sales, gross profit, margin and orders by region.
+
+**Business question:** Which regions contribute the most sales and which contribute the most profit? Are those the same regions?
+
+## 8.4 Channel performance
+
+Compare store and online channels using consistent metrics.
+
+**Business question:** Does one channel have a different sales mix, average order value or margin profile?
+
+## 8.5 Product and category performance
+
+Rank products and categories by net sales and gross profit. Identify high-sales/low-margin items and products with high discount or return activity.
+
+**Business question:** Which products should merchandising review? Do not automatically recommend discontinuation from one metric alone.
+
+## 8.6 Discount and return analysis
+
+Compare discount levels and return indicators by category, product and channel where data supports it.
+
+**Business question:** Where should Finance or Merchandising investigate discount and return policies?
+
+---
+
+# 9. Dashboard Requirements
+
+Create one management-facing dashboard with:
+
+- Reporting period and last-refresh note.
+- KPI cards: Net Sales, Gross Profit, Gross Margin, Orders, AOV and Units Sold.
+- Monthly net sales and gross-profit trend.
+- Regional performance comparison.
+- Channel comparison.
+- Category/product profitability view.
+- Discount and return indicators.
+- Slicers or filters for month, region, channel and category where supported.
+
+Every chart must have a meaningful title, labelled units, readable categories and a clear business purpose. Avoid 3D charts and decorative visuals that do not answer a question.
+
+---
+
+# 10. Validation and Reconciliation
+
+The reference workbook must demonstrate that the calculations are trustworthy.
+
+1. Recalculate at least two transaction lines manually.
+2. Confirm Sale_ID uniqueness or document exceptions.
+3. Reconcile raw row count to cleaned row count and explain exclusions.
+4. Reconcile total net sales in the KPI sheet with the cleaned table.
+5. Reconcile PivotTable totals with the KPI sheet.
+6. Confirm the distinct order count is not a line count.
+7. Confirm returned and cancelled records follow the documented policy.
+8. Refresh the workbook and verify that formulas and PivotTables update.
+9. Check that dashboard filters affect all intended visuals.
+10. Record unresolved issues in the limitations section.
+
+---
+
+# 11. Required Management Report
+
+Create `reports/management_summary.md` or the equivalent workbook section with:
+
+1. Executive summary.
+2. Business problem and decisions requested.
+3. Data period, row grain and data sources.
+4. Data-quality issues and cleaning decisions.
+5. KPI definitions and final values.
+6. Three to five evidence-backed findings.
+7. Two or more practical recommendations.
+8. Limitations and assumptions.
+9. Follow-up questions for the client.
+
+Use this explanation pattern for every finding:
+
+**What happened? → What evidence supports it? → Why does it matter? → What should the business investigate or do next?**
+
+Do not invent percentages, savings or business impact. Use values calculated from the supplied data.
+
+---
+
+# 12. Reference Project Folder Structure
+
+```text
 DA-MP-01_Retail_Sales_Performance_Analysis/
 ├── README.md
 ├── project.json
 ├── documentation/
-│   ├── 00_business_case_and_overview.md
+│   ├── 00_client_brief_and_project_overview.md
 │   ├── 01_stakeholders_and_discovery.md
-│   ├── 02_requirements_and_acceptance.md
-│   ├── 03_data_dictionary_and_grain.md
-│   ├── 04_data_quality_and_cleaning.md
-│   ├── 05_kpi_definitions.md
-│   ├── 06_analysis_and_dashboard_design.md
-│   ├── 07_validation_and_reconciliation.md
-│   ├── 08_findings_and_recommendations.md
-│   └── 09_limitations_and_handover.md
-├── data/raw/
-├── data/reference/
-├── source_code/workbook/
-├── reports/management_summary.md
+│   ├── 02_business_requirements_brd.md
+│   ├── 03_functional_requirements_frd.md
+│   ├── 04_data_dictionary_and_source_mapping.md
+│   ├── 05_data_quality_and_business_rules.md
+│   ├── 06_kpi_definitions.md
+│   ├── 07_analysis_and_dashboard_requirements.md
+│   ├── 08_validation_and_reconciliation.md
+│   ├── 09_management_report_and_handover.md
+│   └── 10_glossary_and_faq.md
+├── data/
+│   ├── raw/
+│   └── reference/
+├── source_code/
+│   └── workbook/
+├── reports/
+│   └── management_summary.md
 └── mentor/
     ├── learning_path.json
     ├── module_map.json
     └── mentor_instructions.md
-~~~
+```
 
-Use the canonical TechPhile Project 01 dataset/reference workbook. Do not create a competing copy or silently replace it.
+The reference implementation should contain the actual workbook and supporting files. Do not add empty folders merely to match this diagram.
 
-## 10. Acceptance criteria
-Raw data is unchanged; grain and status rules are explicit; cleaning decisions are logged; KPI formulas match definitions; totals reconcile; two records are manually recalculated; findings are supported by workbook outputs; limitations are visible.
+---
 
-## 11. AI Mentor teaching contract
-Teach one module at a time. Explain the business reason, Excel feature, formula arguments and actual workbook fields. Demonstrate with a small example, then ask the learner to interpret the result. Never invent dataset results; cite the relevant sheet/table/range when possible.
+# 13. AI Mentor — Module-by-Module Teaching Plan
 
-## 12. Interview and resume integrity
-The learner must explain grain, cleaning, KPI definitions, PivotTables, reconciliation and recommendations. Describe this as a simulated independent portfolio project, not employment, a real client engagement or verified commercial impact.
+| Module | Mentor must teach | Project artefact to open |
+|---|---|---|
+| 1. Client context | Retail business, stakeholders and decisions | Client brief |
+| 2. Data understanding | Row grain, columns and identifiers | Raw_Data and Data_Dictionary |
+| 3. Data quality | Missing values, duplicates and invalid values | Data_Quality_Log |
+| 4. Cleaning | Safe preparation and raw-data preservation | Clean_Data |
+| 5. KPI logic | Sales, discounts, COGS, profit and margin | KPI_Calculations |
+| 6. Business analysis | Monthly, regional, channel and product analysis | Pivot_Analysis |
+| 7. Dashboard | Visual selection, filters and layout | Dashboard |
+| 8. Validation | Manual checks and reconciliation | KPI and Pivot sheets |
+| 9. Client handover | Findings, recommendations and limitations | Management_Summary |
+
+For every module, the Mentor must explain: **What is it? Why do we need it? What does the client expect? What data is required? How do we perform it? What should the output look like? What business decision can it support?**
+
+The Mentor must use the actual workbook and documentation. It must not invent workbook results or claim that a student has completed work that has not been inspected.
+
+---
+
+# 14. What the Learner Should Understand at the End
+
+The learner should be able to explain how a retail reporting request becomes a structured analysis, how source transactions are cleaned, why order grain matters, how sales and profitability metrics are calculated, how PivotTables and dashboards support decisions, and how findings are communicated to a manager.
+
+**Expected project explanation:**  
+"I analysed a simulated retailer's transaction data. I confirmed the transaction grain and KPI definitions with the business context, preserved the source data, documented quality issues, prepared a clean analysis table, calculated sales and profitability metrics, compared performance across regions/channels/products, built an Excel dashboard, reconciled the results and prepared evidence-based recommendations."
+
+This is a simulated independent portfolio project. Do not describe Northstar Retail as an actual employer or client, and do not claim real commercial impact.
