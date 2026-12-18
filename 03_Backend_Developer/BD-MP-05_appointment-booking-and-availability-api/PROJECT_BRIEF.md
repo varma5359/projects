@@ -115,6 +115,27 @@ Streamlit is the presentation layer only. It must call the Django REST API for a
 
 If a class cohort has not yet covered a named tool, the AI Mentor must teach the project using the taught alternative or label that tool optional. Do not make Redis, Celery, payment gateways, cloud services, CI/CD or a frontend framework mandatory.
 
+## 4.1 Django app boundaries and responsibilities
+
+Build this project as a modular Django codebase with **6 focused Django apps**. These are genuine business boundaries, not empty folders created to increase the app count. Each app owns its related models, serializers, API views, URLs, services, permissions and tests where those components are needed. Keep shared configuration in the Django project package.
+
+| Django app | Responsibility and ownership |
+|---|---|
+| `accounts` | User profiles, authentication integration and role assignments. |
+| `providers` | Provider profiles, specialties, service assignments and active status. |
+| `services` | Bookable service definitions, duration, buffers and service configuration. |
+| `availability` | Recurring working windows, leave, breaks, exceptions and slot-generation rules. |
+| `appointments` | Bookings, booking lifecycle, rescheduling, cancellation and appointment history. |
+| `notifications` | Notification preferences and simulated booking/reminder event records; no external delivery provider required. |
+
+### App design rules
+- Keep each model in the app that owns its business lifecycle; use foreign keys for relationships across apps.
+- Put cross-model workflows in a clear service function in the app that owns the workflow (for example, stock reservation belongs to `inventory`, not a Streamlit page).
+- Avoid circular imports and avoid making every app import every other app. Use narrow service interfaces and Django signals only when there is a justified event-style need.
+- Keep authentication and authorization enforced in DRF; app separation does not replace object-level permission checks.
+- Create migrations and tests for each app that has models or business rules. Do not create an app with no meaningful responsibility.
+- Do not split every model into a separate app. The goal is cohesive modules with low coupling, not maximum app count.
+
 # 5. Functional requirements
 
 1. Administrators can create providers and service types with duration and active status.
@@ -242,8 +263,10 @@ Do not claim tests passed unless they were actually executed. Keep test evidence
 
 # 12. Recommended project folder structure
 
+The following structure shows the intended app boundaries. Implement files that are needed for that app; do not leave empty placeholder files or folders.
+
 ```text
-bd-mp-05/
+BD-MP-05_appointment-booking-and-availability-api/
 ├── README.md
 ├── .env.example
 ├── manage.py
@@ -252,15 +275,54 @@ bd-mp-05/
 │   ├── urls.py
 │   └── wsgi.py
 ├── apps/
-│   ├── scheduling/
+│   ├── accounts/
 │   │   ├── models.py
 │   │   ├── serializers.py
 │   │   ├── views.py
 │   │   ├── urls.py
-│   │   ├── permissions.py
 │   │   ├── services.py
+│   │   ├── permissions.py
 │   │   └── tests/
-│   └── accounts/
+│   ├── providers/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── permissions.py
+│   │   └── tests/
+│   ├── services/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── permissions.py
+│   │   └── tests/
+│   ├── availability/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── permissions.py
+│   │   └── tests/
+│   ├── appointments/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── permissions.py
+│   │   └── tests/
+│   ├── notifications/
+│   │   ├── models.py
+│   │   ├── serializers.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── services.py
+│   │   ├── permissions.py
+│   │   └── tests/
 ├── streamlit_app/
 │   ├── app.py
 │   ├── api_client.py
@@ -278,10 +340,16 @@ bd-mp-05/
 ├── tests/
 ├── sample_data/
 └── postman/
-    └── bd-mp-05-api.postman_collection.json
+    └── api.postman_collection.json
 ```
 
-Adapt the structure to the project and the class topics. Do not create empty folders to satisfy a diagram. Keep business logic in Django services/models, HTTP handling in API views/serializers, and API communication in the Streamlit client module.
+### Django project versus Django apps
+- `config/` is the Django **project package**: settings, root URL configuration and deployment entry points.
+- `apps/` contains the independent Django **application packages** listed above. Register each installed app in settings and include its URL configuration under the versioned API route.
+- Each app should contain only the files it needs. For example, a model-only reference app does not need an artificial `services.py`; an app with business workflows should keep those workflows out of views.
+- Keep Streamlit in `streamlit_app/`. It calls the DRF API over HTTP/JSON and never imports Django models or connects directly to MySQL.
+
+The API remains the single source of truth. Keep business logic in Django apps, HTTP handling in serializers/views, and API communication in the Streamlit client module.
 
 # 13. Delivery sequence
 
