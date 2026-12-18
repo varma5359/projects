@@ -87,3 +87,20 @@ Implement discover_mcp_capabilities, validate_server_manifest, resolve_user_perm
 Test server outage, schema drift, unauthorized user, tenant violation, malformed arguments, timeout, duplicate write, revoked permission and malicious tool output. Client-side allowlisting alone is insufficient.
 
 Evidence: topology, discovery transcript, permission matrix, schemas, approval flow, audit examples, contract tests and demo of denied calls.
+
+## Experience-level implementation pathway (0–3 years)
+
+### 0–1 years — bounded single-workflow assistant
+Implement the existing core scenario with one clearly bounded workflow. Define the input/output contract, use the specified retrieval or tool interface, validate model output, show source evidence and require human approval for consequential actions. Start with a small evaluation set and explain failure cases.
+
+### 1–2 years — integration, evaluation and controlled execution
+Complete the tools, agents, memory/state and integrations already required by this brief. Add deterministic validation, permission checks, timeouts, retries, trace capture and tests for tool errors, ambiguous requests, prompt injection and unsupported claims. Measure retrieval and task success separately; distinguish a model suggestion from a completed external action.
+
+### 2–3 years — operational governance within scope
+Strengthen tenant/user authorization, secrets handling, auditability, cost/latency visibility, observability, versioned prompts/evaluations, safe rollback and human escalation. For multi-agent workflows, define explicit agent responsibilities, shared state contracts, stop conditions and bounded delegation. Do not add more agents or tools unless the existing requirements need them.
+
+### Technology tiers
+- **Core:** the LLM provider/runtime, orchestration framework, retrieval/tool protocol and storage explicitly required by this project.
+- **Supporting:** existing testing, evaluation, tracing, API, version-control and documentation tools.
+- **Optional stretch:** technologies explicitly marked optional/advanced in the existing brief. They are not prerequisites for completing the core workflow.
+- Never require MCP, LangGraph, vector databases, cloud services or other tools merely because they are popular; follow each project's existing stack and curriculum mapping.

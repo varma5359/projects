@@ -157,3 +157,20 @@ Implement load_release_bundle, validate_runtime_policy, invoke_primary_provider,
 Inject provider 429/5xx/timeouts, incompatible fallback, circuit-breaker states, budget exhaustion, malicious retrieved content, unauthorized tool call, repeated write, approval denial, trace failure and rollback after prompt regression. Prove retries cannot duplicate side effects and policy denial cannot be overridden by prompt text.
 
 Evidence: threat model, provider matrix, release history, cost/latency report, fault-injection transcript, incident timeline, approval/audit log, rollback proof and post-incident review. Separate mock/local results from real provider/production claims.
+
+## Experience-level implementation pathway (0–3 years)
+
+### 0–1 years — reproducible baseline operations
+Reproduce the existing training, evaluation or LLM application workflow from documented inputs. Track code/configuration/data/model versions, run the stated checks and capture logs and outputs. Demonstrate one clean successful run and explain the artifact lineage.
+
+### 1–2 years — automated validation and release workflow
+Complete the specified pipeline, interfaces, release gates, tests, model/application packaging and deployment or monitoring stages. Test invalid data, failed jobs, dependency/configuration errors, health-check failures and rollback/recovery paths. Keep staging and production-like environments clearly separated where the brief defines them.
+
+### 2–3 years — reliability, governance and incident readiness
+Within the same service or lifecycle, improve access control, secrets management, observability, SLO/alert interpretation, capacity/cost visibility, incident runbooks, safe rollback, lineage and controlled retraining/re-evaluation. Demonstrate failure detection and recovery using evidence, not assumed production results.
+
+### Technology tiers
+- **Core:** the versioning, experiment tracking, CI/CD, serving, monitoring or LLMOps components explicitly required by this project.
+- **Supporting:** existing testing, packaging, logging, reporting and documentation tools.
+- **Optional stretch:** only tools identified as optional/advanced in the brief.
+- Do not add Kubernetes, cloud infrastructure, model registries, orchestration engines or observability products as mandatory requirements unless the project already specifies them.

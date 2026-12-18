@@ -391,3 +391,20 @@ Recommended pages:
 - Document missing context, selection bias and limitations of the supplied snapshot.
 
 Deliver a data dictionary, SQL query pack, KPI glossary, Power BI report specification, data-quality log and evidence-based workforce insights memo.
+
+## 16. Experience-level implementation pathway (0–3 years)
+
+### 0–1 years — build the core assignment
+Complete the existing business workflow in the order documented above. Start with the supplied/synthetic inputs, understand the grain and field definitions, implement the stated core calculations or process, and produce the required report/dashboard or analysis. Explain each KPI and denominator, record assumptions, and validate key outputs with small hand-checkable examples. Keep to the existing project scope and the technologies already designated as core.
+
+### 1–2 years — deliver independently and validate end to end
+Implement the complete stated requirements with reusable modules/queries, documented interfaces, repeatable execution, source-to-output reconciliation, automated or repeatable tests, and explicit handling of the edge cases already identified in this brief. Demonstrate that the outputs answer the client's questions and that another developer or analyst can reproduce them from the documented setup.
+
+### 2–3 years — strengthen the same solution for operational use
+Within the existing scope, improve maintainability, data-quality controls, access/privacy handling, performance, failure visibility, reproducibility and handover. Add monitoring, recovery, auditability or optimization only where relevant to the existing workflow. Document trade-offs and limitations. This level deepens engineering quality; it does not add new product features or make optional technologies mandatory.
+
+### Technology tier rule
+- **Core:** tools explicitly identified as primary, required or mandatory in this project brief.
+- **Supporting:** tools already named for testing, documentation, local execution, reporting or integration.
+- **Optional stretch:** items explicitly described as optional or advanced. They are not prerequisites for completing the core assignment.
+- Do not introduce a new framework, service or platform merely to make the project appear more advanced. Where the brief does not prescribe a technology, record the implementation choice as an assumption and keep it compatible with the stated requirements.

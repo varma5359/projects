@@ -66,7 +66,6 @@ Evaluate document macro-F1, field exact match, per-field precision/recall, numer
 
 Evidence: dataset card, split policy, baseline/model comparison, field-level report, error gallery, review threshold analysis, API contract and privacy/licensing notes.
 
-## Implementation blueprint — document AI with field-level quality controls
 
 Create a synthetic or licensed corpus of invoices, purchase orders and forms with document-level labels and field-level ground truth. Split by source/template/vendor so near-duplicate layouts do not leak across train and test. Build document-type classification baseline, then compare OCR + layout-aware extraction or a suitable pretrained document model. Normalize fields into a versioned Pydantic schema; preserve page/region provenance and confidence. Apply deterministic business validation after model extraction and route uncertain/conflicting fields to review.
 
@@ -75,3 +74,16 @@ Implement ingest_document, render_or_ocr_pages, classify_document, extract_candi
 Evaluate document macro-F1, field exact match, per-field precision/recall, numeric/date normalization and confidence-risk curves. Test rotated/blurred scans, unseen templates, missing pages, duplicate documents, OCR failure and adversarial embedded instructions. Extracted text must never trigger external actions.
 
 Evidence: dataset card, split policy, baseline/model comparison, field-level report, error gallery, review threshold analysis, API contract and privacy/licensing notes.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — core AI workflow
+Build the smallest complete path already required: ingest permitted documents, inspect and label a representative sample, prepare the inputs, run the specified classification/extraction method, and return the required structured fields with confidence or provenance where the brief requires it. Keep a human review route for uncertain or invalid outputs. Explain the difference between a model output and a verified business fact.
+
+### 1–2 years — end-to-end quality and integration
+Complete the documented document types, extraction/classification workflow, interface and downstream handoff. Create a held-out evaluation set, report per-class and per-field metrics, inspect failure examples, validate output schemas and test malformed, duplicate and low-quality inputs. Preserve traceability from source document to extracted value.
+
+### 2–3 years — operational hardening within scope
+Improve batch reliability, access control, audit history, privacy/retention, throughput and monitoring for data/model quality. Define safe fallback and human-review thresholds from measured evaluation results. Do not add unrelated agent, cloud or orchestration capabilities.
+
+**Technology tiers:** Core = the existing required language, model/runtime and libraries in this brief. Supporting = the existing data preparation, evaluation, API/UI and testing tools. Optional stretch = only technologies already marked optional in the brief. Never promote an optional tool to a prerequisite.

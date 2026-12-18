@@ -66,7 +66,6 @@ Test leakage probes, unseen categories, missing values, new customers, duplicate
 
 Evidence: label definition, feature availability matrix, split dates, baseline comparison, threshold decision table, error analysis, model artifact and inference demo.
 
-## Implementation blueprint — leakage-safe churn scoring system
 
 Define the prediction unit (customer/account), observation date, prediction window and churn event precisely. Build point-in-time features using only information available at the observation date; exclude post-churn signals, future invoices and label-derived fields. Create a chronological train/validation/test split and a simple majority/rule baseline. Compare regularized logistic regression with a tree/boosting model. Tune only on training/validation data, calibrate probabilities, then select a threshold using retention-team capacity and false-positive/false-negative costs.
 
@@ -75,3 +74,16 @@ Implement build_as_of_customer_features, create_temporal_splits, fit_preprocessi
 Test leakage probes, unseen categories, missing values, new customers, duplicate snapshots, class imbalance, calibration and train/serve parity. Report ROC-AUC, PR-AUC, calibration, recall/precision at review capacity and subgroup slices. Do not claim revenue saved without a controlled intervention.
 
 Evidence: label definition, feature availability matrix, split dates, baseline comparison, threshold decision table, error analysis, model artifact and inference demo.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — leakage-safe baseline
+Define the prediction unit, label window and observation cutoff from the existing churn scenario. Prepare the stated dataset, inspect class balance and missingness, create a time-appropriate or otherwise justified split, train a simple baseline and explain the score and limitations. Keep intervention recommendations within the stated decision-support scope.
+
+### 1–2 years — reproducible model delivery
+Complete the documented feature pipeline, model comparison, validation, threshold selection and inference interface. Evaluate recall/precision, PR-AUC or other metrics already required by the brief, calibrate where appropriate, inspect subgroup errors and test the pipeline from raw inputs to scored output.
+
+### 2–3 years — monitoring and decision quality
+Within the same churn problem, improve data/model versioning, drift and performance monitoring, score explainability, privacy, batch/API reliability and retraining criteria. Document intervention capacity and the business cost of false positives/negatives; do not claim prevented churn without a measured experiment.
+
+**Technology tiers:** Core = existing required Python/ML libraries and serving/data tools. Supporting = named experiment, testing and reporting utilities. Optional stretch = only tools explicitly marked optional in the brief.

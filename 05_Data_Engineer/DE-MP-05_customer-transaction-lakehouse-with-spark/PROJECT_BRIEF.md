@@ -77,3 +77,20 @@ Implement read_bronze, validate_schema, standardize_transactions, deduplicate_tr
 Test corrupt records, schema addition/type break, duplicate IDs, late events, null partition keys, skew, empty input, repeat batch and interrupted writes. If using a transactional lakehouse format, document its actual guarantees; plain Parquet is not transactional.
 
 Evidence: layer contracts, sample outputs, Spark execution plan, partition/file profile, reconciliation, tests and benchmark with hardware/data/Spark settings.
+
+## Experience-level implementation pathway (0–3 years)
+
+### 0–1 years — build the core data path
+Implement the documented source contract and one complete ingestion/transformation path. Preserve raw inputs, declare row grain and keys, apply the specified schema/quality rules, publish the required target output and demonstrate a successful run using synthetic or permitted data. Explain what each stage receives and produces.
+
+### 1–2 years — make processing reliable and repeatable
+Complete the required sources, transformations and orchestration. Add idempotent processing where required, explicit schema validation, source-to-target reconciliation, repeatable tests, run metadata and documented handling for duplicates, late or malformed records. Demonstrate rerun and recovery behaviour.
+
+### 2–3 years — strengthen operations and scale characteristics
+Within the same pipeline scope, improve observability, data freshness/completeness checks, safe backfills, failure isolation, lineage, partition/query performance and recovery procedures. Record measured trade-offs and limits. Do not introduce additional infrastructure or a new streaming/cloud stack unless the existing project already requires it.
+
+### Technology tiers
+- **Core:** source, processing, storage, orchestration and query technologies explicitly named as required in this brief.
+- **Supporting:** named tools for local development, testing, monitoring, documentation and data inspection.
+- **Optional stretch:** explicitly optional/advanced components only; not a prerequisite for the baseline pipeline.
+- Preserve the original architecture and technology intent. A more advanced level improves reliability and operability of the same pipeline rather than changing its purpose.

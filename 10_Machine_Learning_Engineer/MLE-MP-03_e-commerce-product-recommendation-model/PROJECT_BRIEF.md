@@ -66,7 +66,6 @@ Test duplicate events, bot-like activity, sparse users, new products, deleted/un
 
 Evidence: event contract, candidate/ranker architecture, temporal split, baseline comparison, cold-start demo, ranking metrics, coverage/diversity analysis and inference API/batch output.
 
-## Implementation blueprint — retrieval and ranking recommender
 
 Define user-item event semantics, event weights, item availability and recommendation context. Build temporal train/validation/test splits so future interactions never leak into training. Implement popularity and content-based baselines, then collaborative filtering or matrix-factorization candidate generation. Separate candidate retrieval from ranking. Handle cold-start users/items and filter unavailable/already-purchased products according to business rules. Evaluate Recall@K, NDCG@K, MAP@K, coverage, diversity and catalog exposure; include user/item slices and a popularity baseline.
 
@@ -75,3 +74,16 @@ Implement build_interaction_matrix, create_temporal_interaction_splits, generate
 Test duplicate events, bot-like activity, sparse users, new products, unavailable products, repeat purchases, timestamp ties and train/test leakage. Explain offline metric limitations; do not claim online conversion lift without an A/B test.
 
 Evidence: event contract, candidate/ranker architecture, temporal split, baseline comparison, cold-start demo, ranking metrics, coverage/diversity analysis and inference API/batch output.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — recommendation baseline
+Define user/item/event identifiers, interaction window and candidate set. Prepare the existing data, build the stated baseline recommender and return ranked products with a clear explanation of the ranking basis. Avoid using future interactions in training features.
+
+### 1–2 years — retrieval, ranking and evaluation
+Complete the documented candidate generation, ranking, filtering and inference path. Evaluate using an appropriate temporal split and ranking metrics already required by the brief. Test cold-start users/items, duplicate events, unavailable products, popularity bias and empty candidate sets.
+
+### 2–3 years — serving and recommendation quality
+Within the same recommender scope, improve catalog freshness, latency, reproducibility, model monitoring, privacy and feedback-loop controls. Document exposure/popularity bias and how online outcomes would be evaluated; do not claim uplift without a controlled experiment.
+
+**Technology tiers:** Core = existing required recommendation/model/data stack. Supporting = named evaluation and serving tools. Optional stretch = only explicitly optional components in the brief.

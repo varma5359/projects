@@ -66,7 +66,6 @@ Test new SKU cold start, sparse/intermittent demand, missing dates, stockout per
 
 Evidence: panel contract, fold timeline, baseline/model table, horizon error slices, residual analysis, forecast intervals, reorder simulation and reproducible forecast output.
 
-## Implementation blueprint — SKU-level forecasting with honest backtesting
 
 Define demand grain (SKU × location × day/week), target, forecast horizons, stockout/censoring assumptions, promotions and calendar effects. Build a calendar-complete panel and document zero-sales versus missing data. Compare naive, seasonal-naive and moving-average baselines before statistical/ML candidates. Use rolling-origin backtesting with no random shuffle; tune using historical folds only. Report horizon- and segment-level MAE/WAPE/bias and prediction-interval coverage. Convert forecasts into reorder signals using explicit lead time, safety stock and service-level assumptions; keep business rules separate from model output.
 
@@ -75,3 +74,16 @@ Implement build_demand_panel, validate_calendar_coverage, create_rolling_folds, 
 Test new SKU cold start, sparse demand, missing dates, stockout periods, promotion spikes, returns, changing lead times and future-data leakage. Compare results to seasonal-naive baseline and report under-forecast/over-forecast costs separately.
 
 Evidence: panel contract, fold timeline, baseline/model table, horizon error slices, residual analysis, forecast intervals, reorder simulation and reproducible output.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — valid forecasting baseline
+Define the forecast grain (such as item/location/time period), forecast horizon and target. Prepare chronological data, create a naive baseline and the specified model, and evaluate using a time-ordered holdout. Explain how the forecast supports inventory planning without treating it as a guaranteed demand value.
+
+### 1–2 years — robust backtesting
+Complete the documented feature generation, rolling/temporal validation, model comparison, forecast output and planning logic. Test new/missing SKUs, sparse histories, stockout periods, promotions/holidays where present and zero/negative values. Report error by horizon and relevant segments.
+
+### 2–3 years — operational forecasting quality
+Within the same planning workflow, improve reproducible backfills, forecast monitoring, data freshness, model versioning, runtime and exception handling. Document forecast bias, uncertainty and planner override/review. Do not introduce new supply-chain capabilities outside the brief.
+
+**Technology tiers:** Core = the existing required Python/forecasting stack and data formats. Supporting = listed validation, experiment and reporting tools. Optional stretch = only explicitly optional optimization or deployment tools.
