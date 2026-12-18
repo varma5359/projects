@@ -388,3 +388,51 @@ The learner should be able to explain how a retail reporting request becomes a s
 "I analysed a simulated retailer's transaction data. I confirmed the transaction grain and KPI definitions with the business context, preserved the source data, documented quality issues, prepared a clean analysis table, calculated sales and profitability metrics, compared performance across regions/channels/products, built an Excel dashboard, reconciled the results and prepared evidence-based recommendations."
 
 This is a simulated independent portfolio project. Do not describe Northstar Retail as an actual employer or client, and do not claim real commercial impact.
+
+
+# 15. Implementation Contract and Reusable Power Query Design
+
+The workbook must be refreshable and auditable. Implement the preparation layer with named Power Query queries/functions rather than repeating transformations manually in separate sheets.
+
+## 15.1 Required Power Query functions
+
+| Function / query | Input | Output and responsibility |
+|---|---|---|
+| `fxNormalizeText(value)` | Any scalar text value | Trimmed, normalized text; preserve nulls and original raw columns |
+| `fxParseBusinessDate(value, culture)` | Source date value and explicit culture | Valid date or a logged parse failure; never silently coerce ambiguous dates |
+| `fxValidateSaleLine(record)` | One source sale-line record | Record-level validation flags and issue codes |
+| `fxMapOrderEligibility(status, return_flag)` | Status and return indicator | Explicit eligible-sale / cancelled / returned / pending classification |
+| `fxCalculateSaleLineMetrics(record)` | Validated sale-line record | Gross sales, discount amount, net sales, COGS and gross profit |
+| `fxBuildDataQualityLog(table)` | Staged source table | Issue code, field, affected row count and sample identifiers |
+| `fxReconcileSales(raw, clean)` | Raw and prepared tables | Row-count, quantity and monetary reconciliation summary |
+
+Use Power Query function parameters and mapping tables for status/category/channel normalization. Do not hard-code a single store list or reporting period into transformation steps.
+
+## 15.2 Required query layers
+
+1. `qRawSales`: source connection; no destructive edits.
+2. `qStagedSales`: column mapping, data types and normalized values.
+3. `qValidSales`: records passing mandatory checks.
+4. `qRejectedSales`: rejected records with reason codes and source identifiers.
+5. `qSalesMetrics`: validated line-level financial calculations.
+6. `qDataQualitySummary`: issue counts and reconciliation measures.
+7. `qKPIByMonth`, `qKPIByRegion`, `qKPIByChannel`, `qKPIByProduct`: grouped analysis outputs.
+
+## 15.3 Calculation contract
+
+- Calculate line net sales as quantity × unit price less the line discount amount. If the source stores discount as a rate, convert it using a documented rate convention; if it stores a currency amount, do not multiply it by price again.
+- Apply returns using the source's actual return representation. If return rows are separate, link them to the original sale line and report gross sales, returns and net sales separately.
+- Never treat a cancelled order as a completed sale.
+- Calculate order count using distinct eligible Order_ID, not row count.
+- Calculate AOV from net sales divided by distinct eligible orders.
+- Use total gross profit / total net sales for overall margin.
+
+## 15.4 Expected outputs and acceptance checks
+
+- A refreshable workbook with raw, staged, clean, rejected, KPI, pivot and dashboard layers.
+- A data-quality log with issue codes and row counts.
+- A KPI definition sheet with formula, grain, inclusion rules and owner.
+- A reconciliation table proving source-to-clean row counts and net-sales totals.
+- A refresh test using a newly appended source row; the prepared table, PivotTables and dashboard must update without editing formulas manually.
+
+The project is incomplete if the dashboard is attractive but the transformations cannot be refreshed, traced or reconciled.

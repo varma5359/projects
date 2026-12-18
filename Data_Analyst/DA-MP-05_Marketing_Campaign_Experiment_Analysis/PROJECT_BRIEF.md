@@ -406,3 +406,51 @@ The Mentor must teach join grain before campaign metrics, and experiment assumpt
 The learner should be able to explain how campaign data is structured, how funnel metrics are defined, how to avoid join fan-out, how attributed ROAS differs from incremental return, and how to interpret an A/B experiment using effect size and uncertainty.
 
 This is a simulated portfolio engagement with fictional business context and synthetic/licensed data. Do not claim real campaign savings, actual client work or proven conversion lift.
+
+
+# 15. Reusable Campaign Analytics and Experiment Decision Contract
+
+Keep descriptive campaign reporting separate from causal experiment analysis. The project must not present attributed revenue or ROAS as incremental impact.
+
+## 15.1 Required SQL reporting objects
+
+| Object | Grain | Responsibility |
+|---|---|---|
+| `vw_campaign_spend_daily` | Campaign × channel × date | Spend at source grain |
+| `vw_eligible_exposures` | One row per valid exposure | Deduplicated exposure events |
+| `vw_session_funnel` | One row per session | Ordered funnel-stage flags |
+| `vw_completed_order_revenue` | One row per order | Eligible revenue and refund treatment |
+| `vw_campaign_performance` | Campaign × channel × reporting period | Spend, attributed revenue and descriptive ROAS |
+| `vw_experiment_assignment` | Experiment × randomized unit | One eligible assignment per unit |
+| `vw_experiment_outcome` | Experiment × randomized unit | Primary outcome within measurement window |
+
+## 15.2 Required Python function contracts
+
+| Function | Responsibility |
+|---|---|
+| `load_experiment_data(path, config)` | Load assignment and outcome data with metadata |
+| `validate_experiment_design(df, config)` | Validate unit, variants, eligibility and window |
+| `check_assignment_integrity(df)` | Detect duplicates, missing units and cross-variant assignment |
+| `check_sample_ratio_mismatch(counts, allocation)` | Compare observed assignment with planned allocation |
+| `build_unit_level_outcomes(assignments, events, config)` | Produce one row per randomized unit |
+| `summarize_experiment_groups(unit_outcomes)` | Calculate group denominators and conversions |
+| `calculate_effect_sizes(summary)` | Absolute and relative lift with defined direction |
+| `calculate_uncertainty(summary, method)` | Confidence interval for the selected metric |
+| `run_predeclared_test(summary, config)` | Run the test selected before reading outcomes |
+| `generate_experiment_decision(summary, diagnostics)` | Produce a decision-support report, not an automatic rollout |
+| `reconcile_campaign_finance(spend, orders, attribution)` | Reconcile source-grain spend and attributed revenue |
+
+## 15.3 Mandatory analytical safeguards
+
+- Declare randomization unit, primary outcome, allocation ratio, eligibility, measurement window, exclusion rules and analysis method before outcome analysis.
+- Enforce one assignment per randomized unit per experiment unless the design explicitly specifies otherwise.
+- Build one outcome record per randomized unit; do not treat multiple events as independent conversions.
+- Check sample-ratio mismatch, missing outcomes, exposure-before-assignment and cross-variant contamination.
+- Report group denominators, conversion rates, absolute effect, relative effect and confidence interval.
+- Address multiple testing and peeking where relevant; distinguish statistical significance from practical significance.
+- For campaign reporting, aggregate spend at its recorded grain before joining to traffic or order aggregates.
+- Label ROAS as attributed/descriptive and state the attribution window/model.
+
+## 15.4 Decision memo acceptance
+
+The memo must state whether evidence supports rollout, continued testing, redesign or an inconclusive result. A p-value alone is not a decision. Include assumptions, diagnostics, uncertainty, business relevance and limitations. Do not invent campaign savings or claim that an observational association proves causality.

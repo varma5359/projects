@@ -348,3 +348,52 @@ The Mentor must use the actual table and column names. Before explaining a JOIN,
 The learner should be able to explain how an e-commerce business stores customers, orders, products and order lines; how relational joins work; why grain matters; how to calculate status-aware revenue; how to use CTEs and window functions; and how to validate SQL results before presenting them.
 
 This is a simulated portfolio engagement using fictional company context and synthetic/licensed data. Do not describe CartSpring as a real client or claim production business impact.
+
+
+# 15. SQL Implementation Contract and Reusable Reporting Layer
+
+Build a repeatable SQL reporting layer. Use the supplied relational source tables and document any schema mapping before writing analytical queries.
+
+## 15.1 Required database objects
+
+| Object | Grain | Purpose |
+|---|---|---|
+| `stg_customers` | One row per customer source record | Standardized customer attributes and key checks |
+| `stg_products` | One row per product | Product/category validation |
+| `stg_orders` | One row per order | Status, date and customer validation |
+| `stg_order_items` | One row per order-item line | Quantity, unit price, discount and line value checks |
+| `vw_order_item_revenue` | One row per order-item line | Line-level gross, discount and net revenue |
+| `vw_order_revenue` | One row per order | Aggregated order value and eligible status |
+| `vw_customer_order_summary` | One row per customer | Orders, spend, first/last order and frequency |
+| `vw_monthly_commercial_kpis` | One row per month | Orders, customers, units, revenue and AOV |
+| `vw_product_performance` | One row per product | Units, net revenue and product contribution |
+
+## 15.2 Required SQL query files
+
+- `01_schema_and_grain_audit.sql`
+- `02_primary_key_foreign_key_checks.sql`
+- `03_null_duplicate_and_domain_checks.sql`
+- `04_order_item_revenue.sql`
+- `05_order_level_revenue.sql`
+- `06_monthly_kpis.sql`
+- `07_customer_purchase_summary.sql`
+- `08_product_category_performance.sql`
+- `09_order_status_and_refund_analysis.sql`
+- `10_reconciliation_and_edge_case_tests.sql`
+
+Every query must state its output grain, business question, date filter and eligibility rules in comments.
+
+## 15.3 Join and revenue safeguards
+
+- Aggregate order-item lines to one row per order before joining order-level metrics to customers or order headers.
+- Never sum an order-header total after joining it to multiple order-item rows.
+- Keep cancelled, pending, completed and refunded statuses distinct until the agreed business rule is applied.
+- Treat refunds as separate financial adjustments unless the source explicitly stores net-of-refund revenue.
+- Use `COUNT(DISTINCT order_id)` for order counts and define whether customer counts include only purchasers.
+- Use left-join anti-checks to identify orphan customer, product and order-item keys.
+
+## 15.4 Required validation cases
+
+Include query-based checks for: an order with multiple items, an order with a zero/discounted line, a cancelled order, a refunded order, a customer with repeat orders, an order with a missing product key and an order containing duplicate item identifiers.
+
+Deliver a query catalogue, data dictionary, schema/grain diagram, KPI result tables, reconciliation report and a concise business findings memo. SQL output must be reproducible for a stated reporting period; do not embed observed result values in the brief.
