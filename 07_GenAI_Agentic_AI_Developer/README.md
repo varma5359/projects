@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [GAI-MP-01 — Enterprise Multi-Document RAG Knowledge Assistant](GAI-MP-01_enterprise-multi-document-rag-knowledge-assistant/PROJECT_BRIEF.md)
+- [GAI-MP-02 — Multi-Agent Research and Evidence Synthesis System](GAI-MP-02_multi-agent-research-and-evidence-synthesis-system/PROJECT_BRIEF.md)
+- [GAI-MP-03 — AI Software Repository Assistant with Controlled Tools](GAI-MP-03_ai-software-repository-assistant-with-controlled-tools/PROJECT_BRIEF.md)
+- [GAI-MP-04 — Invoice and Procurement Operations Agent](GAI-MP-04_invoice-and-procurement-operations-agent/PROJECT_BRIEF.md)
+- [GAI-MP-05 — MCP-Based Enterprise Tool Integration Assistant](GAI-MP-05_mcp-based-enterprise-tool-integration-assistant/PROJECT_BRIEF.md)
