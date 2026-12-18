@@ -1,98 +1,408 @@
 # DA-MP-05 — Marketing Campaign Performance and A/B Experiment Analysis
+## Client Assignment Documentation | Intermediate to Advanced
 
-**Career role:** Data Analyst | **Difficulty:** Intermediate–Advanced | **Tools:** SQL, Python, Pandas, statistics, Power BI | **Effort:** 12–14 guided hours
+**Client:** BrightCart Digital (fictional)  
+**Department:** Growth Marketing and Product Analytics  
+**Your role:** Junior Marketing Data Analyst  
+**Primary tools:** MySQL, SQL, Python, Pandas, statistics, Power BI  
+**Estimated guided learning:** 14–18 hours  
+**Project type:** Campaign Analytics, Funnel Analysis and Experiment Evaluation
 
-## 1. Company scenario
-BrightCart Digital is a fictional online service running paid and owned marketing campaigns. Growth teams have campaign-spend, exposure, session and order exports plus a small A/B test of a landing-page change. Current reports disagree because event tables have different grains and campaign spend is repeated across event-level joins.
+---
 
-The learner acts as a Data Analyst supporting growth marketing. They must build reliable funnel/campaign reporting and assess what the experiment can and cannot establish.
+# 1. Project Overview
 
-## 2. Business objective
-Compare campaign exposures, sessions, completed orders and attributed economics; identify funnel drop-off; evaluate whether the A/B dataset provides evidence of a conversion-rate difference; and decide whether evidence supports rollout or more data is needed. Attributed ROAS is not proof of incremental causal return.
+## 1.1 What is this project?
 
-## 3. Stakeholders and discovery
-Growth manager: what decisions will the analysis inform? Performance marketer: at what grain is spend recorded? Product manager: what changed between variants? Experiment owner: what is the randomization unit and exposure policy? Finance: how are refunds and completed revenue treated? Confirm attribution window, spend grain, event definitions, assignment unit, outcome window, significance level, refund policy and repeat-user handling.
+BrightCart Digital is a fictional online retailer that runs paid search, social media, email and referral campaigns. The marketing team receives campaign spend reports, website event exports, order data and a small A/B experiment dataset.
 
-## 4. Scope and exclusions
-**In scope:** event-table analysis, funnel definitions, campaign economics, Python experiment analysis, confidence intervals or a suitable two-proportion test, Power BI reporting and decision memo.
+The Growth Manager has noticed that weekly campaign reports disagree. Some reports count page views as sessions, some count order lines as orders, and campaign spend is repeated when event-level data is joined. The team also wants to know whether a landing-page change improved conversion.
 
-**Out of scope:** causal ROAS claims from attribution, assuming non-significance proves equality, declaring a winning variant without diagnostics, or presenting synthetic results as production evidence.
+You are assigned as a junior Marketing Data Analyst. You must create consistent campaign and funnel metrics, evaluate the experiment using an appropriate statistical method and explain what can and cannot be concluded.
 
-## 5. Data model and metric definitions
-Expected sources may include campaigns (one row/campaign), campaign_spend (campaign/channel/period grain), exposures (one row/event), sessions (one row/session), orders (one row/order) and experiment_assignments (one row/randomized unit or assignment). Document actual grain and keys.
+## 1.2 Client request
 
-Aggregate each source to a compatible grain before joining. Do not repeat campaign-level spend across exposure/session/order rows.
+> "Show us which campaigns bring traffic and completed orders, where customers leave the funnel, and how campaign spend compares with attributed revenue. We also ran a landing-page A/B test. Tell us whether the test provides convincing evidence of a conversion difference and what we should do next."
 
-Define eligible exposures, sessions and completed orders. Conversion rate must state its numerator, denominator and unit. Completed revenue must state refund/status policy. ROAS = attributed revenue ÷ campaign spend, with attribution assumptions visible.
+## 1.3 Decisions the analysis may support
 
-For A/B testing, state randomization unit, primary outcome, hypotheses and significance level before testing. Check sample ratio, repeated users, multiple exposures, cross-variant contamination, missing assignments and independence assumptions. Report effect size and uncertainty, not only a p-value.
+- Which campaigns/channels should be investigated for budget efficiency?
+- At which funnel stage is the largest drop-off observed?
+- Which campaign metrics are descriptive versus causal?
+- Does the A/B test show a meaningful and statistically supported difference?
+- Is the experiment reliable enough to inform a rollout decision?
+- What additional data or experiment design improvement is required?
 
-## 6. Skill matrix
-| Skill | Priority | Outcome |
+Attributed ROAS does not prove incremental causal return. A p-value alone does not establish business importance.
+
+---
+
+# 2. Business Objectives
+
+1. Understand campaign, event, session, order and experiment data sources.
+2. Document the grain and join keys of each source.
+3. Validate timestamps, identifiers, event types and campaign mapping.
+4. Build funnel metrics with explicit numerators and denominators.
+5. Calculate campaign spend, attributed revenue and descriptive ROAS without duplicating spend.
+6. Inspect A/B assignment and outcome quality.
+7. State experiment hypotheses and the randomization unit.
+8. Calculate conversion rates, effect size and uncertainty using a suitable method.
+9. Build a Power BI dashboard and a decision memo.
+10. Explain limitations and recommended next steps.
+
+---
+
+# 3. Stakeholders and Discovery Questions
+
+| Stakeholder | Need | Questions |
 |---|---|---|
-| SQL joins and grain management | Core | Prevent event-table fan-out |
-| Funnel/KPI definition | Core | Define valid denominators |
-| Campaign economics | Core | Calculate spend, revenue and ROAS |
-| Python and Pandas | Core | Prepare experiment data |
-| Descriptive statistics | Core | Summarize campaign outcomes |
-| Hypothesis testing | Core | Evaluate a stated experiment |
-| Confidence intervals/effect size | Core | Communicate uncertainty |
-| Power BI dashboarding | Supporting | Present results |
-| Experiment diagnostics | Supporting | Check assignment quality |
-| Multiple testing/power analysis | Stretch | Understand advanced risks |
+| Growth Manager | Campaign performance | What decision will the report support? |
+| Performance Marketer | Spend and channel results | At what grain is spend recorded? |
+| Product Manager | Landing-page experiment | What changed between variants? |
+| Experiment Owner | Valid test interpretation | What is the randomization unit? |
+| Finance Analyst | Revenue definition | Are refunds and cancellations removed? |
+| Data Engineer | Event pipeline | Are event IDs and timestamps reliable? |
 
-## 7. Guided modules
-1. Growth business context and decisions.
-2. Source systems, keys and event grain.
-3. Data-quality and relationship checks.
-4. Funnel stages, event eligibility and attribution.
-5. SQL campaign analysis with safe aggregation.
-6. Campaign economics and ROAS limitations.
-7. Experiment design, unit, outcome and hypotheses.
-8. Python rates, effect size, confidence intervals and suitable test.
-9. Experiment diagnostics and assumptions.
-10. Power BI dashboard and evidence-based decision memo.
+Clarify:
+- Does one row represent an impression, click, event, session, order or order line?
+- Is campaign spend recorded per campaign, channel, day or ad?
+- How is a session identified?
+- What is the funnel sequence?
+- What is the attribution model and window?
+- Which order statuses count as completed?
+- Is revenue gross or net of discounts/refunds?
+- What is the A/B randomization unit: user, session or another entity?
+- Can the same user appear in both variants?
+- What is the primary experiment outcome?
+- Was the test run for a pre-defined period?
+- Were users exposed to multiple variants?
 
-## 8. Implementation requirements
-Load source tables and validate keys, timestamps and relationships. State funnel grain and avoid multiplying spend. Calculate campaign/channel exposures, sessions, completed orders, conversion, revenue, spend and ROAS. Report refunds separately. Inspect experiment assignment and outcome completeness in Python. Define hypotheses before testing; calculate rates, effect and uncertainty; investigate repeated users and contamination. Build Campaign Overview, Funnel, Channel Economics and Experiment Summary pages. Write a decision memo separating supported conclusions, uncertainty, business relevance and next data needed.
+Record assumptions and unresolved questions.
 
-## 9. Reference package structure
-~~~text
+---
+
+# 4. Scope and Exclusions
+
+## In scope
+
+- Source-table profiling and grain documentation.
+- SQL data-quality and relationship checks.
+- Funnel-stage definitions and conversion metrics.
+- Campaign spend/revenue aggregation.
+- Descriptive ROAS with attribution caveats.
+- Python experiment analysis.
+- Assignment and data-quality diagnostics.
+- Confidence intervals, effect size and suitable hypothesis test.
+- Power BI dashboard and decision memo.
+
+## Out of scope
+
+- Claiming causal incremental ROAS from observational attribution.
+- Declaring a winning experiment solely because p < 0.05.
+- Treating non-significance as proof that variants are identical.
+- Automated budget allocation.
+- Multi-touch attribution modelling unless explicitly supplied and taught.
+- Production experimentation platform implementation.
+
+---
+
+# 5. Data Sources and Table Grain
+
+The reference project may use the following source tables. Confirm actual available columns and document any mapping.
+
+| Source | Expected grain | Purpose |
+|---|---|---|
+| campaigns | One row per campaign | Campaign name, channel, start/end dates |
+| campaign_spend | Campaign × channel × date or agreed period | Marketing spend |
+| exposures | One row per impression/exposure event | Reach/exposure |
+| sessions | One row per session | Website visits |
+| events | One row per tracked event | Funnel actions |
+| orders | One row per order | Completed order and revenue |
+| experiment_assignments | One row per randomized unit/assignment | Variant assignment |
+| experiment_outcomes | One row per unit or outcome event | Conversion outcome |
+
+## 5.1 Example field definitions
+
+| Column | Meaning |
+|---|---|
+| campaign_id | Campaign identifier |
+| channel | Paid search, social, email, referral etc. |
+| event_id | Unique tracked event |
+| user_id | Pseudonymous user identifier |
+| session_id | Session identifier |
+| event_timestamp | Time event occurred |
+| event_name | Page view, product view, add to cart, checkout, purchase |
+| order_id | Order identifier |
+| order_status | Completed, cancelled, refunded etc. |
+| revenue_amount | Revenue under documented definition |
+| spend_amount | Campaign spend at its recorded grain |
+| experiment_id | Experiment identifier |
+| variant | Control or treatment |
+| assigned_at | Assignment timestamp |
+| converted_flag | Whether the primary outcome occurred |
+
+Do not assume every table has every field. A data dictionary must describe the actual supplied schema.
+
+---
+
+# 6. Critical Grain and Join Rules
+
+This project contains several different grains. Joining all tables directly can multiply rows and inflate totals.
+
+Examples:
+- One campaign has many spend records.
+- One user has many sessions.
+- One session has many events.
+- One order may have multiple order-item lines.
+- One user should normally have one assignment per experiment if user-level randomization is used.
+
+Before combining data:
+1. State the grain of each table.
+2. Identify the unique key and relationship.
+3. Aggregate each source to the target reporting grain.
+4. Join only compatible aggregates.
+5. Reconcile totals before and after joins.
+
+**Spend rule:** campaign spend must not be repeated for every impression, event, session or order. Aggregate spend to campaign/channel/period before joining to campaign-level results.
+
+---
+
+# 7. Business Rules and KPI Definitions
+
+| KPI | Definition |
+|---|---|
+| Impressions/exposures | Count of eligible exposure events |
+| Sessions | Count of distinct valid session_id |
+| Click-through rate | Eligible clicks ÷ eligible impressions, if both are supplied |
+| Add-to-cart rate | Sessions/users reaching add-to-cart ÷ stated session/user denominator |
+| Checkout rate | Sessions/users reaching checkout ÷ stated denominator |
+| Purchase conversion rate | Distinct completed orders or converted units ÷ stated eligible denominator |
+| Completed revenue | Revenue from client-approved completed order statuses, adjusted for documented refunds |
+| Campaign spend | Sum of spend at its original grain |
+| ROAS | Attributed revenue ÷ spend, with attribution model/window stated |
+| Experiment conversion rate | Converted randomized units ÷ eligible assigned units |
+| Absolute lift | Treatment conversion rate − control conversion rate |
+| Relative lift | Absolute lift ÷ control conversion rate, if control rate is non-zero |
+
+For every rate, state whether the denominator is users, sessions, exposures or orders. These are not interchangeable.
+
+---
+
+# 8. Required SQL Query Catalogue
+
+Create individual SQL files:
+
+| File | Required work |
+|---|---|
+| `01_source_profile_and_grain.sql` | Table sizes, key checks and grain review |
+| `02_event_quality_checks.sql` | Missing IDs, invalid timestamps and event names |
+| `03_campaign_spend_summary.sql` | Spend by campaign/channel/period |
+| `04_funnel_stage_summary.sql` | Eligible users/sessions by funnel stage |
+| `05_campaign_conversion_summary.sql` | Campaign traffic and completed orders |
+| `06_campaign_revenue_roas.sql` | Attributed revenue and descriptive ROAS |
+| `07_experiment_assignment_checks.sql` | Variant counts, duplicate assignments and sample ratio |
+| `08_experiment_outcome_extract.sql` | Eligible assignments and conversion outcomes |
+| `09_reconciliation_checks.sql` | Spend, event, order and aggregate comparisons |
+
+Every query must include comments that explain the business question and the grain of its output.
+
+---
+
+# 9. Python Experiment Analysis Requirements
+
+Create `notebooks/ab_test_analysis.ipynb` and reusable functions in `src/experiment_analysis.py`.
+
+Required functions:
+
+| Function | Responsibility |
+|---|---|
+| `load_experiment_data(path)` | Load the approved experiment extract |
+| `validate_assignments(df)` | Check IDs, variants and duplicate assignment |
+| `summarize_variants(df)` | Calculate eligible units and conversions |
+| `calculate_conversion_rate(df)` | Calculate rate with explicit denominator |
+| `calculate_absolute_lift(summary)` | Treatment minus control |
+| `calculate_relative_lift(summary)` | Relative change when defined |
+| `calculate_confidence_interval(summary)` | Estimate uncertainty using a suitable method |
+| `run_proportion_test(summary)` | Run a justified two-proportion test |
+| `check_experiment_assumptions(df)` | Report relevant assignment/data risks |
+
+## 9.1 Experiment specification
+
+Before interpreting results, document:
+- Experiment question.
+- Control and treatment definitions.
+- Randomization unit.
+- Primary outcome.
+- Eligible population.
+- Measurement window.
+- Null and alternative hypotheses.
+- Significance level selected before analysis.
+- Exclusion rules.
+- Known experiment risks.
+
+## 9.2 Diagnostics
+
+Check:
+- Duplicate or missing assignment IDs.
+- Sample ratio mismatch.
+- Users appearing in multiple variants.
+- Exposure occurring before assignment.
+- Missing outcome events.
+- Cross-variant contamination.
+- Whether the outcome is binary and units are independent.
+- Whether multiple outcomes/tests were explored.
+
+Report effect size and confidence interval alongside the test result. Explain practical importance separately from statistical significance.
+
+---
+
+# 10. Power BI Dashboard Requirements
+
+Create four pages:
+
+## Page 1 — Campaign Overview
+- Reporting period.
+- Total spend.
+- Attributed completed revenue.
+- Descriptive ROAS.
+- Sessions and completed orders.
+- Campaign/channel comparison.
+
+## Page 2 — Funnel Analysis
+- Eligible users or sessions by stage.
+- Stage conversion rates with denominators.
+- Drop-off between stages.
+- Date/channel filters.
+
+## Page 3 — Channel Economics
+- Spend by channel.
+- Attributed revenue.
+- Descriptive ROAS.
+- Completed orders and average order value where available.
+
+## Page 4 — Experiment Summary
+- Experiment name and period.
+- Eligible control/treatment units.
+- Conversion rate by variant.
+- Absolute and relative lift.
+- Confidence interval and test summary.
+- Assumptions and diagnostics.
+
+Dashboard labels must clearly distinguish attributed performance from causal experiment results.
+
+---
+
+# 11. Required Project Folder Structure
+
+```text
 DA-MP-05_Marketing_Campaign_Experiment_Analysis/
 ├── README.md
 ├── project.json
+├── requirements.txt
 ├── documentation/
-│   ├── 00_business_case_and_overview.md
+│   ├── 00_client_brief_and_project_overview.md
 │   ├── 01_stakeholders_and_discovery.md
-│   ├── 02_requirements_and_acceptance.md
-│   ├── 03_source_tables_and_event_grain.md
-│   ├── 04_data_quality_and_attribution.md
-│   ├── 05_funnel_and_campaign_kpis.md
-│   ├── 06_experiment_design_and_hypotheses.md
-│   ├── 07_statistical_analysis_and_assumptions.md
-│   ├── 08_dashboard_and_decision_memo.md
-│   └── 09_limitations_and_handover.md
-├── data/raw/
-├── data/reference/
-├── source_code/sql/
-├── source_code/notebooks/
-├── source_code/src/
-├── source_code/power_bi/
-├── tests/test_metric_logic.py
+│   ├── 02_business_requirements_brd.md
+│   ├── 03_functional_requirements_frd.md
+│   ├── 04_source_tables_and_event_grain.md
+│   ├── 05_data_dictionary_and_join_rules.md
+│   ├── 06_funnel_and_campaign_kpis.md
+│   ├── 07_attribution_and_roas_limitations.md
+│   ├── 08_experiment_design_and_hypotheses.md
+│   ├── 09_statistical_analysis_and_diagnostics.md
+│   ├── 10_dashboard_requirements.md
+│   └── 11_client_report_and_handover.md
+├── data/
+│   ├── raw/
+│   └── reference/
+├── source_code/
+│   ├── sql/
+│   ├── notebooks/
+│   │   └── ab_test_analysis.ipynb
+│   ├── src/
+│   │   └── experiment_analysis.py
+│   └── power_bi/
+├── tests/
+│   └── test_experiment_metrics.py
 ├── reports/
-│   ├── campaign_summary.md
+│   ├── campaign_performance_report.md
 │   └── experiment_decision_memo.md
 └── mentor/
     ├── learning_path.json
     ├── module_map.json
     └── mentor_instructions.md
-~~~
+```
 
-## 10. Acceptance criteria
-Source grains and attribution rules are documented; spend is not duplicated; funnel denominator and conversion unit are explicit; refunds are treated transparently; experiment unit and hypotheses are stated before testing; assignment/repeat-user risks are checked; effect and uncertainty are reported; descriptive ROAS is not called causal incremental return.
+---
 
-## 11. AI Mentor teaching contract
-Teach event grain and join fan-out before campaign metrics. Use actual schema to demonstrate safe spend aggregation. Explain randomization unit, hypotheses, effect size, confidence interval and p-value with a small worked example. Ask learners to check assumptions before interpreting significance. Never fabricate results or recommend rollout based only on a p-value.
+# 12. Validation and Reconciliation
 
-## 12. Interview and resume integrity
-The learner must explain funnel grain, attribution, SQL aggregation, campaign economics, experiment design, uncertainty and decision memo. Do not claim causal marketing lift from descriptive attribution. Describe this as a simulated independent portfolio project.
+1. Confirm source-table row counts and grain.
+2. Check uniqueness of event, session, order and assignment identifiers.
+3. Confirm campaign spend is not duplicated after joins.
+4. Reconcile completed order count with the orders source.
+5. Manually calculate at least two funnel rates from sample records.
+6. Confirm each rate's denominator.
+7. Confirm the experiment randomization unit.
+8. Check sample ratio and duplicate assignments.
+9. Recalculate control and treatment conversion rates manually.
+10. Confirm reported lift and confidence interval match the analysis output.
+11. Record all assumptions and data-quality exclusions.
+
+---
+
+# 13. Client Deliverables and Decision Memo
+
+The reference package must contain:
+
+- Campaign performance report.
+- Funnel metric table.
+- Channel economics table.
+- Experiment analysis notebook.
+- Power BI dashboard.
+- Experiment decision memo.
+- Data dictionary and query catalogue.
+
+The decision memo must contain:
+
+1. Business question.
+2. Experiment design and randomization unit.
+3. Eligible sample sizes.
+4. Control and treatment conversion rates.
+5. Absolute/relative effect.
+6. Confidence interval and test result.
+7. Diagnostics and assumptions.
+8. Business relevance.
+9. Recommendation: rollout, continue testing, redesign or inconclusive.
+10. Limitations and next steps.
+
+Never recommend rollout solely because a p-value is below a threshold.
+
+---
+
+# 14. AI Mentor — Module-by-Module Teaching Plan
+
+| Module | Mentor teaching topic | Project artefact |
+|---|---|---|
+| 1 | Client growth problem | Client brief |
+| 2 | Source tables and event grain | Data dictionary |
+| 3 | Data quality and join risks | SQL quality checks |
+| 4 | Funnel stages and denominator logic | Funnel queries |
+| 5 | Campaign spend and revenue | Campaign SQL |
+| 6 | Attribution and ROAS caveats | Economics report |
+| 7 | Experiment design and randomization | Experiment specification |
+| 8 | Conversion rates, lift and uncertainty | Python notebook |
+| 9 | Diagnostics and interpretation | Experiment report |
+| 10 | Power BI and client decision memo | Dashboard and memo |
+
+For every module, the Mentor must explain: **What is it? Why do we need it? What does the client expect? What data is required? How do we implement it? What should the output look like? What decision can it support?**
+
+The Mentor must teach join grain before campaign metrics, and experiment assumptions before statistical interpretation. It must never fabricate results.
+
+---
+
+# 15. Final Learning Outcome
+
+The learner should be able to explain how campaign data is structured, how funnel metrics are defined, how to avoid join fan-out, how attributed ROAS differs from incremental return, and how to interpret an A/B experiment using effect size and uncertainty.
+
+This is a simulated portfolio engagement with fictional business context and synthetic/licensed data. Do not claim real campaign savings, actual client work or proven conversion lift.
