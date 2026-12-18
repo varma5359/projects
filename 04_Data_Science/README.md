@@ -1,61 +1,35 @@
-# Data Science — Five Major Portfolio Projects
+# Data Science — Five Industry-Style Portfolio Projects
 
 **Audience:** Freshers and candidates with 0–1 year of experience.  
-**Suggested tools:** Python, Pandas, NumPy, SciPy, statistics, visualization, SQL
+**Core tools:** Python, Pandas, NumPy, Jupyter, Matplotlib/Seaborn, SciPy/statistics and reproducible testing.  
+**Project model:** Fictional client engagements using synthetic or public/permitted data.
 
-These five projects are independent portfolio assignments. Students must build the artifacts, validate their work and prepare an interview demonstration.
+These are applied Data Science investigations, not tutorial exercises. Each brief defines the business decision, stakeholders, data contract, methodology, reusable Python interfaces, validation, deliverables and handover expectations. Only tools taught in the matching TechPhile curriculum are mandatory; other tools must be labeled optional.
 
-## DS-MP-01 — Retail Pricing and Promotion Effectiveness Study
+## Project catalogue
 
-**Business problem and build:** Analyse synthetic product, price, promotion and sales history. Deliver EDA notebook, data-quality report, statistical comparisons, promotion analysis and recommendations.
+| ID | Project | Main Data Science capability |
+|---|---|---|
+| DS-MP-01 | [Retail Pricing and Promotion Effectiveness Study](DS-MP-01_retail-pricing-and-promotion-effectiveness-study/PROJECT_BRIEF.md) | Pricing/promotion analysis, margin trade-offs, statistical comparisons and experiment proposal |
+| DS-MP-02 | [Healthcare Readmission Risk-Factor Investigation](DS-MP-02_healthcare-readmission-risk-factor-investigation/PROJECT_BRIEF.md) | Cohort design, prevalence, confidence intervals, missingness, bias and adjusted associations |
+| DS-MP-03 | [Financial Portfolio Risk and Volatility Analysis](DS-MP-03_financial-portfolio-risk-and-volatility-analysis/PROJECT_BRIEF.md) | Returns, volatility, drawdowns, correlation and portfolio risk assumptions |
+| DS-MP-04 | [Manufacturing Quality and Defect Root-Cause Analysis](DS-MP-04_manufacturing-quality-and-defect-root-cause-analysis/PROJECT_BRIEF.md) | Quality metrics, Pareto, process monitoring, hypothesis testing and root-cause hypotheses |
+| DS-MP-05 | [Digital Product Experiment and A/B Test Analysis](DS-MP-05_digital-product-experiment-and-a-b-test-analysis/PROJECT_BRIEF.md) | Randomized experiments, power, inference, guardrails and ship/continue decisions |
 
-**Resume evidence and guardrail:** Evidence: quantified associations; caveat causal elasticity without an experiment.
+## Role boundaries
 
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
-
-## DS-MP-02 — Healthcare Readmission Risk-Factor Investigation
-
-**Business problem and build:** Explore a synthetic de-identified cohort for factors associated with 30-day readmission. Deliver cohort definition, bias/missingness audit, descriptive statistics, confidence intervals and limitations.
-
-**Resume evidence and guardrail:** Evidence: careful statistical interpretation; no clinical advice or causal claims.
-
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
-
-## DS-MP-03 — Financial Portfolio Risk and Volatility Analysis
-
-**Business problem and build:** Analyse historical public or synthetic asset data. Deliver reproducible notebook, return distributions, rolling volatility, drawdowns, correlations and risk report.
-
-**Resume evidence and guardrail:** Evidence: transparent historical calculations; educational only, not investment recommendations.
-
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
-
-## DS-MP-04 — Manufacturing Quality and Defect Root-Cause Analysis
-
-**Business problem and build:** Investigate synthetic production measurements and defects. Deliver EDA, Pareto analysis, control-chart basics, hypothesis tests and validation plan.
-
-**Resume evidence and guardrail:** Evidence: traceable evidence and testable hypotheses; no causal claims from observational data.
-
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
-
-## DS-MP-05 — Digital Product Experiment and A/B Test Analysis
-
-**Business problem and build:** Evaluate a simulated experiment with documented assignment and outcomes. Deliver randomization checks, sample-size/power discussion, effect size, confidence intervals and decision memo.
-
-**Resume evidence and guardrail:** Evidence: defined experimental unit and uncertainty; never call observational data randomized.
-
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
-
+- **Data Analyst:** Campaign/funnel reporting, KPI tracking, segmentation and business performance communication (including DA-MP-05).
+- **Data Science:** Statistical investigation, uncertainty, hypothesis testing, experiment design, risk analysis and defensible inference. DS-MP-05 focuses on experiment validity and inference, not another campaign dashboard.
+- **Machine Learning Engineer:** Predictive model development, deployment contracts, monitoring and model lifecycle. These briefs do not require production ML systems.
 
 ## Completion standard
-A project is not resume-ready merely because a student followed a tutorial. The student must explain architecture, decisions, trade-offs, evaluation, failures and individual contribution.
 
-## Trainer security
-Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+A project is resume-ready only when its author can explain the business decision, data grain, data-quality controls, methodology, assumptions, uncertainty, validation, limitations and recommendations—and reproduce the submitted results. A completed brief is not itself a completed implementation.
 
-## Detailed project briefs
+## Data and ethical safeguards
 
-- [DS-MP-01 — Retail Pricing and Promotion Effectiveness Study](DS-MP-01_retail-pricing-and-promotion-effectiveness-study/PROJECT_BRIEF.md)
-- [DS-MP-02 — Healthcare Readmission Risk-Factor Investigation](DS-MP-02_healthcare-readmission-risk-factor-investigation/PROJECT_BRIEF.md)
-- [DS-MP-03 — Financial Portfolio Risk and Volatility Analysis](DS-MP-03_financial-portfolio-risk-and-volatility-analysis/PROJECT_BRIEF.md)
-- [DS-MP-04 — Manufacturing Quality and Defect Root-Cause Analysis](DS-MP-04_manufacturing-quality-and-defect-root-cause-analysis/PROJECT_BRIEF.md)
-- [DS-MP-05 — Digital Product Experiment and A/B Test Analysis](DS-MP-05_digital-product-experiment-and-a-b-test-analysis/PROJECT_BRIEF.md)
+- Use synthetic or public/permitted data only; never commit identifiable or confidential records.
+- Healthcare work is retrospective and educational; it is not a clinical decision tool.
+- Financial work is historical and educational; it is not investment advice.
+- Do not claim causation from observational data or fabricate impact metrics.
+- Keep optional advanced tools optional unless verified as taught in the role curriculum.
