@@ -121,3 +121,13 @@ A supplier changes an upstream category and a new data source causes a gradual f
 Explain monitoring layers, drift metrics and limitations, delayed ground truth, alert tuning, incident severity, retraining governance, champion/challenger evaluation, rollback and why drift is not the same as model failure. Show injected scenarios, alert outputs and actual test evidence.
 
 **Portfolio integrity:** Simulated operational maturity is not equivalent to three years employed in MLOps. Describe the project honestly and use only measured implementation results.
+
+## Implementation blueprint — serving, monitoring and controlled retraining
+
+Serve a versioned model through an API with input validation, model metadata, health/readiness and request IDs. Monitor service health, input quality, prediction distributions and model quality when labels arrive. Establish baseline windows and drift methods for numeric/categorical features; explain that drift is not proof of model degradation. Simulate delayed labels and distinguish data drift, concept drift and service failure. Trigger a retraining candidate through a controlled workflow, compare champion/challenger on the same frozen evaluation protocol, require approval and retain rollback artifact.
+
+Implement validate_prediction_request, serve_prediction, record_prediction_event, calculate_service_metrics, calculate_feature_drift, join_delayed_labels, evaluate_challenger and promote_or_rollback_model. Include version IDs in prediction records.
+
+Test malformed input, unknown category, missing feature, timeout, high latency, traffic spike, feature drift, delayed labels, false alert, degraded challenger and rollback. Include alert severity, owner and runbook.
+
+Evidence: API tests, drift report, service metrics, delayed-label evaluation, incident timeline, candidate comparison and rollback proof. Label proposed thresholds versus measured results.

@@ -153,3 +153,13 @@ A source dataset is corrected and the team requests a retrain. Demonstrate a new
 Explain data/model lineage, artifact immutability, reproducibility limits, DVC DAG design, experiment tracking, model promotion policy, dependency pinning, secret management and how you diagnose a run that cannot be reproduced. Show actual run IDs, hashes, commit IDs and test logs from your implementation.
 
 **Portfolio integrity:** This project simulates mid-level MLOps responsibilities. It does not create three years of employment history. Describe it as an independently implemented enterprise-style portfolio project and claim only verified capabilities/results.
+
+## Implementation blueprint — reproducibility and artifact lineage
+
+Create a dataset manifest with source, version, checksum, license, schema, target, split strategy and preprocessing version. Version data pointers/pipeline stages with DVC or a documented local equivalent. Implement deterministic preprocessing and leakage-safe splits. Train at least two candidates using configuration-driven parameters and a fixed evaluation protocol. Track parameters, metrics, code commit, data version, environment, seed and artifact checksum in MLflow. Register the selected candidate with model card, limitations, validation report and approval state. Reproduce from a clean checkout and compare within declared tolerances.
+
+Implement validate_dataset_manifest, build_features, check_split_leakage, train_candidate, evaluate_candidate, log_experiment_lineage, register_model_candidate and verify_reproducibility. Block registration when lineage or evaluation metadata is missing.
+
+Test changed checksum, missing data object, incompatible schema, leakage, missing metric, failed training, seed variation and unreviewed promotion.
+
+Evidence: DVC output, MLflow comparison, registry state, clean-checkout reproduction, validation report and candidate rationale.

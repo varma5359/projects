@@ -55,3 +55,18 @@ The mentor reviews submitted code and text evidence; it does not execute pipelin
 - [DE-MP-03 — Enterprise Sales Data Warehouse and BI Platform](DE-MP-03_enterprise-sales-data-warehouse-and-bi-platform/PROJECT_BRIEF.md)
 - [DE-MP-04 — Orchestrated ETL and Data Quality Operations Platform](DE-MP-04_orchestrated-etl-and-data-quality-operations-platform/PROJECT_BRIEF.md)
 - [DE-MP-05 — Customer Transaction Lakehouse with Spark](DE-MP-05_customer-transaction-lakehouse-with-spark/PROJECT_BRIEF.md)
+
+## Strong implementation standard
+
+All five assignments must become runnable, testable data systems—not just architecture documents or tool demonstrations.
+
+- Provide reproducible local setup, pinned dependencies, .env.example, safe sample configuration and clear run commands.
+- Define source-to-target contracts: grain, keys, types, nullability, timezone, currency/decimal rules and schema-version policy.
+- Separate ingestion, validation, transformation, loading, orchestration and observability into testable modules.
+- Preserve raw data; record lineage, batch/run IDs, row counts and row-level quarantine reasons.
+- Demonstrate idempotent reruns, bounded retries, restart/recovery and safe watermark/offset advancement.
+- Reconcile all source records as accepted, rejected, intentionally filtered or pending with a reason.
+- Include unit/integration tests, failure injection, operational runbook and measured local execution evidence.
+- Record actual dataset size, runtime, throughput/latency, machine configuration and limitations. Never invent production scale or business impact.
+
+Experience progression: 0–1 year completes one pipeline path; 1–2 years adds multiple sources, incremental processing, quality gates and recovery; 2–3 years demonstrates orchestration/streaming/distributed processing, schema evolution, observability and performance trade-offs. Paid cloud services are optional; local implementations are valid.

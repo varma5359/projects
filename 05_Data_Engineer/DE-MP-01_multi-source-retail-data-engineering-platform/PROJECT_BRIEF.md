@@ -94,3 +94,13 @@ Explain idempotency, watermark safety, late-arriving data, schema evolution, lin
 ## Resume integrity
 
 This is an independent simulated portfolio assignment, not paid employment or a real client deployment. Claim only components personally implemented and metrics actually measured.
+
+## Implementation blueprint — production-minded multi-source ingestion
+
+Build sequence: profile each source and publish its owner, grain, key, freshness and expected volume; implement one adapter per source behind a shared interface; land immutable batch-partitioned raw snapshots with manifests; validate against versioned contracts; normalize IDs, timestamps, currencies and statuses through configuration; deduplicate with deterministic survivor rules; publish staged facts/dimensions atomically; advance watermarks only after publication and reconciliation succeed.
+
+Define typed SourceConfig, BatchManifest, ValidationResult, RejectedRecord and LoadResult models. Implement extract, profile_batch, validate_batch, standardize_batch, deduplicate_batch, publish_batch and reconcile_batch with documented inputs, outputs and error behavior.
+
+Failure-injection tests must cover API timeout after pagination begins, repeated file delivery, late update inside/outside lookback, changed source type, missing key, duplicate line ID, invalid amount/currency, database failure during publication and restart after partial work. Prove raw preservation and watermark safety.
+
+Evidence: source-to-target mapping, batch manifest, contract-diff example, quarantine sample, reconciliation report, SQL definitions, tests and runbook. Report only measured local counts/timings.

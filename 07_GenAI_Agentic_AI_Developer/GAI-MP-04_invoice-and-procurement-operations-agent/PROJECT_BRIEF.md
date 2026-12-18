@@ -77,3 +77,13 @@ Create at least 50 synthetic invoice cases including clean, low-quality scan, mi
 ## Change request
 
 A supplier changes invoice layout and the finance team adjusts tolerance rules. Demonstrate schema/config adaptation, regression evaluation and preservation of the approval boundary.
+
+## Implementation blueprint — extraction plus controlled procurement workflow
+
+Prepare synthetic invoices, purchase orders and goods-received notes with ground-truth fields. Extract candidate fields with page/region provenance and confidence; separate OCR from LLM classification. Validate with typed schemas, vendor rules, currency precision and required-field policies. Reconcile invoice lines against PO and receipt quantities/prices using deterministic code. The LLM may explain exceptions but cannot authorize financial actions. Route mismatches, low confidence, duplicates and missing receipts to human review. Use LangGraph for extraction → validation → reconciliation → exception review → approval-ready summary with checkpoint/resume. Keep payable updates and supplier messages mocked.
+
+Implement extract_invoice_fields, normalize_invoice, validate_invoice_schema, match_vendor, reconcile_po_receipt_invoice, classify_exception, create_review_case and build_approval_packet.
+
+Test poor scans, missing tax fields, duplicate invoice, currency mismatch, partial receipt, overbilling, PO mismatch, document prompt injection, low confidence and repeated approval. No automatic payment or external supplier communication.
+
+Evidence: ground-truth set, field precision/recall, reconciliation examples, exception queue, reviewer log, graph trace and security tests. Separate extraction accuracy from reconciliation correctness.

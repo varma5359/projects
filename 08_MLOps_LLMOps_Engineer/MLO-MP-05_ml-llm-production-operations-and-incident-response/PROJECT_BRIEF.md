@@ -147,3 +147,13 @@ The primary provider begins returning rate-limit errors and a new prompt version
 Explain provider abstraction, prompt/config versioning, trust boundaries, prompt injection, tool authorization, human approval, retries/circuit breakers, rate limits, budget controls, cost attribution and complete release rollback. Demonstrate actual fault-injection results and security tests.
 
 **Portfolio integrity:** This project simulates advanced LLMOps responsibilities, not three years of employment. Do not fabricate real users, production traffic, uptime, token savings, provider contracts or incident history.
+
+## Implementation blueprint — LLM application operations and incident response
+
+Define a reference LLM/RAG service and release manifest containing code commit, prompt version/hash, provider/model, retrieval/index version, tool schema and evaluation report. Add provider adapters and deterministic mock; pin compatible fallback models. Enforce input/output policies, retrieval authorization, tool allowlists, typed arguments and server-side permission checks. Require approval for side effects. Add deadlines, per-stage timeouts, bounded retries, rate-limit handling, concurrency limits, circuit breaker and overload response. Track per-request/user token budgets, estimated cost, latency, retries, provider errors, fallback reason and tool outcomes. Promote and roll back the complete compatible runtime bundle. Create incident playbooks for provider outage, prompt regression, cost spike, unsafe output and tool failure.
+
+Implement load_release_bundle, validate_runtime_policy, invoke_primary_provider, invoke_approved_fallback, enforce_request_budget, authorize_and_execute_tool, record_operational_trace, promote_release_bundle and rollback_release_bundle.
+
+Inject provider 429/5xx/timeouts, incompatible fallback, circuit-breaker states, budget exhaustion, malicious retrieved content, unauthorized tool call, repeated write, approval denial, trace failure and rollback after prompt regression. Prove retries cannot duplicate side effects and policy denial cannot be overridden by prompt text.
+
+Evidence: threat model, provider matrix, release history, cost/latency report, fault-injection transcript, incident timeline, approval/audit log, rollback proof and post-incident review. Separate mock/local results from real provider/production claims.

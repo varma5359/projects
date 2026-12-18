@@ -83,3 +83,15 @@ A project brief alone is not professional experience. Build and verify each syst
 - Treat LLM output and retrieved documents as untrusted inputs.
 - Keep human approval for high-impact model/LLM releases and actions.
 - Document limitations, retention, access, failure modes and rollback.
+
+## Strong implementation standard — separate MLOps from LLMOps
+
+These are advanced engineering simulations. A diagram or installed tool is not completion; candidates must demonstrate working pipelines, automated gates and operational evidence.
+
+Traditional MLOps proof: versioned data/code, reproducible training, experiment lineage, dataset validation/leakage checks, model registry, CI quality gates, versioned serving API, monitoring for service/data/prediction drift, delayed-label evaluation, governed retraining, champion/challenger and rollback.
+
+LLMOps proof: versioned prompts/model/provider/retrieval configuration, evaluation sets and release manifests; retrieval/groundedness/citation/safety/refusal evaluation; stage-level traces, token usage, estimated cost, latency, retries and feedback; prompt-injection tests, tool allowlists, server-side authorization, approval gates, privacy-aware logs; provider resilience, deadlines, budgets, circuit breakers and full release rollback.
+
+Experience progression: 0–1 year reproduces a run, builds one CI workflow and serves a local model; 1–2 years adds versioning, quality gates, deployment, monitoring and rollback; 2–3 years demonstrates lifecycle lineage, safe promotion, drift/incident response or LLM evaluation/provider operations with fault-injection evidence.
+
+Local-first tools are acceptable. Managed registries, Kubernetes, cloud monitoring and paid LLM APIs are optional. Use a deterministic mock provider for CI. Never fabricate uptime, cost savings or production usage.

@@ -75,3 +75,13 @@ Create at least 50 representative questions: direct lookup, multi-document synth
 ## Change request
 
 A policy owner changes a document's effective date and supersedes its previous version. Demonstrate re-indexing/invalidation, auditability and regression evaluation without mixing old and current evidence.
+
+## Implementation blueprint — measurable, permission-aware RAG
+
+Create a versioned PDF/DOCX/Markdown corpus with document ID, version, owner, access groups and effective date. Extract text with page/section provenance; quarantine unreadable files. Apply configurable chunking with stable IDs and version metadata. Evaluate lexical and vector retrieval separately, then hybrid retrieval/reranking. Enforce document authorization before context reaches the LLM. Generate cited answers only from retrieved evidence and abstain on insufficient/conflicting evidence.
+
+Implement ingest_document, extract_with_provenance, chunk_document, index_chunks, retrieve_authorized_chunks, rerank_candidates, build_grounded_prompt, validate_citations and evaluate_rag_case with typed document/chunk/query/answer models.
+
+Test corrupt/scanned PDFs, duplicate versions, stale policies, conflicting sources, empty retrieval, document prompt injection, unauthorized groups, broken citations, unsupported questions and vector-store outage. Documents cannot grant themselves access or override system policy.
+
+Evidence: corpus manifest, extraction/chunk examples, lexical/vector/hybrid comparison, authorization tests, citations, abstention demo and labelled evaluation report.

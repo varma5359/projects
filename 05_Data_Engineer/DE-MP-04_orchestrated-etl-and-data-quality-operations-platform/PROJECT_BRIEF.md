@@ -76,3 +76,13 @@ Submit DAG graph, source contract, quality catalog with severity/threshold/owner
 
 ## Resume integrity
 This is an independent simulated portfolio assignment. Do not claim production Airflow or real operational SLAs unless implemented and verified.
+
+## Implementation blueprint — orchestration, recovery and data operations
+
+Translate the workflow into a dependency graph with explicit schedules, data intervals, inputs, outputs and owners. Build reusable tasks for extraction, validation, transformation, quality gates, publication and notification; keep business logic outside DAG definitions. Record run ID, logical date, attempt, watermark, row counts and task status. Retry only transient failures; quality failures must block downstream publication. Implement backfill, catchup policy, concurrency limits, safe reruns and actionable alerts.
+
+Implement extract_partition, validate_partition, transform_partition, publish_partition, record_task_audit, evaluate_quality_gate, build_backfill_plan and notify_failure. DAG definitions should compose these functions rather than contain large inline transformations.
+
+Inject upstream delay, timeout, worker restart, transient database outage, permanent schema failure, partial publication, duplicate schedule and overlapping backfill. Prove idempotent recovery and prevent downstream use of incomplete outputs.
+
+Evidence: DAG graph, task contracts, data-interval explanation, audit rows, alert payload, failed-run recovery, backfill report, quality-gate results and test output.

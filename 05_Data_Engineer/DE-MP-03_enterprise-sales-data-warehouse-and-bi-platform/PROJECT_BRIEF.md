@@ -70,3 +70,13 @@ Submit ERD/star schema, grain declaration, source-to-target mapping, dictionary,
 
 ## Resume integrity
 This is an independent simulated portfolio project. Claim only implemented components and measured results; it is not a real finance system or client engagement.
+
+## Implementation blueprint — dimensional correctness and financial reconciliation
+
+Profile order headers, order lines, customers, products, returns and territory snapshots. Publish each source grain and candidate key. Build staging with source identifiers and load metadata, then design dimensional facts/dimensions before analytical joins. Declare sales-line and return-line grains; implement surrogate keys, unknown members, late-arriving dimensions and an explicit SCD Type 1/2 policy. Build incremental SQL merges and reconcile order totals, line totals, discounts, returns and net sales. Explicitly define tax, shipping, cancellations and partial-refund treatment.
+
+Provide versioned DDL, staging SQL, dimension/fact loads, SCD merge logic, reconciliation queries and marts. Implement load_dimension, resolve_surrogate_key, load_fact_sales_line, load_fact_return_line and reconcile_financial_totals.
+
+Test duplicate orders, multiple lines, one-to-many join fan-out, partial returns, late customer updates, product history changes, missing dimension keys, cancelled orders and repeated loads. Include a deliberately incorrect join and a test that detects inflated revenue.
+
+Evidence: ERD/star schema, source-to-target map, SCD history, SQL test output, financial reconciliation, KPI definitions and sample BI queries.
