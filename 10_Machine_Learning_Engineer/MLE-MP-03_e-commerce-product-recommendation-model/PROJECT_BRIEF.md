@@ -65,3 +65,13 @@ Implement build_interaction_matrix, create_temporal_interaction_splits, generate
 Test duplicate events, bot-like activity, sparse users, new products, deleted/unavailable items, repeat purchases, timestamp ties and train/test leakage. Explain offline metric limitations; do not claim online conversion lift without an A/B test.
 
 Evidence: event contract, candidate/ranker architecture, temporal split, baseline comparison, cold-start demo, ranking metrics, coverage/diversity analysis and inference API/batch output.
+
+## Implementation blueprint — retrieval and ranking recommender
+
+Define user-item event semantics, event weights, item availability and recommendation context. Build temporal train/validation/test splits so future interactions never leak into training. Implement popularity and content-based baselines, then collaborative filtering or matrix-factorization candidate generation. Separate candidate retrieval from ranking. Handle cold-start users/items and filter unavailable/already-purchased products according to business rules. Evaluate Recall@K, NDCG@K, MAP@K, coverage, diversity and catalog exposure; include user/item slices and a popularity baseline.
+
+Implement build_interaction_matrix, create_temporal_interaction_splits, generate_popularity_candidates, generate_content_candidates, train_collaborative_model, retrieve_candidates, rank_candidates, apply_business_filters and evaluate_recommendations.
+
+Test duplicate events, bot-like activity, sparse users, new products, unavailable products, repeat purchases, timestamp ties and train/test leakage. Explain offline metric limitations; do not claim online conversion lift without an A/B test.
+
+Evidence: event contract, candidate/ranker architecture, temporal split, baseline comparison, cold-start demo, ranking metrics, coverage/diversity analysis and inference API/batch output.
