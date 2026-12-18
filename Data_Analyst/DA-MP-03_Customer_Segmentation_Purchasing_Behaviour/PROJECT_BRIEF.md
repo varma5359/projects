@@ -370,3 +370,51 @@ The Mentor must explain the actual DataFrame columns, row counts and code. It mu
 The learner should be able to explain how customer and transaction data is prepared, how RFM metrics are calculated, why the reference date and transaction eligibility rules matter, how transparent segments are created, and why segmentation does not prove campaign effectiveness.
 
 This is a simulated portfolio engagement using fictional business context and synthetic/licensed data. Do not claim a real retention improvement or actual client delivery.
+
+
+# 15. Python Implementation Contract and Segmentation Governance
+
+Implement the analysis as a reproducible Python package supported by a notebook. The notebook should explain the work; reusable transformations and calculations belong in `src/`.
+
+## 15.1 Required functions
+
+| Function | Responsibility | Expected output |
+|---|---|---|
+| `load_customer_data(path, config)` | Load customer and transaction sources | Source DataFrames and load metadata |
+| `validate_source_keys(customers, transactions)` | Check identifiers, nulls and referential integrity | Validation report |
+| `clean_customer_records(customers, rules)` | Normalize fields and quarantine invalid rows | Clean customers and rejected rows |
+| `clean_transaction_records(transactions, rules)` | Parse dates, validate quantities/amounts and deduplicate | Clean transactions and rejected rows |
+| `build_customer_features(transactions, as_of_date)` | Build RFM and purchase-behaviour features | One row per customer |
+| `calculate_rfm_scores(features, score_config)` | Score recency, frequency and monetary value | Scored customer table |
+| `assign_customer_segments(scored, segment_rules)` | Apply documented, configurable segment rules | Segment label and reason |
+| `profile_segment_stability(features, config)` | Test sensitivity to date window and thresholds | Stability comparison |
+| `summarize_segments(segmented)` | Calculate size, revenue, frequency and average value | Segment KPI table |
+| `export_analysis_outputs(results, output_dir)` | Save tables, charts and metadata | Reproducible output package |
+
+## 15.2 Feature and metric rules
+
+- Define the analysis `as_of_date` explicitly; never use an implicit machine date for a reproducible run.
+- Recency = days between the as-of date and the customer's latest eligible purchase.
+- Frequency = distinct eligible order count, not transaction-line count.
+- Monetary value = sum of eligible net order revenue after documented discounts/refunds.
+- Aggregate transaction lines to order/customer grain before computing order frequency or AOV.
+- Exclude cancelled orders and document treatment of partial/full refunds.
+- Keep customer identifiers as identifiers, not numeric measures.
+
+## 15.3 Segmentation requirements
+
+Start with transparent RFM rules or quantile scoring. Document score direction, tie handling, minimum activity and segment definitions. If clustering is used as an extension, standardize appropriate features, justify the number of clusters, profile cluster characteristics and compare the result with the interpretable RFM baseline.
+
+Do not label a segment "high value" based only on a model cluster number. Provide a business-readable profile and evidence for each label.
+
+## 15.4 Reproducibility and validation
+
+- Store thresholds, date window, column mappings and segment definitions in a configuration file.
+- Preserve raw data; write rejected records with issue codes.
+- Validate one-row-per-customer output and uniqueness of customer keys.
+- Manually verify RFM for at least three sample customers.
+- Test that changing `as_of_date` changes recency as expected.
+- Compare segment totals with overall customer and revenue totals.
+- Run sensitivity analysis for at least two date windows or score-threshold configurations.
+
+Required deliverables: source profile, cleaned datasets, customer feature table, segment definitions, segment KPI report, charts, reproducible notebook, configuration and limitations memo.
