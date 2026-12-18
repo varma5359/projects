@@ -1,154 +1,195 @@
-# DS-MP-03 — Financial Portfolio Risk and Volatility Analysis
+# DS-MP-03 — Dynamic Financial Market Risk Analytics and Data Quality Pipeline
 
 **Simulated client:** Cedar Peak Asset Research  
-**Industry:** Financial analytics / portfolio risk  
-**Level:** Beginner-to-intermediate, with optional advanced extensions  
-**Project type:** End-to-end applied Data Science investigation  
-**Data policy:** Synthetic or appropriately licensed/public data only; never commit personal, confidential or regulated records.
+**Industry:** Financial research and portfolio analytics  
+**Level:** Intermediate, with advanced extensions clearly marked  
+**Project type:** End-to-end Data Science investigation with a reusable, configuration-driven data preparation pipeline  
+**Data policy:** Synthetic or appropriately licensed/public market data only. No credentials, private brokerage records or investment recommendations.
 
 ## 1. Client scenario
 
-Cedar Peak is a fictional research team preparing historical risk summaries for a model portfolio. Analysts need reproducible views of asset returns, volatility, drawdowns, correlations and portfolio-level risk under explicit assumptions. This is historical and educational, not investment advice or a buy/sell recommendation.
+Cedar Peak is a fictional research team receiving daily market data from multiple permitted providers. Each provider may deliver different file formats, naming conventions, date formats, missing-value markers, asset identifiers and update schedules. Analysts currently repair files manually, creating inconsistent results and delayed risk reports.
 
-This is a fictional portfolio engagement, not paid employment, a real client engagement or a production deployment.
+The team needs a repeatable Python workflow that can ingest a new daily batch, identify its structure, validate it against configurable data contracts, clean known quality issues safely, quarantine records that cannot be repaired, and produce an auditable analytical dataset for risk investigation.
 
-## 2. Business objective
+This is an independent simulated portfolio project—not paid employment, a real client engagement or a production financial service.
 
-Convert a business question into a defined analytical dataset, validated methodology, defensible findings and a practical decision recommendation. Demonstrate why the method is appropriate, what uncertainty remains and what the business should do next—not just charts or a model.
+## 2. Business objective and decision
+
+Build a reusable pipeline that turns changing source files into a trustworthy market-risk dataset. Use the resulting dataset to investigate returns, volatility, drawdowns, correlation and portfolio exposure under explicit assumptions.
+
+The deliverable is not merely a notebook. It must demonstrate software-engineering practices: modular code, configuration, logging, deterministic transformations, clear exceptions, tests, reproducible runs and stakeholder-ready outputs.
 
 ## 3. Stakeholders and discovery
 
-Primary stakeholders: business sponsor, domain/operations manager, data owner, Data Science lead and decision-maker. Record answers to at least these discovery questions before implementation:
+Stakeholders: research lead, portfolio analyst, market-data owner, data quality analyst and compliance reviewer.
 
-1. What are the return and volatility characteristics of each asset?
-2. How do cumulative returns and maximum drawdowns differ?
-3. How do correlations vary across full and rolling windows?
-4. How does a weighted portfolio compare with individual holdings?
-5. How sensitive are metrics to observation windows and weighting assumptions?
-6. What limitations make historical metrics unsuitable as standalone forecasts?
+Resolve and document:
+1. Which providers, instruments, currencies, time zones and market calendars are in scope?
+2. What is the grain of each input and what uniquely identifies an observation?
+3. Which provider-specific column names map to canonical fields?
+4. Which missing values can be repaired, which require quarantine and which are valid by definition?
+5. How should late corrections, duplicate deliveries and revised historical files be handled?
+6. What freshness, coverage and reconciliation thresholds must pass before analysis?
+7. Which risk metrics are descriptive only and what assumptions govern them?
 
-Also document the sponsor's decision, reporting cadence, access constraints, success measures, assumptions, exclusions and sign-off owner.
+Record decisions, exclusions, data access, reporting cadence, owner and sign-off criteria.
 
-## 4. Scope
+## 4. Scope and boundaries
 
-**In scope:** problem framing; requirements and acceptance criteria; data inventory/dictionary; quality assessment; reproducible preparation; exploratory and statistical analysis; validation; visual communication; evidence-backed findings; report and handover.
+**In scope:** multi-file ingestion; configurable schema mapping; dynamic profiling; validation; safe cleaning; quarantine; lineage; reproducible returns and risk analysis; sensitivity analysis; tests; reporting and handover.
 
-**Out of scope:** confidential real client data; unsupported causal claims; unnecessary cloud/MLOps/deep-learning infrastructure; unsupported production-readiness or business-impact claims. Advanced tools are optional unless verified as taught in the TechPhile Data Science curriculum.
+**Out of scope:** trading signals, buy/sell recommendations, automated investment decisions, brokerage integration, real-money execution, unsupported forecasts and mandatory cloud/MLOps platforms.
 
-## 5. Data specification
+## 5. Input data contract
 
-Use documented synthetic data generation or public/permitted sources. These minimum tables define the analytical contract; add fields only with a documented reason.
+Use documented public/permitted data or a deterministic synthetic-data generator. Support CSV initially; JSON/Parquet may be optional extensions if taught.
 
-| `prices.csv` | `date`, `asset_id`, `adjusted_close`, `currency`, `source_name` |
-| `assets.csv` | `asset_id`, `asset_name`, `asset_class`, `sector_or_region` |
-| `portfolio_weights.csv` | `portfolio_id`, `asset_id`, `weight`, `effective_from`, `effective_to` |
-| `market_calendar.csv` | `date`, `market_open_flag`, `holiday_flag` |
+| Input | Minimum canonical fields | Grain / key |
+|---|---|---|
+| `market_prices` | `observation_date`, `asset_id`, `adjusted_close`, `currency`, `provider` | One asset per market date; `asset_id + observation_date` |
+| `asset_reference` | `asset_id`, `asset_name`, `asset_class`, `currency`, `exchange` | One row per asset; `asset_id` |
+| `portfolio_weights` | `portfolio_id`, `asset_id`, `weight`, `effective_from`, `effective_to` | One asset allocation per effective period |
+| `market_calendar` | `exchange`, `calendar_date`, `is_trading_day` | One exchange/date |
 
-### Data quality and modelling rules
-- Preserve immutable raw inputs and write processed data separately.
-- Record row counts, unique keys, missingness, duplicates, invalid values and join coverage before/after transformations.
-- Declare grain and primary/foreign keys for every table. Check join cardinality to prevent duplicated facts and inflated measures.
-- Maintain a dictionary with type, definition, unit, allowed values, null meaning and derivation.
-- Make date ranges, eligibility/cohort rules and exclusions explicit; never silently drop records.
+### Dynamic schema support
 
-## 6. Required analytical methodology
+The pipeline must not hard-code a single provider's exact header names. Maintain a versioned mapping configuration, for example:
 
-- Use public historical data with source/license recorded or clearly labeled synthetic data; preserve raw inputs and retrieval dates.
-- Define currency, market calendar, date range, adjusted prices, missing trading days and asset inclusion rules.
-- Calculate simple/log returns, cumulative growth, annualized and rolling volatility, drawdowns and maximum drawdown.
-- Align return observations before correlation; report pairwise sample sizes and missing-data effects.
-- Calculate portfolio returns using explicit weights; state fixed/rebalanced assumptions and validate weight totals.
-- Run sensitivity analysis for window length, annualization convention and weight assumptions.
-- Discuss non-normality, fat tails, regime shifts, survivorship/look-ahead bias, fees, liquidity and currency.
-- VaR/CVaR may be optional stretch if taught; label method and assumptions.
+- `trade_date`, `Date`, `timestamp` → `observation_date`
+- `ticker`, `symbol`, `instrument_code` → `asset_id`
+- `adj_close`, `adjustedClose` → `adjusted_close`
 
-Every statistical result must state population, sample size, estimate, uncertainty and assumptions. A p-value alone is not a business conclusion. Separate descriptive findings, statistical associations and causal conclusions.
+Normalize whitespace, case and harmless punctuation before applying explicit aliases. Mapping must be deterministic and logged. If two source columns map to the same canonical field, stop that file with a clear schema-conflict error. Required fields missing after mapping must fail validation or enter a documented quarantine path; never guess a meaning.
 
-## 7. Required deliverables
+## 6. Required automated data preparation pipeline
 
-- Data provenance, license, asset universe and portfolio assumptions.
-- Price-data quality report and reproducible return pipeline.
-- Notebook with distributions, rolling risk, drawdowns, correlations and portfolio analysis.
-- Metric reference sheet with formulas and annualization conventions.
-- Sensitivity analysis and historical-risk report.
-- Executive summary with caveats and no investment recommendation.
-- Reproducible run instructions and handover.
+Implement the stages as separate, reusable functions:
 
-## 8. Required Python function interfaces
+1. **Discover and ingest:** identify supported files, source, batch ID, file hash, arrival time and parser options. Never overwrite raw input.
+2. **Normalize headers:** trim whitespace, standardize case and apply configured aliases.
+3. **Profile dynamically:** report row/column counts, inferred types, null percentage, distinct count, duplicate candidates, min/max, unexpected categories and parse failures for every column.
+4. **Validate contract:** check required/optional columns, types, keys, allowed ranges, date coverage, currency and referential integrity.
+5. **Clean safely:** parse dates and numeric strings; standardize known null tokens; trim text; normalize identifiers; remove only exact duplicate records under a documented key; validate positive prices; retain legitimate zero/negative values only where domain rules permit.
+6. **Handle missingness:** distinguish provider gaps, non-trading days, unknown values and invalid records. Do not blindly forward-fill prices across long gaps or across assets. Any permitted fill must be limited, configurable and flagged with an imputation indicator.
+7. **Handle outliers:** flag suspicious price jumps and impossible values; compare against configurable domain thresholds. Do not silently delete genuine market movements.
+8. **Quarantine:** write invalid rows with source file, batch ID, row number, failed rule and reason. Preserve original values for review.
+9. **Reconcile and publish:** compare input, accepted, rejected and duplicate counts; verify unique keys and expected coverage; write versioned processed output only when critical gates pass.
+10. **Analyze:** calculate returns, rolling volatility, cumulative returns, drawdown, correlation and weighted portfolio metrics using the validated output.
 
-Implement these reusable functions in Python modules. Typed parameters may be added, but preserve names and documented return behavior for consistent review.
+### Dynamic-data rules
 
-| `load_price_data(data_dir)` | Load prices, asset metadata and weights. |
-| `validate_price_series(prices_df)` | Check dates, duplicates, positive prices, gaps and coverage. |
-| `calculate_asset_returns(prices_df, method='simple')` | Calculate aligned simple or log returns. |
-| `calculate_risk_metrics(returns_df, annualization_days)` | Calculate volatility and documented risk statistics. |
-| `calculate_drawdowns(returns_df)` | Return cumulative wealth, running peak and drawdown. |
-| `calculate_portfolio_returns(returns_df, weights_df)` | Apply stated weights/rebalancing assumptions. |
-| `build_correlation_analysis(returns_df, window=None)` | Return correlations and pairwise sample counts. |
-| `export_risk_report(results, output_dir)` | Save tables, charts and report inputs. |
+- New optional columns are profiled and retained in a raw/extended layer; they are not silently added to analytical calculations.
+- Missing required columns, incompatible types, key collisions or ambiguous aliases fail fast.
+- Type inference is advisory; canonical types come from the contract.
+- Schema changes are recorded with old/new schema snapshots and a review-required status.
+- Cleaning thresholds, aliases, null tokens, date formats and accepted currencies live in configuration, not scattered through code.
+- Re-running the same batch must not duplicate output; use batch identity and deterministic keys.
+- Every transformation records input/output row counts and rejected-row counts.
 
-Functions need docstrings, input/output expectations and deterministic behavior where possible. Separate data access, validation, statistical calculations and presentation. Notebooks should orchestrate and explain analysis rather than contain the entire application in one unstructured script.
+## 7. Analytical methodology
 
-## 9. Recommended project structure
+- Calculate simple/log returns only after sorting and validating each asset's time series.
+- Ensure no return uses a future observation; document first-row null handling.
+- Calculate cumulative growth, rolling/annualized volatility, drawdown and maximum drawdown.
+- Align dates before correlation and report pairwise sample counts.
+- Apply portfolio weights using explicit effective dates and fixed/rebalanced assumptions; validate weight totals.
+- Run sensitivity analysis for lookback windows, missing-data policy and portfolio weights.
+- Discuss currency, fees, liquidity, survivorship/look-ahead bias, market regimes and the limits of historical risk measures.
+- VaR/CVaR are optional stretch only; document method and assumptions if attempted.
+
+Do not describe historical association as a forecast or a portfolio metric as investment advice.
+
+## 8. Required Python interfaces
+
+| Function | Responsibility |
+|---|---|
+| `discover_input_files(data_dir, config)` | Discover supported files and assign stable batch metadata. |
+| `load_source_file(file_path, source_config)` | Read a source without mutating raw data. |
+| `normalize_column_names(df, column_mapping)` | Apply deterministic header normalization and aliases. |
+| `profile_dataset(df, dataset_name)` | Return dynamic column-level profiling and quality metrics. |
+| `validate_schema(df, schema_config)` | Return structured errors/warnings against the contract. |
+| `clean_market_data(df, cleaning_config)` | Apply approved, configurable transformations and flags. |
+| `split_valid_and_quarantined(df, validation_results)` | Preserve invalid rows and rule-level reasons. |
+| `reconcile_pipeline_run(run_metadata, input_df, valid_df, rejected_df)` | Produce row-count and key reconciliation. |
+| `build_market_returns(prices_df, method='simple')` | Create time-safe return observations. |
+| `calculate_portfolio_risk(returns_df, weights_df, config)` | Calculate documented portfolio metrics. |
+| `run_market_data_pipeline(data_dir, config_path, output_dir)` | Orchestrate one complete, logged run. |
+
+Return structured results (dataframes plus a run report or typed result object); avoid hidden global state. Raise actionable exceptions for fatal contract violations.
+
+## 9. Recommended implementation structure
 
 ```text
-portfolio_risk_analysis/
+financial_risk_pipeline/
 ├── README.md
 ├── requirements.txt
-├── data/{raw,processed,sample}/
-├── docs/{data-provenance,metric-definitions,portfolio-assumptions}.md
-├── notebooks/01_data_quality.ipynb
-├── notebooks/02_asset_risk.ipynb
-├── notebooks/03_portfolio_risk.ipynb
-├── src/{data_loader,returns,risk_metrics,portfolio,reporting}.py
+├── config/
+│   ├── schemas/
+│   ├── column_mappings/
+│   └── cleaning_rules.yaml
+├── data/{raw,sample,processed,quarantine}/
+├── docs/{data-dictionary,provider-contracts,metric-definitions,decisions}.md
+├── notebooks/01_pipeline_review.ipynb
+├── notebooks/02_risk_investigation.ipynb
+├── src/
+│   ├── ingestion.py
+│   ├── schema.py
+│   ├── profiling.py
+│   ├── cleaning.py
+│   ├── validation.py
+│   ├── reconciliation.py
+│   ├── risk_metrics.py
+│   ├── pipeline.py
+│   └── reporting.py
+├── logs/
 ├── reports/
-├── tests/
+├── tests/{unit,integration,fixtures}/
 └── outputs/
 ```
 
-Adapt only when justified; do not create empty folders. Keep large raw data out of version control and provide a small synthetic sample or generator for reproducibility.
+Keep raw data immutable. Do not commit large datasets, secrets or licensed data. Include a small synthetic sample and generator.
 
-## 10. Technology stack
+## 10. Technology and engineering expectations
 
-**Core:** Python, Pandas, NumPy, Jupyter Notebook, Matplotlib/Seaborn, SciPy/statistics and pytest or equivalent validation.  
-**Optional presentation:** Streamlit for an interactive analytical summary where useful and covered by the role curriculum. A notebook and report are sufficient when a dashboard adds little value.  
-**Optional stretch:** Additional statistical modelling/deployment tools only when labeled optional.
+**Core:** Python, Pandas, NumPy, Jupyter, Matplotlib/Seaborn, SciPy/statistics, pathlib, logging, YAML/JSON configuration and pytest.  
+**Optional:** Parquet, Pydantic, Streamlit or orchestration tools only when covered by the curriculum or explicitly treated as stretch.
 
-Use concepts and tools taught in the matching TechPhile Data Science curriculum. Do not make an untaught tool a mandatory dependency.
+Use modules and functions rather than a single notebook script. Include type hints, docstrings, structured logging, configuration validation, clear exceptions, deterministic output paths and dependency pinning.
 
-## 11. Validation and testing
+## 11. Validation and test plan
 
-Include reproducible checks for required columns/types/keys/allowed values; missingness and duplicate handling; invalid dates/ranges and referential integrity; analytical grain and join cardinality; hand-calculated examples for core metrics/statistics; empty groups, zero denominators, small samples and missing periods; and reproducibility of generated datasets and outputs.
+Include tests for:
+- Different header aliases and column order; optional new columns; missing required columns; ambiguous aliases and unexpected types.
+- Empty files, malformed rows, mixed date formats, currency inconsistencies and invalid numeric values.
+- Exact duplicates, conflicting duplicate keys, missing prices, non-trading days and long gaps.
+- Outlier flags without deleting genuine price movements.
+- Referential integrity, unique asset/date keys, weight totals and date-effective joins.
+- Idempotent reruns, quarantine traceability and input = accepted + rejected + duplicates reconciliation.
+- Hand-calculated returns, volatility and drawdown examples; empty/small samples and zero denominators.
+- Reproducible synthetic data generation and stable outputs.
 
-Record actual command, environment, date and result. Do not claim tests passed unless executed. Include expected-versus-actual checks for key calculations.
+Record actual commands and results. Do not claim tests passed unless they were executed.
 
-## 12. Acceptance criteria
+## 12. Deliverables and acceptance criteria
 
-- [ ] Source/license, retrieval date, currency and date coverage are recorded.
-- [ ] Return calculations are checked against hand-calculated examples and do not use future prices.
-- [ ] Missing dates and asset alignment are handled explicitly.
-- [ ] Volatility annualization, return type, drawdown and rebalancing assumptions are documented.
-- [ ] Portfolio weights are validated and returns reconcile to a known example.
-- [ ] Correlations include sample sizes and are not interpreted as causation.
-- [ ] Sensitivity analysis and limitations are included; no future-performance claim or investment recommendation.
-- [ ] Notebook and outputs reproduce.
-- [ ] README explains business problem, setup, data provenance, run commands, outputs, findings, limitations and next steps.
-- [ ] A stakeholder can understand the recommendation without reading the notebook line by line.
-- [ ] A reviewer can reproduce the analysis from documented inputs and commands.
-- [ ] Resume claims are limited to personally completed and verifiable work.
+- [ ] Source inventory, data dictionary, schema contracts and provider mapping configuration.
+- [ ] Dynamic profiling report for every incoming dataset.
+- [ ] Automated cleaning pipeline with configurable rules and no silent row loss.
+- [ ] Quarantine files with source and rule-level failure reasons.
+- [ ] Batch-level lineage, logs, reconciliation and idempotent rerun evidence.
+- [ ] Risk-analysis notebook/report based only on validated data.
+- [ ] Sensitivity analysis, metric definitions and limitations.
+- [ ] Unit/integration tests for schema drift, quality edge cases and analytical calculations.
+- [ ] README with setup, configuration, run commands, sample output and troubleshooting.
+- [ ] Stakeholder handover that explains quality gates and what happens when a source changes.
 
 ## 13. Controlled change request
 
-After baseline analysis, document one realistic stakeholder change (for example, a new segment, revised reporting window or additional guardrail). Assess impact on data, assumptions, code, tests and conclusions. Preserve the baseline result and record regression evidence.
+A provider introduces a renamed date field and a new optional adjusted-volume column while changing its date format. Update the mapping/configuration, preserve the original raw batch, demonstrate a schema-diff report, rerun safely and show that risk metrics are unchanged except where the new valid data legitimately changes coverage. Include regression evidence.
 
-## 14. Final stakeholder handover
+## 14. Interview and resume evidence
 
-Provide executive summary, decision requested, key findings with uncertainty, limitations, recommended next action, reproducibility instructions and open questions. Explain what evidence would change the conclusion. Include a short demonstration and prepare to defend data preparation, method selection, assumptions, validation and trade-offs in an interview.
+Be prepared to explain schema drift, dynamic profiling, safe imputation, quarantine versus deletion, idempotency, data lineage, validation gates, time-series leakage and why a pipeline must fail safely.
 
-## 15. Mentor review evidence boundary
-
-A mentor can review submitted files and written evidence but cannot assume code, notebooks, tests or dashboards have executed correctly. Include actual logs, result tables, screenshots where useful and reproducible commands. Binary dashboards need exported evidence and written explanation.
-
-## 16. Resume integrity
-
-This is an independent simulated portfolio project. Never present the fictional organization as an employer or real client. Do not invent sample sizes, significance, model performance, savings or business outcomes. Report only results from your own reproducible implementation.
+Describe this as an independently built financial analytics pipeline using a fictional scenario. Never claim employment at Cedar Peak, investment results, real client savings or production usage. Report only metrics generated by your own implementation.
