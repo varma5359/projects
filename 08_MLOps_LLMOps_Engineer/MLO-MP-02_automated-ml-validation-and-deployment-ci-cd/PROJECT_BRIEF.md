@@ -148,3 +148,13 @@ A newly trained model changes a categorical feature set and breaks backward comp
 Be ready to explain CI/CD design, immutable artifacts, release gates, Docker hardening, FastAPI inference contracts, readiness versus liveness, model/schema compatibility, promotion approvals, rollback strategy and production incident response. Bring actual workflow runs, image tags, test reports and measured latency from your own implementation.
 
 **Portfolio integrity:** This is an enterprise-style simulation, not evidence of three years of employment or a real production release. Never invent traffic, uptime, latency, savings or deployment claims.
+
+## Implementation blueprint — automated release gates and safe deployment
+
+Build a deterministic training/evaluation pipeline and GitHub Actions stages for linting, unit tests, data contracts, training smoke test, model evaluation, dependency/security checks and image build. Define promotion thresholds for predictive quality and relevant class/business metrics against an approved baseline. Package the model behind a versioned FastAPI contract with validation, model metadata and health/readiness endpoints. Build immutable Docker tags tied to commit/model identifiers. Deploy locally to test, run contract/smoke checks, promote only after approval and demonstrate rollback. Preserve metrics, checksums, test reports and release manifest as CI artifacts.
+
+Implement validate_training_data, run_training_smoke_test, evaluate_release_candidate, build_model_artifact, create_release_manifest, deploy_candidate, run_post_deploy_checks and rollback_release. Keep credentials out of source and logs.
+
+Fail intentionally on schema change, metric regression, test failure, vulnerable dependency, invalid signature, unhealthy endpoint and failed smoke test. Prove blocked candidates cannot promote and rollback restores the prior version.
+
+Evidence: workflow YAML, successful/failed run logs, model comparison, API contract, image metadata, release manifest, rollback transcript and scan output.
