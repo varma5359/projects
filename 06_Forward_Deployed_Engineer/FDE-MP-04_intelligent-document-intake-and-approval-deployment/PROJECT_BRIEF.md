@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — deployed document workflow with human control
+
+Conduct simulated discovery with operations, compliance and approvers. Map document types, required fields, validation rules, approval limits, retention and exception ownership. Integrate upload/storage adapter with OCR/extraction service, deterministic business validation and review queue. Store field provenance, confidence, document version and audit history. Approval state changes must be authorized; low-confidence or conflicting fields go to human review.
+
+Implement register_document, extract_document_fields, validate_business_rules, calculate_review_priority, create_exception_case, authorize_approval_transition, record_audit_event and export_case_status.
+
+Test unreadable scans, duplicate uploads, wrong document type, missing fields, extraction mismatch, unauthorized approver, expired link, storage outage, resubmission and concurrent approvals. Demonstrate tenant isolation and retention/deletion policy.
+
+Evidence: discovery/requirements pack, process map, extraction contract, approval matrix, review queue, audit trail, UAT results, deployment/runbook and field-level quality measurements.
