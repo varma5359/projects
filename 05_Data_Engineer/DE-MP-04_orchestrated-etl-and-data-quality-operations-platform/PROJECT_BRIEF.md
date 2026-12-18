@@ -1,57 +1,78 @@
 # DE-MP-04 — Orchestrated ETL and Data Quality Operations Platform
 
-## DE-MP-04 — Orchestrated ETL and Data Quality Operations Platform
+**Simulated client:** BluePeak Logistics Network | **Sponsor:** Operations Director | **Technical owner:** Data Operations Lead
 
-**Business problem and build:** Create scheduled pipelines with dependencies, retries, backfills and alerts. Deliver Airflow DAGs, quality rules, logs, alert simulation and runbook.
+## Business problem
+BluePeak receives daily shipment, depot, carrier and delivery files. Failures are discovered late; manual reruns create duplicates. Missing carrier files can still allow downstream reports to publish incomplete results. Build an orchestrated ETL platform with dependencies, freshness/completeness checks, safe publication, controlled backfills and operational evidence.
 
-**Resume evidence and guardrail:** Evidence: failed-run recovery, backfills and quality metrics.
+**In scope:** workflow orchestration, parameterized tasks, dependencies, retries, file readiness, quality gates, run metadata, alert simulation, backfill and runbooks. **Out of scope:** real customer notification, paid monitoring and production SLA claims.
 
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
+## Inputs and contracts
+Use synthetic daily feeds.
 
-## Delivery requirements
+| Feed | Grain | Minimum fields | Cadence |
+|---|---|---|---|
+| shipments | One row per shipment | shipment_id, order_ref, depot_id, carrier_id, created_at, promised_at, status | Daily |
+| tracking_events | One row per tracking event | event_id, shipment_id, event_type, event_at, source | Daily; late arrivals |
+| depots | One row per depot | depot_id, depot_name, region, active_flag, updated_at | Daily/changed |
+| carriers | One row per carrier | carrier_id, carrier_name, service_level, active_flag, updated_at | Daily/changed |
 
-Treat this as a simulated company engagement. Document stakeholders, discovery questions, assumptions, scope, exclusions, functional/non-functional requirements, business rules and measurable acceptance criteria before implementation.
+Define file naming, deadline, encoding, delimiter, schema version, timezone and completeness. Include missing, empty, late, duplicate and malformed scenarios.
 
-Use only technologies taught in the matching TechPhile career curriculum as mandatory requirements. Untaught technologies are optional stretch work.
+## DAG and task design
+Build an Airflow DAG (or curriculum-approved local orchestrator if Airflow is not yet taught) with tasks:
+1. check_source_readiness — verify required inputs and freshness.
+2. register_batch — create run metadata and source manifest.
+3. ingest_raw — immutable landing and checksum.
+4. validate_schema — contract checks.
+5. clean_and_standardize — types, timestamps, identifiers and duplicates.
+6. run_quality_checks — keys, relationships, accepted values and completeness.
+7. build_curated_tables — publish only after quality gates.
+8. reconcile_batch — input/accepted/rejected counts and key totals.
+9. publish_success — mark batch available and advance watermark.
+10. notify_status — simulate alert with run ID, failed task and action.
 
-## Recommended student workspace
+Declare dependencies and task ownership. Downstream publication must not run when required input is missing or a blocking check fails.
 
-```text
-de-mp-04/
-├── README.md
-├── docs/
-│   ├── discovery-notes.md
-│   ├── requirements.md
-│   ├── architecture-or-process-design.md
-│   ├── data-dictionary.md
-│   ├── decision-log.md
-│   ├── test-and-validation-report.md
-│   ├── change-request.md
-│   ├── deployment-and-runbook.md
-│   └── final-handover.md
-├── src/                 # role-appropriate implementation
-├── data/                # synthetic/permitted data only
-├── tests/               # tests or validation scripts
-└── reports/             # outputs and evidence
-```
+## Quality rules and metadata
+Require unique shipment_id/event_id at declared grain, non-null keys/timestamps, valid status/event_type, valid shipment references under late-arrival policy, promised_at >= created_at, no duplicate business events, source-specific freshness, and reconciliation: input = accepted + quarantined + explicitly filtered.
 
-Adapt this layout to the artifact; do not create empty folders. Data/pipeline work may include orchestration and quality assets; FDE work may prioritize discovery, adapters and handover; GenAI work must include evaluation and safety evidence.
+Persist run_id, dag_id, logical_date, attempt, source batch, task status, start/end, row counts, quality result, watermark and error category. Separate warning from blocking checks with thresholds and owners.
 
-## Required delivery lifecycle
+## Recovery and backfill
+Retry transient network/storage failures with bounded delay. Fail fast for schema incompatibility, invalid credentials and deterministic data errors. Tasks must be idempotent or write to run-scoped staging. Advance watermarks only after publication and reconciliation. Backfills require date-range validation, dry-run preview, concurrency limit and audit record. Reprocess failed logical dates without duplicate curated rows. Provide manual recovery steps.
 
-1. Discovery and stakeholder expectations.
-2. Requirements baseline and traceability.
-3. Architecture/process/data design and decision log.
-4. Incremental end-to-end implementation.
-5. Role-appropriate tests, evaluation, edge-case and security review.
-6. Reproducible setup, observability/recovery notes and operational handover.
-7. One controlled change request with impact analysis and regression evidence.
-8. Stakeholder demo and interview explanation.
+## Repository structure
+- dags/: DAG definitions and schedules
+- config/: sources, quality rules and alerts
+- src/ingestion, validation, transformations, quality, publishing and notifications
+- sql/: control tables and curated models
+- data/sample and data/quarantine
+- tests/unit, tests/dag, tests/integration and tests/fixtures
+- reports/run-history, reports/quality and reports/backfill
+- docs/: architecture, quality catalog, runbook and incident playbook
 
-## Mentor review evidence boundary
+Suggested functions: source_is_ready, register_pipeline_run, validate_input_manifest, execute_quality_suite, publish_curated_batch, reconcile_row_counts, advance_source_watermark and build_failure_alert.
 
-Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, notebooks or deployments and cannot visually inspect binary Excel/Power BI artifacts. Include text-based evidence, actual test/evaluation results and reproducible instructions. Do not claim a test ran unless it did.
+## Service objectives and observability
+Set local objectives, such as batch readiness by an agreed deadline, no publication when blocking checks fail and recoverable reruns for a selected logical date. These are project targets, not verified production SLAs. Capture task duration, retries, failure category, freshness lag, row counts, rejected percentage and backfill status. Do not expose secrets in logs.
+
+## Acceptance criteria
+1. Dependencies prevent downstream tasks before required upstream success.
+2. Missing/late input is detected and enters a clear failed or waiting state.
+3. Blocking quality failures stop publication; warnings remain visible.
+4. Transient failures retry within bounds; permanent failures do not loop.
+5. Reruns/backfills do not duplicate curated rows.
+6. Watermarks advance only after publish and reconciliation.
+7. Every run has auditable task status, counts, errors and operator guidance.
+8. Tests cover dependency order, missing/stale files, schema break, quality failure, retry, rerun and backfill.
+
+## Required evidence and change request
+Submit DAG graph, source contract, quality catalog with severity/threshold/owner, run history, simulated alert, failure/recovery walkthrough, backfill report, tests and runbook.
+
+**Change request:** A depot feed arrives six hours late and operations requests same-day reporting. Propose an expiring freshness exception, affected-report visibility, approval owner, backfill plan and tests. Do not globally weaken freshness checks.
+
+**Interview topics:** DAG dependencies, logical date vs execution time, retries vs reruns, idempotency, backfill safety, quality gates, watermarks, alert fatigue and incident runbooks.
 
 ## Resume integrity
-
-This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+This is an independent simulated portfolio assignment. Do not claim production Airflow or real operational SLAs unless implemented and verified.
