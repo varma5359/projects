@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — discovery-to-acceptance customer delivery
+
+Simulate a customer engagement with support leaders, agents and IT/security. Capture current workflow, knowledge sources, access groups, response-time expectations, escalation rules and prohibited data. Convert findings into requirements traceability and acceptance scenarios. Integrate mock ticketing and knowledge APIs through adapters; implement tenant-aware ingestion/search, grounded answer display and agent escalation. Respect source permissions and abstain when evidence is missing.
+
+Implement run_discovery_workshop, map_support_workflow, define_acceptance_criteria, connect_knowledge_source, connect_ticketing_api, enforce_tenant_access, create_escalation_case and generate_handover_pack.
+
+Test API pagination/rate limits, stale articles, permission changes, tenant leakage, unsupported questions, ticket API outage, duplicate escalation and knowledge-source deletion. Conduct UAT with scripted agent personas and record feedback/change decisions.
+
+Evidence: discovery notes, AS-IS/TO-BE flow, requirements traceability, integration contracts, acceptance results, deployment/runbook, UAT sign-off simulation and measured retrieval/escalation performance. Do not present as a real client deployment.
