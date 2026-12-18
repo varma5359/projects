@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [FDE-MP-01 — Enterprise Customer Support Knowledge Solution](FDE-MP-01_enterprise-customer-support-knowledge-solution/PROJECT_BRIEF.md)
+- [FDE-MP-02 — Business Operations Workflow Integration](FDE-MP-02_business-operations-workflow-integration/PROJECT_BRIEF.md)
+- [FDE-MP-03 — Enterprise Data Integration and Decision Support Deployment](FDE-MP-03_enterprise-data-integration-and-decision-support-deployment/PROJECT_BRIEF.md)
+- [FDE-MP-04 — Intelligent Document Intake and Approval Deployment](FDE-MP-04_intelligent-document-intake-and-approval-deployment/PROJECT_BRIEF.md)
+- [FDE-MP-05 — Field Service Operations Copilot and Integration](FDE-MP-05_field-service-operations-copilot-and-integration/PROJECT_BRIEF.md)
