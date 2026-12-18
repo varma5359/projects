@@ -24,6 +24,10 @@ These are fictional, industry-simulated client assignments. Each project asks th
 
 Do not introduce React, Angular, Vue, Next.js, separate HTML/CSS/JavaScript frontends or another frontend framework. Keep the UI simple and focus learning time on Python backend development.
 
+### Django multi-app architecture standard
+
+Each Backend Developer project must use multiple focused Django apps where the domain has distinct responsibilities. The five projects specify **six apps each** (with responsibilities defined in each project brief). This is a learning target for these realistic business domains, not a rule to split every model into a separate app. Apps must have clear ownership, limited coupling, meaningful tests and explicit API boundaries. The AI Mentor should explain why each app exists and how data moves between apps before implementation.
+
 ### Curriculum alignment
 
 The TechPhile Backend Developer class notes remain the source of truth. Core topics include Python, Django, DRF, relational database design, API development, authentication/permissions, Postman, automated testing, API documentation and application setup. If a tool or advanced topic has not yet been taught to a cohort, the Mentor must label it optional/stretch or use the taught alternative. Docker, Redis, Celery, cloud services, CI/CD, external payment gateways and production integrations are not mandatory prerequisites.
