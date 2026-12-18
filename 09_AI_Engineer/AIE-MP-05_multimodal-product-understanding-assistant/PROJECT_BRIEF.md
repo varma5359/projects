@@ -65,3 +65,16 @@ Implement validate_product_assets, encode_or_analyze_image, retrieve_catalogue_c
 Evaluate product matching top-K, attribute extraction accuracy, grounded answer correctness and unsupported-claim rate on held-out products/images. Test visually similar variants, unseen products, low-quality images, misleading user text, missing catalogue entries, conflicting attributes and image prompt injection. Do not infer sensitive traits from images.
 
 Evidence: catalogue manifest, model/system comparison, match metrics, attribute report, grounded/abstention examples, adversarial tests and measured inference cost/latency.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — grounded multimodal baseline
+Prepare the existing image and text inputs, implement the specified image/text processing and produce the required structured product understanding output. Verify outputs against source attributes and clearly identify missing or uncertain evidence.
+
+### 1–2 years — multimodal evaluation
+Complete the documented ingestion, image/text representation, fusion or retrieval, response formatting and interface. Build a representative evaluation set; test missing images, mismatched product IDs, low-resolution images, conflicting text/image attributes and unsupported questions. Preserve source references for claims.
+
+### 2–3 years — safe operational delivery
+Within the same product-understanding scope, improve asset handling, traceability, privacy, latency, monitoring and fallback behaviour. Measure modality-specific errors and ensure uncertain attributes are flagged rather than fabricated. Do not expand into unrelated agent workflows.
+
+**Technology tiers:** Core = the existing required multimodal model/runtime and data stack. Supporting = named evaluation, preprocessing and interface tools. Optional stretch = optional deployment/optimization components already in the brief.

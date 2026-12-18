@@ -66,7 +66,6 @@ Evaluate word error rate by audio condition, speaker-attribution quality if diar
 
 Evidence: audio manifest, transcription baseline, WER report, timestamp examples, action-item evaluation, correction flow, latency/resource measurements and privacy policy.
 
-## Implementation blueprint — speech pipeline with grounded meeting outputs
 
 Use consented, licensed or synthetic audio and document language, sampling rate, noise and speaker conditions. Build audio validation, segmentation, speech recognition, optional diarization, punctuation and timestamp alignment. Treat transcript text as uncertain evidence. Generate structured decisions/action items only from transcript spans and retain timestamp/source references. Provide correction workflow for names, numbers and speaker attribution.
 
@@ -75,3 +74,16 @@ Implement validate_audio_asset, segment_audio, transcribe_segments, align_word_t
 Evaluate word error rate by audio condition, speaker-attribution quality if diarization is used, timestamp error and action-item precision/recall against human-labelled references. Test accents, overlapping speech, background noise, silence, long recordings, proper nouns and hallucinated action items. Add retention/deletion controls and obtain consent.
 
 Evidence: audio manifest, transcription baseline, WER report, timestamp examples, action-item evaluation, correction flow, latency/resource measurements and privacy policy.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — core speech workflow
+Use permitted audio samples, inspect duration/format and build the required transcription path. Produce the specified transcript and meeting outputs only from the audio evidence. Identify speaker attribution or timestamps as uncertain when the source does not support them.
+
+### 1–2 years — evaluation and workflow integration
+Complete the documented audio preprocessing, speech-to-text, post-processing and meeting-intelligence stages. Evaluate word/error quality using a held-out sample, test noisy/overlapping speech and accents represented in the dataset, and verify that summaries/actions remain grounded in transcript passages. Include a review step for names, dates and commitments.
+
+### 2–3 years — reliability and privacy
+Within the existing workflow, improve throughput, retry/recovery, traceability, retention/deletion, access controls, monitoring and user correction. Do not treat generated summaries as authoritative minutes without review; document unsupported-language and audio-quality limitations.
+
+**Technology tiers:** Core = the existing required audio/model stack. Supporting = the listed preprocessing, evaluation and interface tools. Optional stretch = optional enhancements already mentioned in the brief, not mandatory for the core project.

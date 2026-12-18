@@ -66,7 +66,6 @@ Test lighting changes, blur, rotation, camera shift, unseen defect types, empty/
 
 Evidence: dataset card, class distribution, split rationale, training configuration, per-class results, false-negative review, robustness tests and inference demo.
 
-## Implementation blueprint — visual inspection under class imbalance
 
 Define image capture conditions, defect taxonomy, acceptable/reject decision and inspection unit. Create a versioned dataset with image-level labels and source/lot/camera metadata. Split by production lot or capture session to reduce near-duplicate leakage. Compare a simple image baseline with transfer learning; apply augmentation only to training data. Evaluate per-class precision/recall, macro-F1, confusion matrix, false-negative rate for critical defects and calibration. If localization is required, distinguish classification from detection/segmentation and select the correct task.
 
@@ -75,3 +74,16 @@ Implement validate_image_manifest, load_and_transform_image, create_grouped_spli
 Test lighting changes, blur, rotation, camera shift, unseen defect types, empty/corrupt images, class imbalance and out-of-distribution inputs. Include uncertain/unknown routing instead of forcing every image into pass/fail. Measure CPU/GPU inference latency and memory.
 
 Evidence: dataset card, class distribution, split rationale, training configuration, per-class results, false-negative review, robustness tests and inference demo.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — core visual inspection
+Prepare the documented image dataset and labels, inspect class balance, create a reproducible train/validation/test split, train the specified baseline and report the required classification/inspection metrics. Display representative correct and incorrect predictions; do not present model output as a certified quality decision.
+
+### 1–2 years — reliable model evaluation
+Complete the required image pipeline, augmentation/preprocessing, training, evaluation and inference path. Analyse per-class precision/recall, confusion matrix and false-negative cases; test image format, resolution and corrupt-file handling. Keep test data separate from model selection.
+
+### 2–3 years — production-minded inspection quality
+Within the same inspection scope, strengthen inference latency, batch processing, model/data version traceability, drift/error monitoring, access controls and human escalation for uncertain or safety-critical cases. Document limits and the cost of false acceptance versus false rejection.
+
+**Technology tiers:** Core = the stated framework, vision model approach and required data tools. Supporting = the listed experiment, evaluation and inference tools. Optional stretch = optional acceleration/deployment components already named in the brief; not required for baseline completion.

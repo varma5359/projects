@@ -151,3 +151,20 @@ A mentor can review submitted files and written evidence but cannot assume code,
 ## 16. Resume integrity
 
 This is an independent simulated portfolio project. Never present the fictional organization as an employer or real client. Do not invent sample sizes, significance, model performance, savings or business outcomes. Report only results from your own reproducible implementation.
+
+## 1. Experience-level implementation pathway (0–3 years)
+
+### 0–1 years — complete the analytical baseline
+Understand the client question, observation unit, source fields and outcome definition. Profile and clean the supplied/synthetic data, conduct the stated exploratory analysis, build the required descriptive or baseline analytical method, and communicate findings with limitations. For sensitive domains, keep outputs descriptive and within the non-clinical/non-advisory boundaries stated above.
+
+### 1–2 years — make the analysis reproducible
+Separate preparation, feature construction, analysis and reporting into reusable steps. Use the validation strategy appropriate to the data (for example, time-aware or group-aware splits where the brief requires them), compare against a defensible baseline, quantify uncertainty, inspect errors and document sensitivity to assumptions. Reconcile important totals and rerun the workflow from a clean environment.
+
+### 2–3 years — improve analytical robustness
+Within the same problem scope, strengthen data lineage, reproducibility, statistical validity, robustness checks, subgroup/error analysis, privacy controls and operational handover. Explain limitations, uncertainty and decision risk. Add monitoring or automation only where the existing brief requires an operational pipeline; do not turn an analysis project into a new product.
+
+### Technology tier rule
+- **Core:** languages, libraries, analytical methods and storage/visualization tools explicitly marked required or primary in this brief.
+- **Supporting:** named tools for notebooks, version control, tests, reports and reproducible execution.
+- **Optional stretch:** techniques or platforms explicitly marked optional/advanced; these are not required for the baseline result.
+- Do not add a new model family, cloud platform or orchestration framework unless it is already part of the stated scope.

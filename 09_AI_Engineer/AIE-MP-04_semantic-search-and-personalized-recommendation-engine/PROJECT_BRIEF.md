@@ -65,3 +65,16 @@ Implement normalize_catalogue_item, build_embedding_index, retrieve_lexical_cand
 Evaluate Recall@K, MRR/NDCG, latency, coverage and relevance slices using labelled queries. Test typo-heavy queries, synonyms, ambiguous terms, empty results, stale/deleted products, cold-start/no-history users, popularity bias and embedding/index version mismatch. Explanations must match actual ranking signals.
 
 Evidence: catalogue schema, query set, lexical-vs-vector-vs-hybrid comparison, relevance metrics, latency profile, cold-start demo, privacy controls and explainability examples.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — baseline retrieval and ranking
+Prepare the specified catalogue/content and query data, implement the existing semantic retrieval and ranking flow, and return explainable results. Define the item/user/query identifiers and evaluate a small representative set with explicit relevance judgments.
+
+### 1–2 years — retrieval quality and personalization
+Complete the documented indexing, embedding/search, filtering, ranking and user-context workflow. Evaluate retrieval and ranking separately, compare against a simple baseline, test cold-start and empty-result cases, and verify that personalization respects available user permissions and data.
+
+### 2–3 years — operational quality
+Improve index refresh/rebuild, latency, ranking diagnostics, access filtering, monitoring and reproducibility within the existing search/recommendation scope. Document bias, popularity effects, cold-start limitations and how relevance feedback is used. Do not introduce unrelated GenAI features.
+
+**Technology tiers:** Core = existing search/index/model and application stack. Supporting = named data preparation, evaluation and API/UI tools. Optional stretch = only explicitly optional ranking or serving components.

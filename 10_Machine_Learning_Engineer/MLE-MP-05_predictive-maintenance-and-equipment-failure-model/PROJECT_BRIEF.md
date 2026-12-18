@@ -66,7 +66,6 @@ Test sensor dropout, irregular sampling, delayed failure labels, maintenance res
 
 Evidence: sensor schema, failure/maintenance timeline, window visualisation, baseline comparison, event-level metrics, lead-time distribution, false-alarm analysis and inference demo.
 
-## Implementation blueprint — sensor-window failure prediction
 
 Define asset identity, sensor sampling interval, prediction time, failure event and minimum warning horizon. Build windows using only sensor readings available before each prediction timestamp. Prevent leakage by splitting chronologically and grouping assets when required. Compare simple threshold/anomaly baselines with supervised classification or survival/time-to-event candidates when labels permit. Evaluate event-level recall, false alarms per asset-time, precision, warning lead time and missed failures—not just row-level accuracy.
 
@@ -75,3 +74,16 @@ Implement validate_sensor_stream, align_sensor_timestamps, build_causal_windows,
 Test sensor dropout, irregular sampling, delayed failure labels, maintenance resets, asset replacement, noisy sensors, unseen equipment and repeated alerts. Distinguish prediction from root-cause diagnosis; include cooldown/escalation policy and human review.
 
 Evidence: sensor schema, failure/maintenance timeline, window visualisation, baseline comparison, event-level metrics, lead-time distribution, false-alarm analysis and inference demo.
+
+## Experience pathway (0–3 years)
+
+### 0–1 years — sensor-data baseline
+Define equipment/asset grain, sensor window, failure label and prediction horizon. Prepare the existing time-series data, inspect missing/irregular readings, create a time-aware split and train the stated baseline. Explain the warning lead time and limitations of the prediction.
+
+### 1–2 years — robust temporal evaluation
+Complete the documented windowing/features, model training, validation, scoring and required output workflow. Prevent windows from the same future event leaking across splits; evaluate precision/recall by asset and lead time. Test sensor gaps, irregular sampling, new assets and rare failures.
+
+### 2–3 years — operational decision support
+Within the same predictive-maintenance scope, improve data freshness, sensor-quality monitoring, model/version traceability, alert deduplication, reliability and review handover. Document false-alarm burden and the cost of missed failures. Do not claim maintenance savings without measured evidence.
+
+**Technology tiers:** Core = existing required ML/time-series and data tools. Supporting = listed validation, experiment and reporting tools. Optional stretch = only optional deployment/monitoring components already specified.

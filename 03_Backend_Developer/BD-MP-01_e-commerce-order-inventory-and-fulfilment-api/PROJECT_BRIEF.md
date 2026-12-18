@@ -306,3 +306,20 @@ Deliver a working Django REST API backed by MySQL, a Streamlit interface that co
 ## Portfolio integrity
 
 Describe this as an independent simulated portfolio project. Do not represent the fictional organisation as an actual employer or client, claim production deployment, or invent transaction volume, performance improvements, revenue or operational savings.
+
+## 5. Experience-level implementation pathway (0–3 years)
+
+### 0–1 years — implement the essential application path
+Build the core Django application, stated data models, required endpoints and the documented user workflow. Start with one complete happy path, then add request validation, clear error responses and basic authentication/authorization exactly as required by the brief. Use the listed database and tools; do not create extra apps or services without a requirement.
+
+### 1–2 years — complete integrations and correctness checks
+Implement the remaining functional requirements, API contracts, relationships, serializers, permissions, transactions and integrations. Add automated tests for valid/invalid requests, role access, duplicate submissions, boundary conditions and failure responses. Verify that API behaviour and stored records remain consistent.
+
+### 2–3 years — harden the same service
+Within the existing scope, improve least-privilege access, transaction safety, idempotency where needed, query efficiency, structured logging, health checks, migration/release safety and recovery documentation. Measure performance before optimizing and record security assumptions. Do not add unrelated microservices or technologies.
+
+### Technology tier rule
+- **Core:** language, framework, database and API/interface technologies explicitly marked primary or required in this brief.
+- **Supporting:** named API clients, test tools, documentation generators and local development utilities.
+- **Optional stretch:** features/tools explicitly labelled optional or conditional in the brief.
+- Preserve the stated application architecture and database choice; do not convert the project into a different architecture.

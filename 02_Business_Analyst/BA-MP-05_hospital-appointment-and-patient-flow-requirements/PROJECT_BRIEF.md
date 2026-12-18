@@ -221,3 +221,20 @@ Explain how an appointment journey is modelled, why booking and attendance statu
 **Portfolio wording:** "Created a simulated outpatient appointment process analysis with AS-IS/TO-BE BPMN, appointment lifecycle definitions, operational KPI analysis, BRD/FRD, Jira-style backlog and UAT."
 
 Fictional administrative workflow only. No patient data, clinical advice or production integration.
+
+## 1. Experience-level implementation pathway (0–3 years)
+
+### 0–1 years — build the core assignment
+Work through the existing discovery and analysis tasks in sequence. Identify the stakeholders, document the current process and pain points, clarify definitions and assumptions, and produce the required business requirements, process artefacts, user stories and acceptance criteria. Keep recommendations traceable to evidence gathered in the scenario.
+
+### 1–2 years — deliver independently and validate end to end
+Maintain requirement IDs and traceability from stakeholder need to process/design artefact, functional requirement, user story, test case and UAT outcome. Facilitate structured reviews, resolve conflicting definitions, analyse exceptions and document change impacts. Validate KPI logic and process outcomes with representative examples.
+
+### 2–3 years — strengthen governance and delivery readiness
+Within the existing scope, improve decision logs, ownership, risk/control analysis, privacy, change governance, stakeholder sign-off and operational handover. Make requirements testable and measurable, surface unresolved assumptions, and document trade-offs. Do not add new business capabilities or make optional tools mandatory.
+
+### Technology tier rule
+- **Core:** analysis methods and tools explicitly identified as primary, required or mandatory in this brief.
+- **Supporting:** tools already named for collaboration, diagrams, documentation, validation or delivery tracking.
+- **Optional stretch:** any explicitly optional or advanced method/tool; it is not required to complete the core assignment.
+- No additional framework or platform is introduced by this guidance. Record any unspecified implementation choice as an assumption for stakeholder confirmation.
