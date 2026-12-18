@@ -333,3 +333,61 @@ The Mentor must reinforce the difference between snapshot exit share and period 
 The learner should be able to explain how to prepare a workforce snapshot, validate employee records, define headcount and exit metrics, use SQL to create aggregate tables, reconcile results in Excel, build a Power BI dashboard and communicate findings responsibly.
 
 This is a simulated project using synthetic employee data. It is not an actual HR engagement, a validated attrition study or a tool for making employment decisions.
+
+
+# 15. Workforce Analytics Implementation Contract and Responsible Reporting
+
+This project is a workforce reporting assignment, not an employee-level prediction or automated HR decision system. Use synthetic or properly licensed data and report only at a level that protects privacy.
+
+## 15.1 Required SQL analysis layer
+
+Create reusable views or query modules with explicit snapshot and period semantics:
+
+| Object | Grain | Purpose |
+|---|---|---|
+| `vw_employee_snapshot` | One row per employee at snapshot date | Current workforce composition |
+| `vw_active_headcount_by_period` | Department × period | Opening/closing active headcount |
+| `vw_exits_by_period` | Department × period | Exit counts by effective exit date |
+| `vw_attrition_by_department` | Department × reporting period | Period exits and stated denominator |
+| `vw_workforce_demographics` | Approved reporting group × snapshot | Aggregate workforce mix |
+| `vw_tenure_bands` | Approved tenure band × department | Tenure distribution |
+| `vw_data_quality_exceptions` | Exception type | Invalid dates, duplicate IDs and missing fields |
+
+Required SQL files:
+- `01_snapshot_and_grain_profile.sql`
+- `02_employee_key_and_status_checks.sql`
+- `03_headcount_snapshot.sql`
+- `04_exits_by_effective_date.sql`
+- `05_attrition_rate_by_period.sql`
+- `06_department_and_tenure_analysis.sql`
+- `07_data_quality_and_reconciliation.sql`
+
+## 15.2 Metric definitions
+
+- Snapshot headcount = distinct employees whose employment status is active on the snapshot date.
+- Period exits = distinct employees whose effective exit date falls within the reporting period and meet the agreed exit definition.
+- Period attrition rate must state its denominator. Prefer period exits divided by average headcount when opening and closing headcount are available; otherwise disclose the approved proxy.
+- Snapshot exit share = exited employees in a static dataset divided by all records in that dataset. It is not a period attrition rate.
+- Tenure must be calculated using a defined reference date and documented handling for active versus exited employees.
+
+## 15.3 Power BI measures and report pages
+
+Create measures with documented names and definitions, such as `Active Headcount`, `Period Exits`, `Average Headcount`, `Period Attrition Rate`, `Snapshot Exit Share` and `Average Tenure`. Measures must respect the selected date and approved dimension filters.
+
+Recommended pages:
+1. Workforce Snapshot.
+2. Hiring and Exit Movement.
+3. Department and Tenure Analysis.
+4. Data Quality and Metric Definitions.
+
+## 15.4 Privacy, fairness and validation
+
+- Suppress or combine small groups using a documented minimum reporting threshold approved for the exercise.
+- Do not expose employee names, contact details or row-level sensitive attributes in dashboard exports.
+- Avoid causal statements about why employees leave unless supported by an appropriate study.
+- Do not rank managers or protected groups based on small samples.
+- Validate headcount against distinct employee IDs and reconcile exits to effective dates.
+- Test date slicers, department filters, blank dates and duplicate employee records.
+- Document missing context, selection bias and limitations of the supplied snapshot.
+
+Deliver a data dictionary, SQL query pack, KPI glossary, Power BI report specification, data-quality log and evidence-based workforce insights memo.
