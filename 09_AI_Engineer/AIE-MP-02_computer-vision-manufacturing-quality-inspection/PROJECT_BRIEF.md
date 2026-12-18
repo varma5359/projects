@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — visual inspection under class imbalance
+
+Define image capture conditions, defect taxonomy, acceptable/reject decision and inspection unit. Create a versioned dataset with image-level labels and source/lot/camera metadata. Split by production lot or capture session to reduce near-duplicate leakage. Compare a simple image baseline with transfer learning; apply augmentation only to training data. Evaluate per-class precision/recall, macro-F1, confusion matrix, false-negative rate for critical defects and calibration. If localization is required, distinguish classification from detection/segmentation and select the correct task.
+
+Implement validate_image_manifest, load_and_transform_image, create_grouped_splits, train_vision_baseline, fine_tune_vision_model, evaluate_defect_classes, calibrate_inspection_threshold and predict_inspection_result.
+
+Test lighting changes, blur, rotation, camera shift, unseen defect types, empty/corrupt images, class imbalance and out-of-distribution inputs. Include an uncertain/unknown route instead of forcing every image into pass/fail. Measure CPU/GPU inference latency and memory.
+
+Evidence: dataset card, class distribution, split rationale, training configuration, per-class results, false-negative review, robustness tests and inference demo.
