@@ -149,3 +149,13 @@ A provider/model version changes and average response latency improves while gro
 Explain LLM evaluation design, retrieval versus generation metrics, LLM-as-judge limitations, trace/span architecture, token economics, prompt injection testing, release gates and privacy-aware debugging. Show actual evaluation results and traces from your implementation.
 
 **Portfolio integrity:** This simulates advanced LLMOps engineering. It does not establish three years of employment, real customer usage or production metrics. Report only measured results.
+
+## Implementation blueprint — evaluation harness, traces and release decisions
+
+Freeze a corpus, corpus version, labelled evaluation set and expected source judgments. Instrument a reference RAG workflow with trace IDs/spans for query processing, retrieval, reranking, prompt construction, generation and citation validation. Calculate retrieval metrics independently from answer metrics: Recall@k/MRR or nDCG, citation precision, groundedness, relevance, abstention and unsupported-claim rate. Record provider/model, prompt hash, embedding/index version, tokens, latency, retries, errors and estimated cost. Compare baseline/candidate on the same frozen data and report slice regressions. Add prompt-injection and sensitive synthetic-data tests. Critical safety regression blocks release.
+
+Implement load_versioned_eval_set, run_retrieval_eval, run_generation_eval, run_safety_eval, record_trace_span, calculate_usage_cost, compare_candidate_to_baseline and decide_release. Keep judge scores distinct from deterministic checks and human labels.
+
+Test broken citation, unsupported answer, empty retrieval, conflicting sources, injection, missing usage metadata, provider timeout, trace-write failure, pricing change and a regression isolated to a hard question slice. An improved average cannot hide a critical safety failure.
+
+Evidence: dataset manifest, trace examples, metric definitions, baseline/candidate report, safety report, cost assumptions, human review and release-gate decision.
