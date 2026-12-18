@@ -67,3 +67,13 @@ Submit layer architecture, schema contracts, dictionary, transformation code, sa
 
 ## Resume integrity
 This is an independent simulated portfolio project, not a real financial institution deployment. Claim only code and results personally implemented and measured.
+
+## Implementation blueprint — Spark engineering and lakehouse proof
+
+Define transaction grain, source contract, partition strategy and multiple deterministic data volumes. Land immutable Bronze data with source file, batch ID and schema version. Build Silver with explicit casting, normalization, deduplication, quarantine and late-data policy. Build Gold marts with declared grain and no double counting. Implement incremental processing and schema evolution; distinguish compatible additions from breaking changes. Measure partitioning, file sizes, shuffle, skew and runtime before/after tuning. Reconcile Bronze-to-Silver-to-Gold counts and values.
+
+Implement read_bronze, validate_schema, standardize_transactions, deduplicate_transactions, write_silver, build_gold_marts, reconcile_layers and profile_spark_job. Avoid collecting large datasets to the driver.
+
+Test corrupt records, schema addition/type break, duplicate IDs, late events, null partition keys, skew, empty input, repeat batch and interrupted writes. If using a transactional lakehouse format, document its actual guarantees; plain Parquet is not transactional.
+
+Evidence: layer contracts, sample outputs, Spark execution plan, partition/file profile, reconciliation, tests and benchmark with hardware/data/Spark settings.
