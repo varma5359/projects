@@ -1,41 +1,85 @@
-# MLOps Engineer — Five Industry-Style Projects
+# MLOps / LLMOps Engineer — Five Industry-Style Projects
 
-This role contains **three Machine Learning pipeline projects and two dedicated MLOps projects**. The first three teach robust data preparation and model development. The final two operationalise those ML workflows through versioning, reproducibility, CI/CD, API delivery and monitoring.
+This role contains **three dedicated MLOps projects and two dedicated LLMOps projects**. All five focus on operating, governing, releasing and monitoring machine-learning or LLM-based systems. None of these five is a model-development/ML-training curriculum project.
+
+The briefs are designed to simulate the scope and engineering judgment commonly expected in a mid-level engineer's portfolio (approximately three years of practical exposure). They are not a substitute for three years of employment.
 
 ## Project map
 
-| Order | ID | Project | Track | Main learning outcome |
+| Order | ID | Project | Track | Main outcome |
 |---:|---|---|---|---|
-| 1 | MLP-MP-01 | Customer Churn Data Cleaning and Preprocessing Pipeline | Machine Learning Pipeline | Strong validation, cleaning, transformations and leakage-safe preprocessing |
-| 2 | MLP-MP-02 | Multi-Algorithm Model Training, Tuning and Evaluation Pipeline | Machine Learning Pipeline | Train, tune and compare multiple regression models consistently |
-| 3 | MLP-MP-03 | End-to-End Customer Loan Risk Prediction Pipeline | Machine Learning Pipeline | Integrate cleaning, features, multi-model classification and prediction |
-| 4 | MLOPS-MP-01 | Reproducible ML Lifecycle with Git, DVC, DagsHub and MLflow | Dedicated MLOps | Data/code/model lineage, pipeline reproduction and experiment tracking |
-| 5 | MLOPS-MP-02 | Automated ML CI/CD, Model API Deployment and Production Monitoring | Dedicated MLOps | Automated testing, quality gates, FastAPI, Docker, release and rollback |
-
-## Recommended learning sequence
-
-1. Complete MLP-MP-01 first. It establishes reliable data quality and preprocessing practices.
-2. Complete MLP-MP-02 next. It establishes multi-algorithm training, hyperparameter tuning and model selection.
-3. Complete MLP-MP-03 as an integrated classification pipeline with realistic leakage, imbalance and threshold considerations.
-4. Use one completed ML project as the input to MLOPS-MP-01. Do not rebuild the model from scratch just to demonstrate DVC/MLflow.
-5. Use the versioned model artifact from the earlier projects in MLOPS-MP-02 to implement automated release and serving.
+| 1 | MLOPS-MP-01 | Enterprise ML Lifecycle, Data/Model Versioning and Reproducible Training Platform | MLOps | DVC, MLflow, lineage, reproducibility, model registry lifecycle and approvals |
+| 2 | MLOPS-MP-02 | Automated ML CI/CD, Model API Delivery and Safe Release Platform | MLOps | CI/CD, artifact validation, FastAPI, Docker, release gates, promotion and rollback |
+| 3 | MLOPS-MP-03 | Production ML Monitoring, Drift Detection and Controlled Retraining Operations | MLOps | Data/model/service monitoring, drift, alerts, incidents, retraining governance |
+| 4 | LLMOPS-MP-01 | Enterprise LLM Evaluation, Tracing and Observability Platform | LLMOps | RAG evaluation, groundedness, safety, traces, token cost, latency and release gates |
+| 5 | LLMOPS-MP-02 | Production LLM Application Delivery, Guardrails and Cost/Reliability Operations | LLMOps | Provider abstraction, prompt/config versioning, tool governance, resilience, budgets and rollback |
 
 ## Track boundaries
 
-- **Machine Learning pipeline projects (1–3):** data ingestion, profiling, cleaning, preprocessing, feature engineering, training, tuning, evaluation and model artifact creation. These projects may use MLflow for experiment records, but MLOps infrastructure is not their main objective.
-- **Dedicated MLOps projects (4–5):** lifecycle reproducibility, DVC/DagsHub, MLflow lineage, CI/CD, FastAPI model serving, Docker, logging, quality gates, monitoring, release and rollback.
+### MLOps — projects 1 to 3
+
+MLOps is responsible for the operational lifecycle of traditional ML models:
+- dataset, code, environment and model artifact versioning;
+- reproducible training pipelines and experiment lineage;
+- model registry, approval and promotion;
+- automated testing, CI/CD, packaging and inference delivery;
+- service reliability, data/feature/model drift, delayed-label performance monitoring;
+- incident management, controlled retraining, champion/challenger comparison and rollback.
+
+### LLMOps — projects 4 to 5
+
+LLMOps applies operational engineering to LLM-powered systems:
+- evaluation datasets and versioned prompt/model/retrieval configurations;
+- retrieval quality, answer grounding, citations, safety and regression evaluation;
+- traces/spans across retrieval, prompt assembly, generation and tools;
+- token usage, provider cost, latency, retries and quality trade-offs;
+- prompt injection and untrusted-context handling;
+- provider abstraction, rate limits, budgets, tool permissions, human approval and safe release/rollback.
+
+### Not part of these five projects
+
+Training new algorithms, basic data cleaning exercises and model experimentation belong to Data Science / Machine Learning Engineer projects. Here, a trained model or working LLM application is an input workload used to demonstrate operations. MLflow may appear in both ecosystems, but its purpose differs: model lifecycle lineage in MLOps; evaluation/run observability and release evidence in LLMOps.
+
+## Recommended sequence
+
+1. MLOPS-MP-01: establish reproducible data/model lineage and registry controls.
+2. MLOPS-MP-02: package a pinned model into an API and automate delivery.
+3. MLOPS-MP-03: monitor the service/model and govern incidents/retraining.
+4. LLMOPS-MP-01: instrument and evaluate an existing RAG application.
+5. LLMOPS-MP-02: operate an LLM application with guardrails, provider resilience and controlled releases.
+
+The MLOps projects should share one model artifact and release history where practical. The LLMOps projects should share one RAG reference workload, evaluation set and release manifest. This demonstrates system continuity rather than five disconnected demos.
 
 ## Shared engineering standards
 
-- Use modular, function-based Python code and clear folder responsibilities.
-- Keep data contracts, configuration, code, tests and reports separate.
-- Use Scikit-learn Pipeline and ColumnTransformer for leakage-safe transformations.
-- Use train/validation/test strategy appropriate to the data; never tune on the final test set.
-- Use Pytest, meaningful logs, pinned dependencies and documented setup commands.
-- Use synthetic or permitted public data. Never commit secrets or private records.
-- Mark tools outside the taught curriculum as optional/stretch.
-- Do not claim production deployment or business outcomes unless actually completed and verified.
+- Modular Python packages, explicit interfaces, type hints and structured logs.
+- Versioned configuration and immutable release artifacts.
+- Unit, contract, integration, security and failure-path tests.
+- Reproducible local setup with pinned dependencies and documented commands.
+- Secrets only through environment variables or approved secret stores.
+- Synthetic or permitted public data; no private customer data or credentials.
+- Failure injection and recovery demonstrations, not only happy-path screenshots.
+- Separate proposed SLO/quality thresholds from measured results.
+- Cloud/Kubernetes/paid observability services are optional unless the syllabus explicitly teaches them; local alternatives must support core acceptance.
 
-## Important distinction
+## Evidence expected at approximately three-year level
 
-These are detailed **project assignment briefs**, not completed implementations. Each repository folder must be populated with code, data access instructions, tests and evidence as the learner completes the project.
+For every project, the learner should be able to show:
+- architecture and design trade-offs;
+- a working implementation, not only notebooks or diagrams;
+- contracts, configuration, logs, dashboards/reports and version history;
+- automated tests and failure/incident simulations;
+- release, rollback and operational runbooks;
+- measured results with test conditions and limitations;
+- a clear explanation of ownership boundaries and decisions.
+
+A project brief alone is not professional experience. Build and verify each system before adding it to a resume. Describe the work honestly as an independently developed, industry-simulated portfolio project. Do not claim employment duration, real customers, production traffic, uptime, cost savings or incident history that did not occur.
+
+## Data, safety and governance
+
+- Use synthetic or public/permitted datasets and synthetic identities.
+- Keep secrets and private data out of Git, logs, traces and artifacts.
+- Apply least privilege and explicit approval to side-effecting tools.
+- Treat LLM output and retrieved documents as untrusted inputs.
+- Keep human approval for high-impact model/LLM releases and actions.
+- Document limitations, retention, access, failure modes and rollback.
