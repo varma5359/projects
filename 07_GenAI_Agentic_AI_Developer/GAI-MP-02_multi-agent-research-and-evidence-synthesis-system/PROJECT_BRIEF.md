@@ -76,3 +76,13 @@ Prepare at least 30 research briefs with gold source sets and expected claims. M
 ## Change request
 
 A stakeholder narrows the allowed source domains and requires a newer publication window. Demonstrate how the plan, tool policy, cached evidence and evaluation set change, with no use of disallowed sources.
+
+## Implementation blueprint — bounded research with provenance
+
+Define request scope, allowed sources, freshness rules, output schema and stop conditions. Create LangGraph state for task, plan, source registry, evidence, unresolved claims, budget, step count and review status. Validate a bounded plan before execution. Research tools gather evidence with source ID/URL, retrieval time and publication date. Extract claims, verify support and contradictions, route high-impact uncertainty to a human checkpoint, then synthesize only accepted evidence with claim-level citations.
+
+Implement validate_research_request, create_research_plan, collect_source_evidence, extract_claims, verify_claim_support, route_for_human_review, synthesize_cited_report and enforce_workflow_budget. Distinguish model suggestions from trusted tool observations.
+
+Test source outage, duplicates, conflicting dates, fabricated citation attempts, empty evidence, malicious webpage instructions, exceeded budgets, verifier disagreement and interrupted workflow resume. Stop or request review rather than inventing evidence.
+
+Evidence: graph/state diagram, checkpoint/resume walkthrough, evidence ledger, freshness policy, claim-verification examples, review record and citation/unsupported-claim metrics.
