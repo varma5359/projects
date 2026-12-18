@@ -1,57 +1,69 @@
 # DE-MP-05 — Customer Transaction Lakehouse with Spark
 
-## DE-MP-05 — Customer Transaction Lakehouse with Spark
+**Simulated client:** CedarWave Financial Services (fictional) | **Sponsor:** Data & Risk Director | **Technical owner:** Lakehouse Platform Engineer
 
-**Business problem and build:** Build bronze/silver/gold layers over synthetic transactions. Deliver Spark jobs, partitioning, schema evolution, deduplication, incremental merge and performance comparison.
+## Business problem
+CedarWave receives transaction, account, customer and merchant data from multiple sources. Schemas evolve, duplicates occur and analysts cannot reproduce historical results. Build a Spark lakehouse with bronze, silver and gold layers, incremental processing, schema evolution controls and performance comparisons.
 
-**Resume evidence and guardrail:** Evidence: reproducible transformations and scale/performance evidence.
+**In scope:** Spark batch processing, layered storage, schema enforcement/evolution, deduplication, incremental merge, partition design, quality checks, lineage and performance evidence. **Out of scope:** real financial data, payment execution, credit decisions, production cloud deployment and regulated reporting certification.
 
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
+## Source contracts and grain
+Use synthetic or permitted public data.
 
-## Delivery requirements
+| Dataset | Grain | Minimum fields |
+|---|---|---|
+| transactions | One row per transaction event | transaction_id, account_id, merchant_id, event_type, amount, currency, event_ts, source_updated_at |
+| accounts | One row per account version | account_id, customer_id, account_type, status, opened_at, updated_at |
+| customers | One row per customer version | customer_id, region_code, segment, created_at, updated_at |
+| merchants | One row per merchant version | merchant_id, category, country_code, active_flag, updated_at |
 
-Treat this as a simulated company engagement. Document stakeholders, discovery questions, assumptions, scope, exclusions, functional/non-functional requirements, business rules and measurable acceptance criteria before implementation.
+Document key uniqueness, decimal precision, timezone, event types, sign convention for reversals/refunds and schema version. Test duplicate IDs, late updates, missing keys, unsupported currencies and new optional columns.
 
-Use only technologies taught in the matching TechPhile career curriculum as mandatory requirements. Untaught technologies are optional stretch work.
+## Lakehouse layers
+**Bronze:** preserve original files/events, ingestion timestamp, source, batch ID, checksum and schema version. Never overwrite raw data during reprocessing.
 
-## Recommended student workspace
+**Silver:** enforce typed schemas and normalized timestamps/currencies; deduplicate with documented business keys and deterministic tie-breaking (e.g. latest source_updated_at); quarantine invalid rows with reasons; resolve late dimensions and preserve bronze lineage.
 
-```text
-de-mp-05/
-├── README.md
-├── docs/
-│   ├── discovery-notes.md
-│   ├── requirements.md
-│   ├── architecture-or-process-design.md
-│   ├── data-dictionary.md
-│   ├── decision-log.md
-│   ├── test-and-validation-report.md
-│   ├── change-request.md
-│   ├── deployment-and-runbook.md
-│   └── final-handover.md
-├── src/                 # role-appropriate implementation
-├── data/                # synthetic/permitted data only
-├── tests/               # tests or validation scripts
-└── reports/             # outputs and evidence
-```
+**Gold:** publish transaction fact at one row per accepted event, daily account activity and merchant/category aggregates. Define inflow, outflow, reversal and net movement separately; do not treat every event as positive revenue. Include freshness and quality metadata.
 
-Adapt this layout to the artifact; do not create empty folders. Data/pipeline work may include orchestration and quality assets; FDE work may prioritize discovery, adapters and handover; GenAI work must include evaluation and safety evidence.
+## Spark implementation requirements
+Use PySpark DataFrame APIs and explicit schemas. Avoid collecting large datasets to the driver or Python row loops for distributed transformations. Choose partitions based on query patterns/cardinality; avoid partition explosion. Explain small-file handling and repartition/coalesce choices.
 
-## Required delivery lifecycle
+Implement incremental processing with a stable watermark/change sequence. Use Delta Lake or another transactional format only if taught/available; otherwise provide a documented local Parquet alternative and state its limitations. Schema evolution follows policy, not blind auto-merge.
 
-1. Discovery and stakeholder expectations.
-2. Requirements baseline and traceability.
-3. Architecture/process/data design and decision log.
-4. Incremental end-to-end implementation.
-5. Role-appropriate tests, evaluation, edge-case and security review.
-6. Reproducible setup, observability/recovery notes and operational handover.
-7. One controlled change request with impact analysis and regression evidence.
-8. Stakeholder demo and interview explanation.
+Suggested functions: read_bronze_batch, validate_source_schema, standardize_transactions, deduplicate_transactions, quarantine_invalid_records, merge_silver_incremental, build_gold_aggregates, reconcile_layer_counts and benchmark_spark_job.
 
-## Mentor review evidence boundary
+## Repository structure
+- config/: schemas, paths and partition rules
+- schemas/: explicit source and canonical schemas
+- src/bronze, src/silver, src/gold, src/quality, src/incremental and src/benchmarks
+- data/sample, data/raw and data/quarantine
+- sql/: gold queries and validation
+- tests/unit, tests/integration and tests/fixtures
+- reports/quality, reports/benchmark and reports/reconciliation
+- docs/: architecture, data dictionary, decisions and runbook
 
-Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, notebooks or deployments and cannot visually inspect binary Excel/Power BI artifacts. Include text-based evidence, actual test/evaluation results and reproducible instructions. Do not claim a test ran unless it did.
+## Scale, performance and reliability
+Create at least two reproducible dataset sizes. Record row count, file count, input size, partition count, Spark configuration, machine/runtime and elapsed time. Compare baseline and improved transformations and explain trade-offs. Do not claim speedups without repeatable measurements.
+
+Write to run-scoped staging and promote only after quality/reconciliation checks. Make output deterministic for the same input snapshot/config. Document checkpoint/watermark recovery and selected-date/partition reprocessing.
+
+## Acceptance criteria
+1. Bronze preserves source records and ingestion metadata.
+2. Silver enforces schema, deterministic deduplication and quarantine with reasons.
+3. Gold outputs have declared grain and correct transaction sign/business semantics.
+4. Reprocessing the same batch does not duplicate silver/gold results.
+5. Compatible schema additions follow policy; breaking changes fail safely.
+6. Reconciliation explains input, accepted, rejected and filtered records.
+7. Partitioning is justified with query patterns and measured file/partition characteristics.
+8. Tests cover duplicate keys, late updates, invalid amounts, schema changes, reruns, empty input and aggregation correctness.
+
+## Required evidence and change request
+Submit layer architecture, schema contracts, dictionary, transformation code, sample bronze/silver/gold outputs, reconciliation, tests, benchmark methodology/results and recovery runbook. Include local-environment limitations.
+
+**Change request:** Add a chargeback event and change merchant category from string to reference code. Provide a compatible schema migration, reference mapping, historical backfill impact and regression tests.
+
+**Interview topics:** bronze/silver/gold, Spark lazy evaluation, narrow vs wide transformations, shuffle, partition sizing, schema evolution, incremental merge, deterministic deduplication, small files, lineage and benchmark validity.
 
 ## Resume integrity
-
-This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+This is an independent simulated portfolio project, not a real financial institution deployment. Claim only code and results personally implemented and measured.

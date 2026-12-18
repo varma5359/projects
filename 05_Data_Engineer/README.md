@@ -1,56 +1,52 @@
-# Data Engineer — Five Major Portfolio Projects
+# Data Engineer — Five Industry-Simulated Portfolio Projects
 
-**Audience:** Freshers and candidates with 0–1 year of experience.  
-**Suggested tools:** Python, SQL, Airflow, Spark, Kafka, object storage, warehouse, Docker
+**Audience:** Freshers and candidates building practical Data Engineering capability.  
+**Role focus:** reliable ingestion, contracts, transformation, storage, orchestration, streaming, warehouse modeling, data quality, recovery and operational ownership.
 
-These five projects are independent portfolio assignments. Students must build the artifacts, validate their work and prepare an interview demonstration.
+These are five distinct simulated client assignments, not completed reference solutions. Use synthetic or licensed/public data only. A portfolio assignment is not paid employment or proof of production experience.
 
-## DE-MP-01 — Multi-Source Retail Data Engineering Platform
+## Project portfolio
 
-**Business problem and build:** Ingest CSV, REST API and relational sources; validate and publish warehouse tables. Deliver incremental ingestion, schema contracts, layered storage, dimensional model, orchestration and reconciliation.
+| ID | Simulated engagement | Main engineering capability | Primary evidence |
+|---|---|---|---|
+| DE-MP-01 | Northstar Retail Group — Multi-Source Retail Data Engineering Platform | CSV/API/relational ingestion, contracts, incremental batch and reconciliation | Idempotent loads, schema handling, lineage and batch recovery |
+| DE-MP-02 | CartOrbit Commerce — Real-Time E-Commerce Event Processing Pipeline | Kafka-compatible streaming, event contracts, consumers, event-time processing and DLQ | Duplicate-safe processing, replay correctness, lag and latency |
+| DE-MP-03 | Meridian Wholesale Distribution — Enterprise Sales Data Warehouse and BI Platform | Dimensional modeling, SQL ELT, SCD, grain and financial reconciliation | Correct fact grain, historical dimensions, KPI correctness and no join fan-out |
+| DE-MP-04 | BluePeak Logistics Network — Orchestrated ETL and Data Quality Operations Platform | Airflow orchestration, dependencies, quality gates, retries, backfills and alerts | Failed-run recovery, safe backfills, quality metrics and runbook |
+| DE-MP-05 | CedarWave Financial Services — Customer Transaction Lakehouse with Spark | PySpark, bronze/silver/gold, schema evolution, incremental processing and partitioning | Reproducible transformations, reconciliation and measured performance |
 
-**Resume evidence and guardrail:** Evidence: repeatable pipelines, data contracts and recovery steps.
+## Project boundaries
 
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
+- **DE-MP-01:** multi-source batch ingestion and data contracts. Orchestration supports the pipeline but is not the main subject.
+- **DE-MP-02:** event-driven streaming semantics, consumer reliability and replay; not generic scheduled ETL.
+- **DE-MP-03:** warehouse modeling, fact grain, historical dimensions and trusted SQL metrics. BI is a consumer, not the main deliverable.
+- **DE-MP-04:** scheduled workflow operations and safe recovery. The central deliverable is orchestration/data operations, not a new warehouse design.
+- **DE-MP-05:** distributed Spark processing, lakehouse layers, schema evolution and performance. Local Parquet does not provide all transactional guarantees of a managed lakehouse format.
 
-## DE-MP-02 — Real-Time E-Commerce Event Processing Pipeline
+## Common engineering expectations
 
-**Business problem and build:** Process simulated order/payment/shipment events including duplicates and late arrivals. Deliver Kafka-compatible stream, schema, idempotent consumer, dead-letter handling and windowed aggregates.
+Every project must include:
+1. Simulated stakeholder brief, assumptions, scope, exclusions and measurable acceptance criteria.
+2. Source schemas/data dictionary, record grain, keys, types, timestamp and currency rules where relevant.
+3. Architecture and repository structure with modular, testable functions.
+4. Config-driven behavior where source mappings, paths, thresholds, schedules or schemas may change.
+5. Raw-data preservation, lineage, structured logging and actionable failure handling.
+6. Unit and integration tests for normal, invalid, duplicate, late, empty and failure scenarios as applicable.
+7. Reconciliation and data-quality evidence; never silently discard records.
+8. Reproducible setup/run instructions, sample data, operational runbook and controlled change request.
+9. Technical demo and interview explanation of design choices and trade-offs.
 
-**Resume evidence and guardrail:** Evidence: throughput/latency measurements and replay correctness.
+## Suggested technology stack
 
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
+Python, SQL, relational databases, REST APIs, Git, Docker, Airflow, Kafka-compatible messaging, Spark/PySpark, Parquet and a warehouse/lakehouse storage layer. Use only technologies taught in the matching TechPhile curriculum as mandatory requirements. Untaught managed cloud services and paid platforms are optional; every brief should remain demonstrable locally.
 
-## DE-MP-03 — Enterprise Sales Data Warehouse and BI Platform
+## Completion and resume-readiness
 
-**Business problem and build:** Design dimensional warehouse for sales, customers and products. Deliver grain declaration, star schema, SCD strategy, ETL/ELT, transformations and reconciliation tests.
+A project is not complete because a tutorial was followed or a folder exists. The candidate must demonstrate a working artifact, actual tests, data reconciliation, failure recovery and individual contribution. Record real dataset sizes, runtimes and benchmark environment. Never invent throughput, SLA, cost savings, business impact or production deployment.
 
-**Resume evidence and guardrail:** Evidence: correct fact/dimension grain and historical handling.
+## Mentor review boundary
 
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
-
-## DE-MP-04 — Orchestrated ETL and Data Quality Operations Platform
-
-**Business problem and build:** Create scheduled pipelines with dependencies, retries, backfills and alerts. Deliver Airflow DAGs, quality rules, logs, alert simulation and runbook.
-
-**Resume evidence and guardrail:** Evidence: failed-run recovery, backfills and quality metrics.
-
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
-
-## DE-MP-05 — Customer Transaction Lakehouse with Spark
-
-**Business problem and build:** Build bronze/silver/gold layers over synthetic transactions. Deliver Spark jobs, partitioning, schema evolution, deduplication, incremental merge and performance comparison.
-
-**Resume evidence and guardrail:** Evidence: reproducible transformations and scale/performance evidence.
-
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
-
-
-## Completion standard
-A project is not resume-ready merely because a student followed a tutorial. The student must explain architecture, decisions, trade-offs, evaluation, failures and individual contribution.
-
-## Trainer security
-Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+The mentor reviews submitted code and text evidence; it does not execute pipelines, SQL, Spark jobs, broker infrastructure or deployments. Include actual command output and reproducible instructions. Binary dashboards/screenshots should have text-based definitions and evidence.
 
 ## Detailed project briefs
 

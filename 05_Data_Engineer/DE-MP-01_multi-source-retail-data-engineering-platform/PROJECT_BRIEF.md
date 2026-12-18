@@ -1,57 +1,96 @@
 # DE-MP-01 — Multi-Source Retail Data Engineering Platform
 
-## DE-MP-01 — Multi-Source Retail Data Engineering Platform
+**Simulated client:** Northstar Retail Group  
+**Business sponsor:** Head of Retail Operations | **Technical owner:** Data Platform Lead
 
-**Business problem and build:** Ingest CSV, REST API and relational sources; validate and publish warehouse tables. Deliver incremental ingestion, schema contracts, layered storage, dimensional model, orchestration and reconciliation.
+## Business problem
 
-**Resume evidence and guardrail:** Evidence: repeatable pipelines, data contracts and recovery steps.
+Northstar consolidates point-of-sale exports, e-commerce orders, product APIs and store databases manually. Product identifiers, timestamps and order statuses differ across sources. Late files and changed API fields create incomplete reports.
 
-**Required submission:** Working artifact; setup and execution README; relevant data/API/process definitions; reproducible tests or validation; findings/design decisions; limitations; short demo; interview explanation. Resume claims must be supported by the student's own verified results.
+Build a repeatable ingestion-to-warehouse platform that preserves source data, validates contracts, standardizes records, publishes curated tables and accounts for every source row.
 
-## Delivery requirements
+**In scope:** CSV/API/relational ingestion, incremental loads, schema contracts, raw/standardized/curated layers, dimensional outputs, orchestration, quality checks, reconciliation, monitoring and runbook.  
+**Out of scope:** forecasting, real payment processing, production credentials and real retailer systems.
 
-Treat this as a simulated company engagement. Document stakeholders, discovery questions, assumptions, scope, exclusions, functional/non-functional requirements, business rules and measurable acceptance criteria before implementation.
+## Source contracts
 
-Use only technologies taught in the matching TechPhile career curriculum as mandatory requirements. Untaught technologies are optional stretch work.
+Use synthetic or permitted public data. Keep raw extracts immutable.
 
-## Recommended student workspace
+| Source | Grain | Required fields | Load pattern |
+|---|---|---|---|
+| POS CSV | One row per sold line | transaction_id, line_id, store_id, product_code, sold_at, quantity, unit_price, discount_amount, currency | Daily file; late file possible |
+| E-commerce API | One row per order line | order_id, line_id, customer_id, sku, ordered_at, quantity, unit_price, order_status, updated_at | Pagination + updated_at watermark |
+| Product API | One row per product version | sku, product_name, category, brand, active_flag, updated_at | Incremental |
+| Operations DB | One row per store | store_id, store_name, region, timezone, active_flag, updated_at | Incremental |
 
-```text
-de-mp-01/
-├── README.md
-├── docs/
-│   ├── discovery-notes.md
-│   ├── requirements.md
-│   ├── architecture-or-process-design.md
-│   ├── data-dictionary.md
-│   ├── decision-log.md
-│   ├── test-and-validation-report.md
-│   ├── change-request.md
-│   ├── deployment-and-runbook.md
-│   └── final-handover.md
-├── src/                 # role-appropriate implementation
-├── data/                # synthetic/permitted data only
-├── tests/               # tests or validation scripts
-└── reports/             # outputs and evidence
-```
+Define types, nullability, keys, timezone, currency precision and allowed status values in version-controlled contracts. POS transaction IDs may not be globally unique; define composite keys explicitly.
 
-Adapt this layout to the artifact; do not create empty folders. Data/pipeline work may include orchestration and quality assets; FDE work may prioritize discovery, adapters and handover; GenAI work must include evaluation and safety evidence.
+## Required architecture
 
-## Required delivery lifecycle
+Source adapters → immutable raw landing → contract validation → standardization → deduplication and quarantine → curated warehouse tables → reconciliation and quality report.
 
-1. Discovery and stakeholder expectations.
-2. Requirements baseline and traceability.
-3. Architecture/process/data design and decision log.
-4. Incremental end-to-end implementation.
-5. Role-appropriate tests, evaluation, edge-case and security review.
-6. Reproducible setup, observability/recovery notes and operational handover.
-7. One controlled change request with impact analysis and regression evidence.
-8. Stakeholder demo and interview explanation.
+- Store source, extraction timestamp, batch ID, watermark and schema version for every batch.
+- Support full initial load and repeatable incremental loads. Advance watermarks only after successful publication.
+- Make rerunning the same batch idempotent.
+- Preserve rejected rows with reason codes and lineage; never silently drop records.
+- Detect added, removed and type-changed columns. Compatible additions follow a policy; breaking changes stop publication.
+- Reconcile input rows to accepted, rejected and intentionally filtered rows.
 
-## Mentor review evidence boundary
+## Data model and business rules
 
-Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, notebooks or deployments and cannot visually inspect binary Excel/Power BI artifacts. Include text-based evidence, actual test/evaluation results and reproducible instructions. Do not claim a test ran unless it did.
+Publish at minimum:
+- dim_product: one current row per SKU; state whether history is tracked.
+- dim_store: one row per store, including region and timezone.
+- dim_customer: only if supplied; minimize personal fields.
+- fact_sales_line: one row per source sales/order line after documented deduplication.
+- fact_inventory_snapshot: one row per SKU/store/snapshot date if inventory is included.
+- pipeline_batch_audit: one row per source/batch/run.
+
+Declare fact grain before joins. Never join order headers to multiple line-level tables in a way that multiplies sales. Define gross sales, discount, net sales, quantity and currency rules. Refunds and cancellations must not be counted as positive completed sales.
+
+## Recommended repository structure
+
+- config/: source endpoints, paths, contracts and load rules
+- contracts/: versioned schemas and accepted values
+- src/ingestion/: CSV, API and relational adapters
+- src/validation/: schema and business-rule checks
+- src/transformation/: standardization, keys, dimensions and facts
+- src/loading/: idempotent merge and publish
+- src/orchestration/: DAG or local scheduler entry point
+- src/observability/: structured logs, metrics and batch audit
+- sql/: DDL, merge and analytical queries
+- data/raw, data/quarantine, data/sample
+- tests/unit, tests/integration, tests/fixtures
+- reports/: reconciliation and run evidence
+- docs/: architecture, dictionary, runbook and decisions
+
+Implement small testable functions such as extract_pos_file, fetch_api_page, validate_contract, normalize_retail_record, deduplicate_sales_lines, merge_fact_sales_line, reconcile_batch and commit_watermark. Define typed inputs, outputs and error behavior.
+
+## Operational requirements
+
+Use configuration for paths, endpoints, batch dates and watermarks; keep credentials in environment variables. Logs must include run_id, batch_id, source, stage, row counts and elapsed time. Retry transient API/network failures with bounded exponential backoff; do not retry invalid schemas indefinitely. Handle pagination, rate limits and timeouts. Stage outputs and promote atomically only after required checks pass. Provide a local mode with sample files and a local database; cloud storage is optional.
+
+## Acceptance criteria
+
+1. A clean initial run ingests all configured sources and publishes documented tables.
+2. Re-running an identical batch creates no duplicate facts and does not double-count sales.
+3. Incremental runs process changed records and capture late arrivals within a stated lookback window.
+4. Invalid rows are quarantined with source, batch and reason; raw inputs remain unchanged.
+5. A breaking schema change prevents curated publication and produces an actionable error.
+6. Reconciliation accounts for every input row.
+7. A failed load does not advance its watermark or leave partially published tables.
+8. Tests cover duplicate keys, null keys, invalid amounts, pagination, late updates, API failure and replay.
+
+## Required evidence and change request
+
+Submit architecture/data-flow diagram, source-to-target mapping, contracts, data dictionary, SQL DDL, sample inputs/outputs, reconciliation report, test results, structured log examples, runbook and demo. Record actual row counts and timings from your own run.
+
+**Change request:** Add a marketplace feed with a different SKU field and UTC timestamps. Provide impact analysis, contract/config changes, compatibility plan, regression tests and reconciliation. Do not hard-code a one-off source branch.
+
+## Interview topics
+
+Explain idempotency, watermark safety, late-arriving data, schema evolution, lineage, fact grain, atomic publishing, quarantine vs retry and failed-batch recovery.
 
 ## Resume integrity
 
-This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+This is an independent simulated portfolio assignment, not paid employment or a real client deployment. Claim only components personally implemented and metrics actually measured.
