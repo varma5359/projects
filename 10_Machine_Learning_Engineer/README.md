@@ -59,3 +59,20 @@ Do not store answer keys, completed reference solutions or confidential grading 
 - [MLE-MP-03 — E-Commerce Product Recommendation Model](MLE-MP-03_e-commerce-product-recommendation-model/PROJECT_BRIEF.md)
 - [MLE-MP-04 — Financial Transaction Fraud Detection and Risk Scoring](MLE-MP-04_financial-transaction-fraud-detection-and-risk-scoring/PROJECT_BRIEF.md)
 - [MLE-MP-05 — Predictive Maintenance and Equipment Failure Model](MLE-MP-05_predictive-maintenance-and-equipment-failure-model/PROJECT_BRIEF.md)
+
+## Strong implementation standard — model engineering, not just model notebooks
+
+Each assignment must be a reproducible ML system with a defensible evaluation protocol and an executable inference path.
+
+- Start with a business decision, prediction unit, label definition, prediction horizon, action threshold and cost of false positives/negatives.
+- Build data validation and feature pipelines as reusable modules; fit preprocessing only on training data and persist the fitted pipeline with the model.
+- Establish a simple baseline before advanced models. Compare candidates on the same leakage-safe split and report uncertainty/slices, not just one headline score.
+- Track code/data/config versions, random seeds, environment, feature definitions, model artifact and evaluation report.
+- Package batch or API inference with schema validation, model version, reproducible preprocessing and clear error handling.
+- Include tests for leakage, temporal boundaries, edge cases, reproducibility and inference/training parity.
+- Demonstrate model limitations, fairness/privacy considerations where relevant, monitoring signals and retraining triggers.
+- Use public licensed or synthetic datasets. Report measured metrics and hardware/runtime; never invent online lift, business savings or production deployment.
+
+Role boundary: ML Engineer owns dataset-to-feature-to-model engineering, algorithm selection, training, evaluation, packaging and model behavior. MLOps owns lifecycle operations, CI/CD, registry promotion, monitoring and rollback. Data Science focuses on analysis and insight; avoid turning these projects into dashboard-only exercises.
+
+Experience progression: 0–1 year builds a clean baseline-to-model pipeline and inference demo; 1–2 years adds robust features, tuning, calibration, temporal validation and API/batch serving; 2–3 years handles scale/latency, advanced evaluation, failure analysis, model monitoring signals and trade-offs with reproducible evidence.
