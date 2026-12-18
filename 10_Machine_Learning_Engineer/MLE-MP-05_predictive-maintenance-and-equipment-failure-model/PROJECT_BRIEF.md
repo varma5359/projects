@@ -65,3 +65,13 @@ Implement validate_sensor_stream, align_sensor_timestamps, build_causal_windows,
 Test sensor dropout, irregular sampling, delayed failure labels, maintenance resets, asset replacement, noisy sensors, unseen equipment and repeated alerts. Distinguish prediction from root-cause diagnosis; include a cooldown/escalation policy and explicit human review.
 
 Evidence: sensor schema, failure/maintenance timeline, window visualisation, baseline comparison, event-level metrics, lead-time distribution, false-alarm analysis and inference demo.
+
+## Implementation blueprint — sensor-window failure prediction
+
+Define asset identity, sensor sampling interval, prediction time, failure event and minimum warning horizon. Build windows using only sensor readings available before each prediction timestamp. Prevent leakage by splitting chronologically and grouping assets when required. Compare simple threshold/anomaly baselines with supervised classification or survival/time-to-event candidates when labels permit. Evaluate event-level recall, false alarms per asset-time, precision, warning lead time and missed failures—not just row-level accuracy.
+
+Implement validate_sensor_stream, align_sensor_timestamps, build_causal_windows, create_asset_time_splits, extract_window_features, train_failure_candidates, evaluate_event_level_alerts and score_asset_windows.
+
+Test sensor dropout, irregular sampling, delayed failure labels, maintenance resets, asset replacement, noisy sensors, unseen equipment and repeated alerts. Distinguish prediction from root-cause diagnosis; include cooldown/escalation policy and human review.
+
+Evidence: sensor schema, failure/maintenance timeline, window visualisation, baseline comparison, event-level metrics, lead-time distribution, false-alarm analysis and inference demo.
