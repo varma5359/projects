@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [AIE-MP-01 — Intelligent Document Classification and Information Extraction](AIE-MP-01_intelligent-document-classification-and-information-extraction/PROJECT_BRIEF.md)
+- [AIE-MP-02 — Computer Vision Manufacturing Quality Inspection](AIE-MP-02_computer-vision-manufacturing-quality-inspection/PROJECT_BRIEF.md)
+- [AIE-MP-03 — Speech-to-Text Meeting Intelligence Assistant](AIE-MP-03_speech-to-text-meeting-intelligence-assistant/PROJECT_BRIEF.md)
+- [AIE-MP-04 — Semantic Search and Personalized Recommendation Engine](AIE-MP-04_semantic-search-and-personalized-recommendation-engine/PROJECT_BRIEF.md)
+- [AIE-MP-05 — Multimodal Product Understanding Assistant](AIE-MP-05_multimodal-product-understanding-assistant/PROJECT_BRIEF.md)
