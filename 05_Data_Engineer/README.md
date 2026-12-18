@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [DE-MP-01 — Multi-Source Retail Data Engineering Platform](DE-MP-01_multi-source-retail-data-engineering-platform/PROJECT_BRIEF.md)
+- [DE-MP-02 — Real-Time E-Commerce Event Processing Pipeline](DE-MP-02_real-time-e-commerce-event-processing-pipeline/PROJECT_BRIEF.md)
+- [DE-MP-03 — Enterprise Sales Data Warehouse and BI Platform](DE-MP-03_enterprise-sales-data-warehouse-and-bi-platform/PROJECT_BRIEF.md)
+- [DE-MP-04 — Orchestrated ETL and Data Quality Operations Platform](DE-MP-04_orchestrated-etl-and-data-quality-operations-platform/PROJECT_BRIEF.md)
+- [DE-MP-05 — Customer Transaction Lakehouse with Spark](DE-MP-05_customer-transaction-lakehouse-with-spark/PROJECT_BRIEF.md)

@@ -18,3 +18,11 @@ This repository is public. It contains student-facing specifications and starter
 
 ## Project 01 integration
 Preserve the existing TechPhile implementation and its 184-row dataset/reference workbook. The standalone public student pack intentionally points to the canonical TechPhile dataset instead of generating a conflicting duplicate. The exact Project 01 dataset was not available in the tracked TechPhile `main` tree inspected for this work, so it has not been copied here.
+
+## Detailed project briefs
+
+- [DA-MP-01 — Retail Sales Performance Analysis](DA-MP-01_Retail_Sales_Performance_Analysis/PROJECT_BRIEF.md)
+- [DA-MP-02 — E-Commerce Customer, Orders and Revenue Intelligence](DA-MP-02_Ecommerce_Customer_Order_Revenue_Intelligence/PROJECT_BRIEF.md)
+- [DA-MP-03 — Customer Segmentation and Purchasing Behaviour](DA-MP-03_Customer_Segmentation_Purchasing_Behaviour/PROJECT_BRIEF.md)
+- [DA-MP-04 — HR Attrition and Workforce Analytics](DA-MP-04_HR_Attrition_Workforce_Analytics/PROJECT_BRIEF.md)
+- [DA-MP-05 — Marketing Campaign Performance and Experiment Analysis](DA-MP-05_Marketing_Campaign_Experiment_Analysis/PROJECT_BRIEF.md)

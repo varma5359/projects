@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [MLO-MP-01 — Reproducible ML Lifecycle and Experiment Tracking](MLO-MP-01_reproducible-ml-lifecycle-and-experiment-tracking/PROJECT_BRIEF.md)
+- [MLO-MP-02 — Automated ML Validation and Deployment CI/CD](MLO-MP-02_automated-ml-validation-and-deployment-ci-cd/PROJECT_BRIEF.md)
+- [MLO-MP-03 — Production Model Serving and Reliability Platform](MLO-MP-03_production-model-serving-and-reliability-platform/PROJECT_BRIEF.md)
+- [MLO-MP-04 — RAG and LLM Evaluation and Observability Platform](MLO-MP-04_rag-and-llm-evaluation-and-observability-platform/PROJECT_BRIEF.md)
+- [MLO-MP-05 — ML/LLM Production Operations and Incident Response](MLO-MP-05_ml-llm-production-operations-and-incident-response/PROJECT_BRIEF.md)

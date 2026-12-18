@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [BD-MP-01 — E-Commerce Order, Inventory and Fulfilment API](BD-MP-01_e-commerce-order-inventory-and-fulfilment-api/PROJECT_BRIEF.md)
+- [BD-MP-02 — Multi-Tenant SaaS Subscription and Billing API](BD-MP-02_multi-tenant-saas-subscription-and-billing-api/PROJECT_BRIEF.md)
+- [BD-MP-03 — Customer Support Ticketing and SLA API](BD-MP-03_customer-support-ticketing-and-sla-api/PROJECT_BRIEF.md)
+- [BD-MP-04 — Warehouse Inventory and Shipment Tracking Backend](BD-MP-04_warehouse-inventory-and-shipment-tracking-backend/PROJECT_BRIEF.md)
+- [BD-MP-05 — Appointment Booking and Availability API](BD-MP-05_appointment-booking-and-availability-api/PROJECT_BRIEF.md)

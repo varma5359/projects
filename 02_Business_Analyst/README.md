@@ -51,3 +51,11 @@ A project is not resume-ready merely because a student followed a tutorial. The 
 
 ## Trainer security
 Do not store answer keys, completed reference solutions or confidential grading materials in this public repository. Keep Trainer Packs private with server-side authorization.
+
+## Detailed project briefs
+
+- [BA-MP-01 — Banking Loan Origination Process Analysis](BA-MP-01_banking-loan-origination-process-analysis/PROJECT_BRIEF.md)
+- [BA-MP-02 — E-Commerce Returns, Refunds and Disputes Transformation](BA-MP-02_e-commerce-returns-refunds-and-disputes-transformation/PROJECT_BRIEF.md)
+- [BA-MP-03 — SaaS Product KPI and Feature Prioritization](BA-MP-03_saas-product-kpi-and-feature-prioritization/PROJECT_BRIEF.md)
+- [BA-MP-04 — Employee Onboarding Process Reengineering](BA-MP-04_employee-onboarding-process-reengineering/PROJECT_BRIEF.md)
+- [BA-MP-05 — Hospital Appointment and Patient Flow Requirements](BA-MP-05_hospital-appointment-and-patient-flow-requirements/PROJECT_BRIEF.md)
