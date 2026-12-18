@@ -55,3 +55,13 @@ Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, not
 ## Resume integrity
 
 This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+
+## Implementation blueprint — customer data integration and reporting rollout
+
+Inventory customer-like operational sources and owners. Agree on business definitions, source grain, refresh cadence, data sensitivity and access roles. Build adapters and a staged integration pipeline with source-to-target mappings, validation, reconciliation and tenant-aware access. Publish a governed reporting dataset and decision-support view with KPI definitions and freshness indicators. Make deployment configuration environment-specific without code edits.
+
+Implement inventory_source, validate_connection, extract_source_page, map_customer_fields, standardize_records, reconcile_source_target, publish_reporting_dataset and check_data_freshness.
+
+Test source schema drift, duplicate records, late updates, missing identifiers, timezone/currency mismatches, API pagination, partial load, access denial and stale dashboard data. Reconcile counts and key financial/operational totals before acceptance.
+
+Evidence: source inventory, mapping specification, data-flow diagram, KPI dictionary, reconciliation report, role/access matrix, deployment checklist, UAT sign-off and support runbook.
