@@ -98,3 +98,13 @@ Explain at-least-once delivery, idempotent consumers, partition keys, offset com
 ## Resume integrity
 
 This is an independent simulated portfolio assignment. Report measured local results and personally implemented components; do not represent a local broker demo as a live production system.
+
+## Implementation blueprint — streaming semantics and recovery proof
+
+Create a deterministic producer for valid, duplicate, delayed, out-of-order and malformed events. Define versioned event schemas, topics, partition keys, retention and consumer groups. Validate before applying domain transitions; persist processed event IDs and state changes with a documented offset-commit boundary. Maintain append-only lifecycle history and a current-state projection. Route permanent failures to a DLQ and provide audited dry-run/replay controls. Expose lag, processing delay, duplicate rate, late-event count and DLQ volume.
+
+Define typed EventEnvelope, event-specific payloads, OrderState, ConsumerOutcome and ReplayRequest. Implement parse_and_validate_event, claim_event_id, apply_event_transition, commit_processing_result, send_to_dlq, replay_dlq and calculate_stream_health.
+
+Inject consumer termination before processing, after persistence and before offset acknowledgement; duplicate delivery; out-of-order shipment/payment; late cancellation; unsupported schema; broker interruption; and repeated DLQ replay. Demonstrate no duplicate business side effects.
+
+Evidence: topic/partition rationale, event-state diagram, sample stream, acknowledgement strategy, DLQ/replay report, integration tests and measured local throughput/lag with hardware/workload details.
