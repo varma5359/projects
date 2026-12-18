@@ -1,57 +1,103 @@
-# MLO-MP-02 — Automated ML Validation and Deployment CI/CD
+# MLP-MP-02 — Multi-Algorithm Model Training, Tuning and Evaluation Pipeline
 
-## MLO-MP-02 — Automated ML Validation and Deployment CI/CD
+## 1. Project classification
+- **Track:** Machine Learning Pipeline
+- **Level:** Intermediate to advanced
+- **Simulated client:** Cedar Peak Property Analytics (fictional)
+- **Business function:** Data Science / ML Engineering
+- **Project status:** Assignment specification only; no implementation or results are supplied by this document.
 
-**Business problem:** Build CI/CD gates for code, data contracts, model quality and deployment readiness.
+## 2. Client scenario
+The analytics team has prepared a reliable modelling table but trains one model at a time in separate notebooks. There is no consistent experiment comparison, tuning strategy or documented model-selection decision. Build a configurable pipeline that trains several regression algorithms under the same evaluation protocol.
 
-**Build and submit:** GitHub Actions, tests, data validation, quality gates, container build, staged deployment and rollback. Include setup instructions, tests/evaluation, a short demo, limitations and an interview explanation.
+## 3. Dataset and data contract
+Use a permitted public or synthetic property valuation dataset. Define the target (sale_price) and prediction-time features using the actual dataset schema. Exclude identifiers and post-sale fields. Document missingness, outliers, skew, category cardinality and any temporal or geographic split requirement.
 
-**Resume evidence:** Show passing/failing pipelines, release gates and rollback. Quantify only results reproduced by the student.
+## 4. Project objectives
+- Build a modular, reusable workflow with clear input/output contracts.
+- Make data and model decisions explicit and reproducible.
+- Separate exploratory analysis from reusable application code.
+- Validate each stage with automated tests and useful logs.
+- Document assumptions, limitations and handover instructions.
 
-## Delivery requirements
+## 5. Required workflow
+1. Load the validated modelling table and verify feature/target schema.
+2. Create train/test split before any fitted preprocessing. If data has time or group dependencies, use time-aware or group-aware splitting instead of random splitting.
+3. Build one reusable ColumnTransformer for numeric and categorical features, embedded inside each estimator Pipeline.
+4. Train at least four regression candidates: LinearRegression or Ridge, DecisionTreeRegressor, RandomForestRegressor and HistGradientBoostingRegressor.
+5. Run GridSearchCV for each candidate with the same appropriate CV folds and scoring metric; keep test data untouched until final selection.
+6. Log each run's algorithm, parameter grid, best parameters, CV RMSE, MAE, R², duration and model artifact to MLflow.
+7. Compare candidates in a single ranked report. Select using validation/CV RMSE, with MAE and R² as supporting measures; explain complexity and error trade-offs.
+8. Evaluate the chosen pipeline once on the holdout test set; inspect residuals and segment errors.
+9. Serialize the complete preprocessing-plus-model pipeline with Joblib and record its schema, version and training metadata.
 
-Treat this as a simulated company engagement. Document stakeholders, discovery questions, assumptions, scope, exclusions, functional/non-functional requirements, business rules and measurable acceptance criteria before implementation.
+## 6. Suggested function-level design
+`load_training_data(), validate_feature_target_contract(), create_split_strategy(), build_preprocessing_pipeline(), get_model_candidates(), build_parameter_grids(), train_candidate(), tune_candidate_with_grid_search(), evaluate_regression_model(), compare_model_runs(), select_candidate(), save_model_pipeline(), load_model_pipeline(), generate_model_report().`
 
-Use only technologies taught in the matching TechPhile career curriculum as mandatory requirements. Untaught technologies are optional stretch work.
+Functions should have one clear responsibility, typed inputs/outputs where practical, deterministic behaviour where possible, and actionable exceptions. Prefer function-based modules; introduce classes only when a library or a clear design need requires them.
 
-## Recommended student workspace
-
-```text
-mlo-mp-02/
+## 7. Suggested repository structure
+```
+mlp-02-multi-model-training/
 ├── README.md
-├── docs/
-│   ├── discovery-notes.md
-│   ├── requirements.md
-│   ├── architecture-or-process-design.md
-│   ├── data-dictionary.md
-│   ├── decision-log.md
-│   ├── test-and-validation-report.md
-│   ├── change-request.md
-│   ├── deployment-and-runbook.md
-│   └── final-handover.md
-├── src/                 # role-appropriate implementation
-├── data/                # synthetic/permitted data only
-├── tests/               # tests or validation scripts
-└── reports/             # outputs and evidence
+├── params.yaml
+├── requirements.txt
+├── configs/{data.yaml,models.yaml,metrics.yaml}
+├── data/{raw,processed}/
+├── src/
+│   ├── data/{load.py,validate.py}
+│   ├── features/preprocessing.py
+│   ├── models/{registry.py,train.py,tune.py,evaluate.py,select.py,predict.py}
+│   └── utils/{config.py,logging_config.py}
+├── artifacts/models/
+├── reports/{experiments,residuals}/
+├── tests/{test_split.py,test_training.py,test_evaluation.py,test_serialization.py}
+└── docs/{model_selection.md,experiment_protocol.md,model_card.md}
 ```
 
-Adapt the layout to the artifact; do not create empty folders. Model work should include dataset/model cards, leakage-safe evaluation, error analysis and reproducible inference. MLOps work should include versioned artifacts, CI/CD gates, monitoring, evaluation and operational evidence.
+The tree is a starting architecture. Keep generated data, model binaries, secrets and runtime logs out of Git unless the documented versioning strategy explicitly requires them. Do not create empty placeholder modules merely to match the tree.
 
-## Required delivery lifecycle
+## 8. Validation and test requirements
+Identical folds across candidates; no preprocessing fit before split; no test-set tuning; metric calculation; parameter-grid validity; failed candidate handling; deterministic seeds; model save/load parity; prediction schema.
 
-1. Discovery and stakeholder expectations.
-2. Requirements baseline and traceability.
-3. Architecture/data/model/service design and decision log.
-4. Incremental end-to-end implementation.
-5. Role-appropriate tests, evaluation, edge-case and security review.
-6. Reproducible setup, observability/recovery notes and operational handover.
-7. One controlled change request with impact analysis and regression evidence.
-8. Stakeholder demo and interview explanation.
+Use Pytest with small synthetic fixtures and temporary directories. Tests must not modify source datasets. Include positive, negative, boundary and failure-path cases. Never report a test as passed unless it was executed.
 
-## Mentor review evidence boundary
+## 9. Expected deliverables
+Model comparison matrix; MLflow experiment runs; tuned parameters; residual analysis; selected model artifact; model card; test report and reproducible commands.
 
-Mentor reviews the submitted snapshot; it does not execute code, tests, SQL, notebooks or deployments and cannot visually inspect binary Excel/Power BI artifacts. Include text-based evidence, actual test/evaluation results and reproducible instructions. Do not claim a test ran unless it did.
+## 10. Evaluation and acceptance criteria
+RMSE primary; MAE and R² supporting. Also report cross-validation mean and variability, test metrics, fit duration and segment error. State units and split protocol.
 
-## Resume integrity
+The project is accepted when:
+- [ ] Identical folds across candidates
+- [ ] no preprocessing fit before split
+- [ ] no test-set tuning
+- [ ] metric calculation
+- [ ] parameter-grid validity
+- [ ] failed candidate handling
+- [ ] deterministic seeds
+- [ ] model save/load parity
+- [ ] prediction schema
+- [ ] A new developer can follow the README to recreate the workflow from a clean checkout.
+- [ ] The report clearly separates measured results, proposed thresholds and known limitations.
 
-This is an independent simulated portfolio project, not paid employment, a real client engagement or production deployment. Report only metrics personally generated and reproducible. Do not invent business impact, scale or performance.
+## 11. Technology alignment
+Python, Pandas, NumPy, Scikit-learn, GridSearchCV, MLflow Tracking, Joblib, Matplotlib/Seaborn, Pytest, Git and logging. DVC optional.
+
+Use only technologies actually covered by the relevant TechPhile role curriculum as mandatory. Anything not taught in the role syllabus must be labelled optional/stretch and must not block project completion.
+
+## 12. Security, ethics and data governance
+- Use public data with permitted terms or synthetic data; record provenance and licence.
+- Never commit credentials, personal data or private client datasets.
+- Do not infer causal relationships from predictive associations.
+- Document model limitations, failure modes and intended/non-intended use.
+- Keep predictions advisory in this simulated scenario; do not imply real client deployment or business impact.
+
+## 13. Change request simulation
+The client requests a new input field or a changed data-quality rule after the initial release. Record the request, impact on schema/features/model/API/tests, compatibility implications, estimate and approval decision before implementation.
+
+## 14. Stakeholder handover
+Present the architecture, data contract, pipeline execution, validation evidence, known limitations, operational ownership and next-step recommendations. Include a short demo script and interview explanation covering the business problem, technical decisions, trade-offs and what you personally implemented.
+
+## 15. Resume and portfolio integrity
+Describe this as a simulated portfolio project. State the actual tools and components implemented. Do not claim employment, production traffic, real client outcomes, model performance or deployment unless independently completed and evidenced.
