@@ -17,8 +17,15 @@ async def call_research_tool(name: str, arguments: dict):
                 latency_ms=round((time.perf_counter()-started)*1000,2))
             if not result.content:
                 return {}
-            value=json.loads(result.content[0].text)
-            return json.loads(value) if isinstance(value,str) else value
+            value=result.content[0].text
+            for _ in range(3):
+                if not isinstance(value,str):
+                    break
+                try:
+                    value=json.loads(value)
+                except json.JSONDecodeError:
+                    break
+            return value
 
 def call_tool(name: str, arguments: dict):
     return asyncio.run(call_research_tool(name,arguments))
