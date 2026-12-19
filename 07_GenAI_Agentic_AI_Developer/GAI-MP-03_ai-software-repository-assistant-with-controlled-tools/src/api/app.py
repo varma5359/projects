@@ -12,13 +12,17 @@ def health():
     return {"status": "ok"}
 
 @app.post("/assistant/tasks")
-def create_task(request: TaskRequest, x_correlation_id: str | None = Header(default=None)):
+def create_task(request: TaskRequest, x_correlation_id: str | None = Header(default=None), x_actor_role: str = Header(default="developer")):
+    if x_actor_role not in {"developer", "maintainer", "reviewer"}:
+        raise HTTPException(status_code=403, detail="Unknown actor role")
     thread_id = str(uuid4())
     correlation_id = x_correlation_id or str(uuid4())
     record_event("task_started", correlation_id, {"repository": request.repository})
     started = time.perf_counter()
     try:
-        result = run_task(request.task, thread_id, correlation_id)
+        result = run_task(request.task, thread_id, correlation_id, x_actor_role)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     except Exception as exc:
         record_event("task_failed", correlation_id, {"error_type": type(exc).__name__})
         raise HTTPException(status_code=400, detail="Unable to process repository task") from exc
@@ -26,7 +30,9 @@ def create_task(request: TaskRequest, x_correlation_id: str | None = Header(defa
     return {"thread_id": thread_id, "correlation_id": correlation_id, "state": result}
 
 @app.post("/assistant/tasks/{thread_id}/review")
-def review_task(thread_id: str, decision: dict):
+def review_task(thread_id: str, decision: dict, x_actor_role: str = Header(default="developer")):
+    if x_actor_role != "reviewer":
+        raise HTTPException(status_code=403, detail="Only a reviewer may record a patch review decision")
     if decision.get("decision") not in {"approve", "reject"}:
         raise HTTPException(status_code=422, detail="Decision must be approve or reject")
     try:
