@@ -67,6 +67,23 @@ def iter_files(root: Path = ROOT):
             except OSError:
                 continue
 
+
+def build_repository_index(root: Path = ROOT) -> dict:
+    """Build a bounded metadata index of approved paths, languages, symbols and docs."""
+    root = repository_root(root)
+    language_by_suffix = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript", ".md": "Markdown", ".json": "JSON", ".toml": "TOML", ".yaml": "YAML", ".yml": "YAML", ".sql": "SQL"}
+    symbol_pattern = re.compile(r"^\\s*(?:async\\s+)?(?:def|class|function)\\s+([A-Za-z_][A-Za-z0-9_]*)|^\\s*(?:export\\s+)?class\\s+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE)
+    entries = []
+    for path in iter_files(root):
+        relative = path.relative_to(root).as_posix()
+        try:
+            content = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        symbols = [next(group for group in match.groups() if group) for match in symbol_pattern.finditer(content)][:100]
+        entries.append({"path": relative, "language": language_by_suffix.get(path.suffix.lower(), "Text"), "symbols": symbols, "is_documentation": path.name.lower().startswith(("readme", "contributing")) or "docs" in path.parts, "is_dependency_manifest": path.name in {"pyproject.toml", "requirements.txt", "package.json", "Pipfile"}})
+    return {"repository_sha": snapshot_sha(root), "file_count": len(entries), "files": entries[:1000]}
+
 def list_files(path_glob: str = "**/*", root: Path = ROOT) -> list[str]:
     root = repository_root(root)
     return [p.relative_to(root).as_posix() for p in iter_files(root) if fnmatch.fnmatch(p.relative_to(root).as_posix(), path_glob)][:500]
