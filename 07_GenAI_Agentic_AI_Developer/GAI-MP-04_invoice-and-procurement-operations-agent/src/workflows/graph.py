@@ -49,7 +49,7 @@ def _exception_match(invoice, code, message):
 
 
 def extract_node(state):
-    invoice = extract_invoice(state["document_id"], find_invoice(state["document_id"]))
+    invoice = extract_invoice(state["document_id"], find_invoice(state["document_id"]), state.get("correlation_id"))
     record_event("invoice_extracted", state.get("correlation_id"), {
         "document_id": state["document_id"],
         "confidence": invoice.confidence,
@@ -127,7 +127,7 @@ def reconcile_node(state):
 def exception_node(state):
     invoice = InvoiceExtraction.model_validate(state["invoice"])
     match = MatchResult.model_validate(state["match"])
-    explanation = explain_exceptions(invoice, [item.model_dump(mode="json") for item in match.variances]) if match.variances else "Invoice matches the available PO and receipt. Reviewer approval is still required."
+    explanation = explain_exceptions(invoice, [item.model_dump(mode="json") for item in match.variances], state.get("correlation_id")) if match.variances else "Invoice matches the available PO and receipt. Reviewer approval is still required."
     case = _tool_data(call_tool_sync(
         "create_exception_case",
         {
