@@ -20,5 +20,5 @@ def find_invoice(document_id):
  root=(DATA_DIR/"invoices").resolve()
  path=(root/document_id).resolve()
  if root not in path.parents or not path.is_file():raise ValueError("Invoice document not found")
- if path.suffix.lower() not in {".txt",".pdf"}:raise ValueError("Unsupported demo invoice format")
+ if path.suffix.lower() not in {".txt",".pdf",".png",".jpg",".jpeg"}:raise ValueError("Unsupported demo invoice format")
  return path
