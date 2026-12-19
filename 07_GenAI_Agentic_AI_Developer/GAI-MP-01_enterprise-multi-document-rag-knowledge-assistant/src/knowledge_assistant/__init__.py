@@ -1,0 +1,1 @@
+"""Permission-aware enterprise knowledge assistant."""
