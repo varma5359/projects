@@ -4,7 +4,7 @@ A portfolio implementation for the fictional BlueOak Software Engineering team. 
 
 ## Workflow
 
-`User request → LangChain classification/tool interface → LangGraph classify → retrieve → plan → inspect → validate → synthesize`. LangGraph stores the repository snapshot SHA in state and pauses before any proposed change can be applied. The MCP server is a separate stdio process; the MCP client discovers its read-only tools. The model never receives a shell tool.
+`User request → LangChain classification/tool interface → LangGraph classify → retrieve → plan → inspect → validate → synthesize`. LangGraph stores the repository snapshot SHA in state and pauses before any proposed change can be applied. The MCP server is a separate stdio process; the MCP client discovers its read-only tools. Repository chunks are stored locally in SQLite using deterministic feature-hash vectors, so retrieval needs no paid embedding API. The model never receives a shell tool.
 
 ## Quick start
 
@@ -21,10 +21,10 @@ Set `REPOSITORY_ROOT` to the local repository to inspect. `OPENAI_API_KEY` is op
 
 ## Controlled tools
 
-- Read-only: `list_files`, `search_code`, `read_file`, `inspect_dependencies`, `discover_tests`.
+- Read-only: `index_repository`, `list_files`, `search_code`, `semantic_search_code`, `read_file`, `inspect_dependencies`, `discover_tests`.
 - Controlled execution: `run_allowlisted_tests` invokes only pytest against a validated test target, without a shell, with a timeout and capped output.
 - Proposal only: `propose_patch` returns a unified diff; `validate_patch` checks that it changes only approved text files and is based on the current repository SHA.
-- Applying a patch is a separate local operation requiring an explicit approval token. The assistant API does not expose patch application, Git push or deployment.
+- Patch application is intentionally disabled in this demo. Review and apply a diff manually outside the assistant only after independent approval. The assistant API does not expose patch application, Git push or deployment.
 
 ## Security boundaries
 
@@ -45,4 +45,4 @@ Run `pytest -q`, then `python evaluation/run_evaluation.py`. The 40 synthetic ta
 
 ## Limitations and resume integrity
 
-This is a simulated portfolio project, not paid client work or a production security certification. Local Git metadata is used for snapshot identity. The default checkpointer is in-memory and reviewer identity is a demo header; production requires durable storage, authenticated authorization, stronger sandboxing and independent security review. A model-backed flow requires a configured provider key; offline tests do not prove live provider quality.
+This is a simulated portfolio project, not paid client work or a production security certification. Local Git metadata is used for snapshot identity. The SQLite vector index is local and uses a lightweight feature-hash embedding baseline, not a hosted semantic embedding model. The default checkpointer is in-memory and reviewer identity is a demo header; production requires durable storage, authenticated authorization, stronger sandboxing and independent security review. A model-backed flow requires a configured provider key; offline tests do not prove live provider quality.
