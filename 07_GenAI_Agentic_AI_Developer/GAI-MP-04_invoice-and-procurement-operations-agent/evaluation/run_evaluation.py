@@ -1,10 +1,11 @@
-import json,tempfile
+import json,tempfile,sys
 from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
 import src.services.repository as repository
 from src.services.extraction import extract_invoice
 from src.services.reconciliation import reconcile
 from src.services.repository import find_invoice,fetch_purchase_order,fetch_goods_receipt
-ROOT=Path(__file__).resolve().parents[1]
 cases=[json.loads(line) for line in (ROOT/"evaluation/cases.jsonl").read_text().splitlines() if line.strip()]
 def invoice_payload(case,index):
  price="11.00" if case["category"]=="price_variance" else "10.00"
