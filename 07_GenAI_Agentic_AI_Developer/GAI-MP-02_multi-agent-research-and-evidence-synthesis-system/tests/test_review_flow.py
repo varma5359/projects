@@ -5,14 +5,23 @@ def test_graph_pauses_and_resumes_for_human_approval(monkeypatch):
     sources=[
       {"source_id":"S1","url":"https://research.example.org/a","title":"Renewable Outlook",
        "publisher":"Synthetic Registry","publication_date":"2026-03-01","accessed_at":"2026-12-19",
-       "passage":"Renewable generation capacity increased by 12 percent in the sample."},
+       "passage":"Renewable generation capacity increased by 12 percent in the sample. Grid connection delays remained a major constraint."},
       {"source_id":"S2","url":"https://policy.example.org/b","title":"Grid Queue Review",
        "publisher":"Synthetic Registry","publication_date":"2026-04-01","accessed_at":"2026-12-19",
        "passage":"Grid connection delays remain a major barrier for renewable projects."}
     ]
-    def fake_tool(name, args):
+    def fake_tool(name,args):
         if name=="search_sources": return sources
         if name=="open_source": return next(x for x in sources if x["source_id"]==args["source_id"])
+        if name=="calculate_source_coverage": return {"covered":[],"missing":[],"coverage":0.0}
+        if name=="extract_claims":
+            import re
+            return [{"claim_id":f'{args["source"]["source_id"]}-C{i+1}',"text":s,"source_id":args["source"]["source_id"],
+                "source_url":args["source"]["url"],"source_title":args["source"]["title"],"quote":s}
+                for i,s in enumerate(re.split(r"(?<=[.!?])\\s+",args["source"]["passage"])) if len(s)>30]
+        if name=="compare_claims":
+            return [{"claim_id":c["claim_id"],"status":"supported","explanation":"Exact quote matched."}
+                    for c in args["claims"]]
         raise AssertionError(name)
     monkeypatch.setattr(workflow,"call_tool",fake_tool)
     graph=workflow.build_workflow()
