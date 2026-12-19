@@ -26,3 +26,9 @@ def test_coverage_reports_missing_topics():
     result=calculate_source_coverage(["grid queue","battery storage"],["Grid queue delays remain a constraint."])
     assert result["covered"]==["grid queue"]
     assert result["missing"]==["battery storage"]
+
+def test_verification_routes_unsupported_evidence_to_abstention():
+    from src.workflow import route_verification
+    assert route_verification({"assessments":[{"status":"unsupported"}]})=="abstain"
+    assert route_verification({"assessments":[{"status":"conflicting"}]})=="abstain"
+    assert route_verification({"assessments":[{"status":"supported"}]})=="draft"
