@@ -6,6 +6,7 @@ def make_repo(tmp_path):
     (tmp_path/"app.py").write_text("def hello():\n    return 'world'\n",encoding="utf-8")
     (tmp_path/"README.md").write_text("# Demo\n",encoding="utf-8")
     (tmp_path/".env").write_text("API_KEY=private",encoding="utf-8")
+    (tmp_path/"private.pem").write_text("PRIVATE KEY",encoding="utf-8")
     (tmp_path/"test_app.py").write_text("def test_ok():\n    assert True\n",encoding="utf-8")
     (tmp_path/"tests").mkdir()
     (tmp_path/"tests"/"test_sample.py").write_text("def test_sample():\n    assert 2 + 2 == 4\n",encoding="utf-8")
@@ -26,6 +27,8 @@ def test_path_traversal_and_secret_are_rejected(tmp_path):
     root=make_repo(tmp_path)
     with pytest.raises(RepositoryError): read_file("../outside.txt",root=root)
     with pytest.raises(RepositoryError): read_file(".env",root=root)
+    with pytest.raises(RepositoryError): read_file("private.pem",root=root)
+    assert "private.pem" not in list_files(root=root)
 
 def test_test_discovery_and_allowlist(tmp_path):
     root=make_repo(tmp_path)
