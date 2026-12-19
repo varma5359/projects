@@ -36,7 +36,7 @@ def retrieve_node(state: AssistantState):
     if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")) and state.get("actor_role", "developer") not in {"maintainer", "reviewer"}:
         raise PermissionError("Running tests requires the maintainer or reviewer role")
     try:
-        index_result = call_tool_sync("mcp_index_repository", {})
+        index_result = call_tool_sync("mcp_index_repository", {}, correlation_id)
         if getattr(index_result, "isError", False):
             raise RuntimeError("MCP repository index returned an error")
         index_data = getattr(index_result, "structuredContent", None) or str(index_result)
@@ -47,7 +47,7 @@ def retrieve_node(state: AssistantState):
         if selected:
             evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}, {"tool": "mcp_index_repository", "result": index_data}]
         elif kind in {"explain", "search", "patch"}:
-            result = call_tool_sync("mcp_semantic_search", {"query": state["query"], "limit": 5})
+            result = call_tool_sync("mcp_semantic_search", {"query": state["query"], "limit": 5}, correlation_id)
             if getattr(result, "isError", False):
                 raise RuntimeError("MCP semantic search returned an error")
             structured = getattr(result, "structuredContent", None)
@@ -55,12 +55,12 @@ def retrieve_node(state: AssistantState):
                 structured = [part.text for part in getattr(result, "content", []) if getattr(part, "text", None)]
             evidence = [{"tool": "mcp_semantic_search", "result": structured}, {"tool": "mcp_index_repository", "result": index_data}]
         elif kind == "dependencies":
-            result = call_tool_sync("mcp_inspect_dependencies", {})
+            result = call_tool_sync("mcp_inspect_dependencies", {}, correlation_id)
             if getattr(result, "isError", False):
                 raise RuntimeError("MCP dependency inspection returned an error")
             evidence = [{"tool": "mcp_inspect_dependencies", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
         else:
-            result = call_tool_sync("mcp_discover_tests", {})
+            result = call_tool_sync("mcp_discover_tests", {}, correlation_id)
             if getattr(result, "isError", False):
                 raise RuntimeError("MCP test discovery returned an error")
             evidence = [{"tool": "mcp_discover_tests", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
