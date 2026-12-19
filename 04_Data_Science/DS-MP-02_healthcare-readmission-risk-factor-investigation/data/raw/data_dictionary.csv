@@ -1,0 +1,17 @@
+field_name,definition,type,allowed_values,missingness_note
+encounter_id,Unique inpatient encounter,text,text,Required
+patient_key,Synthetic person key,text,text,Required
+admission_date,Inpatient start date,ISO date,ISO date,Required
+discharge_date,Inpatient end date,ISO date,ISO date,Required
+age_band,age band,text,18-44|45-64|65+,Required
+sex_category,sex category,text,F|M|Unknown,Required
+admission_type,admission type,text,Urgent|Scheduled,Required
+length_of_stay_days,Whole elapsed days,integer,>=0,Required
+discharge_disposition,discharge disposition,text,Home|Support|Transfer|Death,Required
+prior_admissions_12m,Prior inpatient count over 12 months,integer,>=0,Required
+comorbidity_count,Recorded condition count,integer,>=0,Unknown
+readmitted_30d,Unplanned inpatient return within days 1-30,integer,0|1,No follow-up
+followup_observed,Complete 30 day observation,integer,0|1,Required
+facility_id,facility id,text,A|B,Required
+facility_type,facility type,text,General|Regional,Required
+region_group,region group,text,East|West,Required
