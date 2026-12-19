@@ -14,11 +14,11 @@ CLASSIFY_PROMPT = ChatPromptTemplate.from_messages([
 
 def classify_task(task: str, correlation_id: str = "local") -> TaskPlan:
     if os.getenv("OPENAI_API_KEY"):
-        model = ChatOpenAI(model=MODEL_NAME, temperature=0).with_structured_output(TaskPlan)
+        model = ChatOpenAI(model=MODEL_NAME, temperature=0).with_structured_output(TaskPlan, include_raw=True)
         started=time.perf_counter()
         result=(CLASSIFY_PROMPT | model).invoke({"task": task})
-        record_model_metrics("classify_task",correlation_id,result,(time.perf_counter()-started)*1000)
-        return result
+        record_model_metrics("classify_task",correlation_id,result["raw"],(time.perf_counter()-started)*1000)
+        return result["parsed"]
     lowered = task.lower()
     if any(word in lowered for word in ("patch", "change", "fix", "draft")): kind = "patch"
     elif any(word in lowered for word in ("test", "failure", "pytest")): kind = "tests"
