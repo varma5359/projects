@@ -9,6 +9,11 @@ from src.config import ROOT, EXCLUDED, MAX_FILE_BYTES, MAX_OUTPUT_CHARS, TOOL_TI
 from src.models import CodeMatch, FileExcerpt, TestSummary, PatchProposal, PatchValidation
 
 SECRET_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "credentials.json"}
+SECRET_SUFFIXES = {".pem", ".key", ".p12", ".pfx", ".crt"}
+SECRET_DIRECTORIES = {"secrets", "credentials", ".aws", ".ssh", "private"}
+def is_secret_path(path: Path) -> bool:
+    name = path.name.lower()
+    return name in SECRET_NAMES or name.startswith(".env") or path.suffix.lower() in SECRET_SUFFIXES or any(word in name for word in ("secret", "credential")) or any(part.lower() in SECRET_DIRECTORIES for part in path.parts)
 TEXT_SUFFIXES = {".py", ".md", ".txt", ".toml", ".yaml", ".yml", ".json", ".ini", ".cfg", ".js", ".ts", ".tsx", ".jsx", ".html", ".css", ".sql", ".sh"}
 
 class RepositoryError(ValueError):
@@ -48,7 +53,7 @@ def _safe_path(path: str, root: Path = ROOT) -> Path:
         raise RepositoryError("Path is outside the approved repository") from exc
     if any(part in EXCLUDED for part in candidate.relative_to(root).parts):
         raise RepositoryError("Path is excluded from repository inspection")
-    if candidate.name.lower() in SECRET_NAMES or candidate.name.lower().startswith(".env"):
+    if is_secret_path(candidate) or any(part.lower() in SECRET_DIRECTORIES for part in candidate.relative_to(root).parts):
         raise RepositoryError("Secret-like files are not available")
     return candidate
 
@@ -59,7 +64,7 @@ def iter_files(root: Path = ROOT):
         for name in names:
             path = Path(current) / name
             relative = path.relative_to(root)
-            if path.is_symlink() or name.lower() in SECRET_NAMES or name.lower().startswith(".env"):
+            if path.is_symlink() or is_secret_path(path) or any(part.lower() in SECRET_DIRECTORIES for part in relative.parts):
                 continue
             if any(part in EXCLUDED for part in relative.parts) or path.suffix.lower() not in TEXT_SUFFIXES:
                 continue
@@ -109,6 +114,7 @@ def search_code(query: str, path_glob: str | None = None, root: Path = ROOT) -> 
         raise RepositoryError("Search query cannot be empty")
     root = repository_root(root)
     matches = []
+    total_chars = 0
     for path in iter_files(root):
         relative = path.relative_to(root).as_posix()
         if path_glob and not fnmatch.fnmatch(relative, path_glob):
@@ -116,8 +122,10 @@ def search_code(query: str, path_glob: str | None = None, root: Path = ROOT) -> 
         try:
             for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
                 if query.casefold() in line.casefold():
-                    matches.append(CodeMatch(path=relative, line=number, text=line[:500]))
-                    if len(matches) >= 100:
+                    excerpt = line[:500]
+                    matches.append(CodeMatch(path=relative, line=number, text=excerpt))
+                    total_chars += len(excerpt)
+                    if len(matches) >= 100 or total_chars >= MAX_OUTPUT_CHARS:
                         return matches
         except OSError:
             continue
