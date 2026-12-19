@@ -105,9 +105,12 @@ def semantic_search_code(query: str, limit: int = 5, root: Path = ROOT) -> list[
     root = repository_root(root)
     return search_vectors(query, snapshot_sha(root), str(root), limit)
 
+def _matches_glob(relative: str, path_glob: str) -> bool:
+    return fnmatch.fnmatch(relative, path_glob) or (path_glob.startswith("**/") and fnmatch.fnmatch(relative, path_glob[3:]))
+
 def list_files(path_glob: str = "**/*", root: Path = ROOT) -> list[str]:
     root = repository_root(root)
-    return [p.relative_to(root).as_posix() for p in iter_files(root) if fnmatch.fnmatch(p.relative_to(root).as_posix(), path_glob)][:500]
+    return [p.relative_to(root).as_posix() for p in iter_files(root) if _matches_glob(p.relative_to(root).as_posix(), path_glob)][:500]
 
 def search_code(query: str, path_glob: str | None = None, root: Path = ROOT) -> list[CodeMatch]:
     if not query.strip():
@@ -117,7 +120,7 @@ def search_code(query: str, path_glob: str | None = None, root: Path = ROOT) -> 
     total_chars = 0
     for path in iter_files(root):
         relative = path.relative_to(root).as_posix()
-        if path_glob and not fnmatch.fnmatch(relative, path_glob):
+        if path_glob and not _matches_glob(relative, path_glob):
             continue
         try:
             for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
