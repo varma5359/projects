@@ -208,7 +208,7 @@ def _check_diff_hunks(diff: str, root: Path) -> list[str]:
             file_hunks = 0
         elif line.startswith("@@"):
             check_hunk()
-            match = re.match(r"^@@ -(\\d+)(?:,\\d+)? \\+\\d+(?:,\\d+)? @@", line)
+            match = re.match(r"^@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@", line)
             if not match:
                 issues.append("Malformed unified diff hunk header")
                 hunk_start = None
