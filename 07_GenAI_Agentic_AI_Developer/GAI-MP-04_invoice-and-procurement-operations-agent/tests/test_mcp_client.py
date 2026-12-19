@@ -7,7 +7,9 @@ def test_mcp_discovers_and_calls_read_only_supplier_tool():
  assert {"lookup_supplier_mcp","fetch_purchase_order_mcp","fetch_goods_receipt_mcp","calculate_invoice_variance_mcp"}<=names
  result=__import__("asyncio").run(call_tool("lookup_supplier_mcp",{"supplier_id":"SUP-100"}))
  assert not getattr(result,"isError",False)
- import json\n data=result.structuredContent or json.loads(result.content[0].text)\n assert data["supplier_id"]=="SUP-100"
+ import json
+ data=result.structuredContent or json.loads(result.content[0].text)
+ assert data["supplier_id"]=="SUP-100"
 @pytest.mark.integration
 def test_mcp_rejects_unknown_tool():
  with pytest.raises(ValueError):
