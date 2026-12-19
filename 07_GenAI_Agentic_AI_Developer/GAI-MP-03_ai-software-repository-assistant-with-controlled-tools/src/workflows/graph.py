@@ -31,18 +31,18 @@ def retrieve_node(state: AssistantState):
     index_result = call_tool_sync("mcp_index_repository", {})
     index_data = getattr(index_result, "structuredContent", None) or str(index_result)
     kind = state["task_type"]
-    allowed = {"explain": {"list_files", "search_code", "read_file"}, "search": {"list_files", "search_code", "read_file"}, "dependencies": {"inspect_dependencies"}, "tests": {"discover_tests"}, "patch": {"search_code", "read_file"}}[kind]
+    allowed = {"explain": {"list_files", "search_code", "semantic_search_code", "read_file"}, "search": {"list_files", "search_code", "read_file"}, "dependencies": {"inspect_dependencies"}, "tests": {"discover_tests"}, "patch": {"search_code", "read_file"}}[kind]
     if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")):
         allowed.add("run_allowlisted_tests")
     selected = select_and_run_tool(state["task"], allowed, state.get("correlation_id", "local"))
     if selected:
         evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}, {"tool": "mcp_index_repository", "result": index_data}]
     elif state["task_type"] in {"explain", "search", "patch"}:
-        result = call_tool_sync("mcp_search_code", {"query": state["query"]})
+        result = call_tool_sync("mcp_semantic_search", {"query": state["query"], "limit": 5})
         structured = getattr(result, "structuredContent", None)
         if structured is None:
             structured = [part.text for part in getattr(result, "content", []) if getattr(part, "text", None)]
-        evidence = [{"tool": "mcp_search_code", "result": structured}, {"tool": "mcp_index_repository", "result": index_data}]
+        evidence = [{"tool": "mcp_semantic_search", "result": structured}, {"tool": "mcp_index_repository", "result": index_data}]
     elif state["task_type"] == "dependencies":
         result = call_tool_sync("mcp_inspect_dependencies", {})
         evidence = [{"tool": "mcp_inspect_dependencies", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
