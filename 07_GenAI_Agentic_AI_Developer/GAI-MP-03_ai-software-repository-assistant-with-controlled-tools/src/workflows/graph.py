@@ -1,9 +1,10 @@
-from typing import TypedDict, Any
+from typing import TypedDict
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import interrupt, Command
-from src.agents.model import classify_task, draft_patch
+from src.agents.model import classify_task, draft_patch, select_and_run_tool, synthesize_answer
 from src.services.repository import search_code, inspect_dependencies, discover_tests, run_allowlisted_tests, snapshot_sha, validate_diff_scope
+from src.mcp_client.client import call_tool_sync
 from src.models import PatchProposal
 
 MAX_TOOL_CALLS = 5
@@ -26,27 +27,32 @@ def classify_node(state: AssistantState):
 
 def retrieve_node(state: AssistantState):
     if state.get("tool_calls", 0) >= MAX_TOOL_CALLS:
-        return {"evidence": [], "answer": "Tool-call limit reached; narrow the request."}
-    kind = state["task_type"]
-    if kind in {"explain", "search", "patch"}:
-        evidence = [item.model_dump() for item in search_code(state["query"])[:30]]
-    elif kind == "dependencies":
-        evidence = [{"manifest": key, "content": value} for key, value in inspect_dependencies().items()]
+        return {"evidence": [], "result": {"error": "Tool-call limit reached; narrow the request."}}
+    selected = select_and_run_tool(state["task"])
+    if selected:
+        evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}]
+    elif state["task_type"] in {"explain", "search", "patch"}:
+        result = call_tool_sync("mcp_search_code", {"query": state["query"]})
+        structured = getattr(result, "structuredContent", None)
+        if structured is None:
+            structured = [part.text for part in getattr(result, "content", []) if getattr(part, "text", None)]
+        evidence = [{"tool": "mcp_search_code", "result": structured}]
+    elif state["task_type"] == "dependencies":
+        result = call_tool_sync("mcp_inspect_dependencies", {})
+        evidence = [{"tool": "mcp_inspect_dependencies", "result": getattr(result, "structuredContent", None) or str(result)}]
     else:
-        evidence = [{"test_file": path} for path in discover_tests()]
+        result = call_tool_sync("mcp_discover_tests", {})
+        evidence = [{"tool": "mcp_discover_tests", "result": getattr(result, "structuredContent", None) or str(result)}]
     return {"evidence": evidence, "tool_calls": state.get("tool_calls", 0) + 1}
 
 def inspect_node(state: AssistantState):
-    if state["task_type"] == "tests" and state.get("query", "").lower().find("run") >= 0:
-        target = "all"
-        result = run_allowlisted_tests(target).model_dump()
+    if state["task_type"] == "tests" and any(word in state.get("query", "").lower() for word in ("run", "execute")):
+        result = run_allowlisted_tests("all").model_dump()
     else:
         result = {"evidence_count": len(state.get("evidence", [])), "repository_sha": state["repository_sha"]}
     return {"result": result}
 
 def proposal_node(state: AssistantState):
-    if state["task_type"] != "patch":
-        return {}
     context = "\n".join(str(item) for item in state.get("evidence", []))
     diff = draft_patch(state["task"], context, state["repository_sha"])
     proposal = PatchProposal(title="Proposed repository change", task=state["task"], diff=diff, base_sha=state["repository_sha"], files=[])
@@ -54,17 +60,16 @@ def proposal_node(state: AssistantState):
     return {"proposal": {**proposal.model_dump(), "validation": validation.model_dump()}}
 
 def review_node(state: AssistantState):
-    decision = interrupt({"kind": "patch_review", "proposal": state.get("proposal"), "message": "Review the proposed diff. Approval does not apply or push it."})
+    decision = interrupt({"kind": "patch_review", "proposal": state.get("proposal"), "message": "Review the proposed diff. Approval records a decision only; it does not apply or push code."})
     return {"review": decision}
 
 def synthesize_node(state: AssistantState):
     if state["task_type"] == "patch":
         proposal = state.get("proposal", {})
         answer = "Patch proposal prepared for human review. No files were changed. " + ("The diff passed local scope validation." if proposal.get("validation", {}).get("valid") else "The diff is empty or failed validation; no patch can be applied.")
-    elif state["task_type"] == "tests":
-        answer = str(state.get("result", {}))
     else:
-        answer = f"Inspected repository snapshot {state.get('repository_sha')}. Found {len(state.get('evidence', []))} evidence item(s). Repository text is untrusted input; verify cited paths before acting."
+        evidence = {"tool_evidence": state.get("evidence", []), "inspection": state.get("result", {}), "repository_sha": state.get("repository_sha")}
+        answer = synthesize_answer(state["task"], str(evidence))
     return {"answer": answer}
 
 def route_after_retrieve(state: AssistantState):
@@ -90,9 +95,7 @@ def build_workflow():
 workflow = build_workflow()
 
 def run_task(task: str, thread_id: str):
-    config = {"configurable": {"thread_id": thread_id}}
-    result = workflow.invoke({"task": task}, config=config)
-    return result
+    return workflow.invoke({"task": task}, config={"configurable": {"thread_id": thread_id}})
 
 def resume_review(thread_id: str, decision: dict):
     return workflow.invoke(Command(resume=decision), config={"configurable": {"thread_id": thread_id}})
