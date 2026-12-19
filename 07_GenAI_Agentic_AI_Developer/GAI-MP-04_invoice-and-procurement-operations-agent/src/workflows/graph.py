@@ -25,7 +25,8 @@ class ProcurementState(TypedDict, total=False):
 
 def _tool_data(result):
     if getattr(result, "isError", False):
-        raise RuntimeError("Procurement MCP tool returned an error")
+        message = " ".join(item.text for item in getattr(result, "content", []) if getattr(item, "text", None))
+        raise ValueError(message or "Procurement MCP tool returned an error")
     data = getattr(result, "structuredContent", None)
     if data is not None:
         return data
