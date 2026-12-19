@@ -38,6 +38,7 @@ def test_graph_abstains_without_verified_sources(monkeypatch):
         if name=="search_sources": return []
         if name=="calculate_source_coverage":
             return {"covered":[],"missing":args["expected_topics"],"coverage":0.0}
+        if name=="compare_claims": return []
         raise AssertionError(f"Unexpected tool call: {name}")
     monkeypatch.setattr(workflow,"call_tool",no_sources)
     graph=workflow.build_workflow()
