@@ -1,4 +1,5 @@
 import pytest
+from src.services.repository import build_repository_index
 from src.services.repository import RepositoryError, list_files, read_file, search_code, discover_tests, validate_diff_scope, snapshot_sha, run_allowlisted_tests
 
 def make_repo(tmp_path):
@@ -46,3 +47,12 @@ def test_secret_target_is_invalid(tmp_path):
     root=make_repo(tmp_path)
     result=validate_diff_scope("diff --git a/.env b/.env\n",snapshot_sha(root),root)
     assert not result.valid
+
+def test_repository_index_tracks_language_symbols_and_docs(tmp_path):
+    root=make_repo(tmp_path)
+    index=build_repository_index(root)
+    app=next(item for item in index["files"] if item["path"]=="app.py")
+    assert app["language"]=="Python"
+    assert "hello" in app["symbols"]
+    assert any(item["is_documentation"] for item in index["files"])
+    assert all(item["path"]!=".env" for item in index["files"])
