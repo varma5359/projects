@@ -32,3 +32,18 @@ def test_graph_pauses_and_resumes_for_human_approval(monkeypatch):
     resumed=graph.invoke(Command(resume={"decision":"approve"}),config=config)
     assert resumed["status"]=="approved"
     assert resumed["report"]["status"]=="approved"
+
+def test_graph_abstains_without_verified_sources(monkeypatch):
+    def no_sources(name,args):
+        if name=="search_sources": return []
+        if name=="calculate_source_coverage":
+            return {"covered":[],"missing":args["expected_topics"],"coverage":0.0}
+        raise AssertionError(f"Unexpected tool call: {name}")
+    monkeypatch.setattr(workflow,"call_tool",no_sources)
+    graph=workflow.build_workflow()
+    result=graph.invoke({"brief":{"question":"What evidence supports this unverified claim?",
+        "date_from":"2026-01-01","date_to":"2026-12-31","max_sources":4}},
+        config={"configurable":{"thread_id":"test-no-evidence"}})
+    assert result["status"]=="abstained"
+    assert result["report"]["status"]=="abstained"
+    assert not result.get("__interrupt__")
