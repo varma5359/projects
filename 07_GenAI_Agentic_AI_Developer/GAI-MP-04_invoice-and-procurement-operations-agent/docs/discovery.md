@@ -20,4 +20,4 @@ All suppliers and records are fictional. Text fixtures and text-based PDFs are s
 Pydantic contracts, Decimal arithmetic, environment-based secrets, no document instruction execution, MCP timeouts, least privilege, structured failure handling, reproducible tests and evaluation.
 
 ## Acceptance criteria
-Zero autonomous payable approvals; unauthorized review denied; duplicate approvals idempotent; mismatches surfaced; reviewer checkpoint resumes; no payment or supplier communication.
+Zero autonomous payable approvals; unauthorized review denied; duplicate approvals idempotent; mismatches surfaced; reviewer checkpoint resumes; no payment or supplier communication. Evaluation contains 50 generated synthetic cases across clean, price, quantity, currency and confidence categories. OCR/image extraction remains unvalidated.
