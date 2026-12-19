@@ -1,5 +1,8 @@
 import os
 from src.models import ResearchBrief, ResearchPlan, ResearchReport
+from src.observability import log_event
+
+PROMPT_VERSION = "northstar-research-v1"
 
 def create_research_plan(brief: ResearchBrief) -> ResearchPlan:
     if os.getenv("OPENAI_API_KEY"):
@@ -10,7 +13,9 @@ def create_research_plan(brief: ResearchBrief) -> ResearchPlan:
             ("human","Research brief: {brief}")
         ])
         model=ChatOpenAI(model=os.getenv("CHAT_MODEL","gpt-4o-mini"),temperature=0).with_structured_output(ResearchPlan)
-        return (prompt|model).invoke({"brief":brief.model_dump_json()})
+        result=(prompt|model).invoke({"brief":brief.model_dump_json()})
+        log_event("research_plan_created", prompt_version=PROMPT_VERSION, model=os.getenv("CHAT_MODEL","gpt-4o-mini"))
+        return result
     return ResearchPlan(search_queries=[brief.question],
         scope_note=f"Research {brief.geography} within {brief.date_from} to {brief.date_to}.",
         stop_conditions=["Stop at source budget","Stop when evidence is insufficient","Never use excluded domains"])
