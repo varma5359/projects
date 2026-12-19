@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from mcp.server.fastmcp import FastMCP
@@ -21,12 +22,13 @@ def permitted(source, allowed_domains, excluded_domains, date_from, date_to):
 def search_sources(query: str, allowed_domains: list[str], excluded_domains: list[str],
                    date_from: str, date_to: str, max_sources: int=8) -> list[dict]:
     """Search approved registry sources within the caller's domain and publication-date scope."""
-    terms={word.lower() for word in query.split() if len(word)>3}
+    terms={word for word in re.findall(r"[a-z0-9]+",query.lower()) if len(word)>3}
     matches=[]
     for source in read_sources():
         if permitted(source,allowed_domains,excluded_domains,date_from,date_to):
             text=(source["title"]+" "+source["passage"]).lower()
-            if not terms or terms.intersection(text.split()):
+            words=set(re.findall(r"[a-z0-9]+",text))
+            if not terms or terms.intersection(words):
                 matches.append({**source,"accessed_at":datetime.now(timezone.utc).isoformat()})
     return matches[:max_sources]
 
@@ -79,8 +81,12 @@ def compare_claims(claims: list[dict], sources: list[dict]) -> list[dict]:
 @mcp.tool()
 def calculate_source_coverage(expected_topics: list[str], source_passages: list[str]) -> dict:
     """Calculate deterministic topic coverage over gathered passages."""
-    text=" ".join(source_passages).lower()
-    covered=[topic for topic in expected_topics if topic.lower() in text]
+    text=set(re.findall(r"[a-z0-9]+"," ".join(source_passages).lower()))
+    covered=[]
+    for topic in expected_topics:
+        terms={word for word in re.findall(r"[a-z0-9]+",topic.lower()) if len(word)>3}
+        if terms and len(terms.intersection(text))/len(terms)>=0.5:
+            covered.append(topic)
     return {"covered":covered,"missing":[topic for topic in expected_topics if topic not in covered],
             "coverage":len(covered)/max(len(expected_topics),1)}
 
