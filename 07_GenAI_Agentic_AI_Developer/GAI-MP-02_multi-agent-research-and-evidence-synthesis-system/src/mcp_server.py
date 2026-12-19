@@ -48,7 +48,9 @@ def extract_claims(source: dict) -> list[dict]:
     sentences=[part.strip() for part in re.split(r"(?<=[.!?])\s+",source["passage"]) if len(part.strip())>30]
     return [{"claim_id":f'{source["source_id"]}-C{index+1}',"text":sentence,
         "source_id":source["source_id"],"source_url":source["url"],
-        "source_title":source["title"],"quote":sentence}
+        "source_title":source["title"],"publisher":source["publisher"],
+        "publication_date":source["publication_date"],"accessed_at":source.get("accessed_at",""),
+        "quote":sentence}
         for index,sentence in enumerate(sentences)]
 
 @mcp.tool()
