@@ -64,6 +64,18 @@ def verify_claims(state):
     })
     return {"assessments":assessments}
 
+def route_verification(state):
+    return "draft" if any(item.get("status") == "supported" for item in state.get("assessments", [])) else "abstain"
+
+def abstain_report(state):
+    brief=ResearchBrief.model_validate(state["brief"])
+    report=ResearchReport(
+        title=f"Research brief: {brief.question[:80]}",
+        paragraphs=[], evidence_claim_ids=[], status="abstained",
+        limitations=["No verified supporting claims were available", "Do not publish without additional evidence"]
+    )
+    return {"report": report.model_dump(), "status": "abstained"}
+
 def review_draft(state):
     decision=interrupt({
         "message":"Review the research draft before publication.",
@@ -111,7 +123,8 @@ def build_workflow():
     graph.add_edge("plan","research")
     graph.add_edge("research","extract")
     graph.add_edge("extract","verify")
-    graph.add_edge("verify","draft")
+    graph.add_conditional_edges("verify",route_verification,{"draft":"draft","abstain":"abstain"})
+    graph.add_edge("abstain",END)
     graph.add_edge("draft","review")
     graph.add_conditional_edges("review",route_review,{"publish":"publish","more":"more","reject":"reject"})
     graph.add_edge("more","research")
