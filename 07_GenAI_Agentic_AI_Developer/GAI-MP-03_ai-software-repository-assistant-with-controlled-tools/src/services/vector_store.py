@@ -1,6 +1,7 @@
 import hashlib
 import json
 import math
+import os
 import re
 import sqlite3
 from pathlib import Path
@@ -19,7 +20,7 @@ def embed_text(text: str, dimensions: int = 96) -> list[float]:
     return [value / norm for value in vector]
 
 def _database_path(db_path: Path | None = None) -> Path:
-    path = db_path or Path.home() / ".blueoak_repository_assistant" / "vectors.sqlite3"
+    path = db_path or Path(os.getenv("VECTOR_STORE_PATH", str(Path.home() / ".blueoak_repository_assistant" / "vectors.sqlite3")) )
     path = path.expanduser().resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     return path
