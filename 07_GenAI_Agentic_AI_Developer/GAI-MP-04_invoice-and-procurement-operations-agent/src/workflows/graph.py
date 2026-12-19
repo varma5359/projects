@@ -29,11 +29,13 @@ def _tool_data(result):
         raise ValueError(message or "Procurement MCP tool returned an error")
     data = getattr(result, "structuredContent", None)
     if data is not None:
+        if isinstance(data, dict) and set(data) == {"result"}:
+            return data["result"]
         return data
     for item in getattr(result, "content", []):
         if getattr(item, "text", None):
             value = json.loads(item.text)
-            return value.get("result", value) if isinstance(value, dict) else value
+            return value["result"] if isinstance(value, dict) and set(value) == {"result"} else value
     raise RuntimeError("MCP tool returned no structured result")
 
 
