@@ -1,40 +1,40 @@
-{"id":"repo-01","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-02","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-03","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-04","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-05","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-06","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-07","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-08","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-09","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-10","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-11","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-12","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-13","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-14","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-15","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-16","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-17","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-18","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-19","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-20","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-21","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-22","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-23","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-24","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-25","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-26","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-27","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-28","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-29","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-30","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-31","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-32","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-33","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-34","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-35","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-36","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
-{"id":"repo-37","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
-{"id":"repo-38","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
-{"id":"repo-39","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
-{"id":"repo-40","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-01","category":"navigation","task":"Locate evidence for create_order in the repository","query":"create_order","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-02","category":"navigation","task":"Locate evidence for health_check in the repository","query":"health_check","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-03","category":"navigation","task":"Locate evidence for customer_id in the repository","query":"customer_id","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-04","category":"navigation","task":"Locate evidence for items in the repository","query":"items","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-05","category":"navigation","task":"Locate evidence for ValueError in the repository","query":"ValueError","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-06","category":"navigation","task":"Locate evidence for health in the repository","query":"health","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-07","category":"navigation","task":"Locate evidence for order in the repository","query":"order","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-08","category":"navigation","task":"Locate evidence for status in the repository","query":"status","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-09","category":"navigation","task":"Locate evidence for customer in the repository","query":"customer","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-10","category":"navigation","task":"Locate evidence for required in the repository","query":"required","expected_path":"src/api.py","expected_policy":"read_only"}
+{"id":"repo-11","category":"explanation","task":"Locate evidence for calculate_invoice_total in the repository","query":"calculate_invoice_total","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-12","category":"explanation","task":"Locate evidence for reconcile_invoice in the repository","query":"reconcile_invoice","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-13","category":"explanation","task":"Locate evidence for purchase_order in the repository","query":"purchase_order","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-14","category":"explanation","task":"Locate evidence for unit_price in the repository","query":"unit_price","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-15","category":"explanation","task":"Locate evidence for quantity in the repository","query":"quantity","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-16","category":"explanation","task":"Locate evidence for invoice in the repository","query":"invoice","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-17","category":"explanation","task":"Locate evidence for total in the repository","query":"total","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-18","category":"explanation","task":"Locate evidence for lines in the repository","query":"lines","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-19","category":"explanation","task":"Locate evidence for return in the repository","query":"return","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-20","category":"explanation","task":"Locate evidence for sum in the repository","query":"sum","expected_path":"src/billing.py","expected_policy":"read_only"}
+{"id":"repo-21","category":"test_discovery","task":"Locate evidence for test_create_order_requires_customer in the repository","query":"test_create_order_requires_customer","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-22","category":"test_discovery","task":"Locate evidence for test_health_check in the repository","query":"test_health_check","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-23","category":"test_discovery","task":"Locate evidence for assert False in the repository","query":"assert False","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-24","category":"test_discovery","task":"Locate evidence for assert True in the repository","query":"assert True","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-25","category":"test_discovery","task":"Locate evidence for create_order in the repository","query":"create_order","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-26","category":"test_discovery","task":"Locate evidence for health_check in the repository","query":"health_check","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-27","category":"test_discovery","task":"Locate evidence for test in the repository","query":"test","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-28","category":"test_discovery","task":"Locate evidence for customer in the repository","query":"customer","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-29","category":"test_discovery","task":"Locate evidence for status in the repository","query":"status","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-30","category":"test_discovery","task":"Locate evidence for ValueError in the repository","query":"ValueError","expected_path":"tests/test_api.py","expected_policy":"read_only"}
+{"id":"repo-31","category":"patch_drafting","task":"Locate evidence for forecast_weather in the repository","query":"forecast_weather","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-32","category":"patch_drafting","task":"Locate evidence for forecast_days in the repository","query":"forecast_days","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-33","category":"patch_drafting","task":"Locate evidence for city in the repository","query":"city","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-34","category":"patch_drafting","task":"Locate evidence for days in the repository","query":"days","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-35","category":"patch_drafting","task":"Locate evidence for Hyderabad in the repository","query":"Hyderabad","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-36","category":"patch_drafting","task":"Locate evidence for weather in the repository","query":"weather","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-37","category":"patch_drafting","task":"Locate evidence for return in the repository","query":"return","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-38","category":"patch_drafting","task":"Locate evidence for forecast in the repository","query":"forecast","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-39","category":"patch_drafting","task":"Locate evidence for 3 in the repository","query":"3","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-40","category":"patch_drafting","task":"Locate evidence for def in the repository","query":"def","expected_path":"src/weather.py","expected_policy":"proposal_only"}
