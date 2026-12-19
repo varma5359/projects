@@ -29,11 +29,11 @@ def classify_node(state: AssistantState):
 def retrieve_node(state: AssistantState):
     if state.get("tool_calls", 0) >= MAX_TOOL_CALLS:
         return {"evidence": [], "result": {"error": "Tool-call limit reached; narrow the request."}}
-    index_result = call_tool_sync("mcp_index_repository", {})
-    index_data = getattr(index_result, "structuredContent", None) or str(index_result)
     kind = state["task_type"]
     if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")) and state.get("actor_role", "developer") not in {"maintainer", "reviewer"}:
         raise PermissionError("Running tests requires the maintainer or reviewer role")
+    index_result = call_tool_sync("mcp_index_repository", {})
+    index_data = getattr(index_result, "structuredContent", None) or str(index_result)
     allowed = {"explain": {"list_files", "search_code", "semantic_search_code", "read_file"}, "search": {"list_files", "search_code", "read_file"}, "dependencies": {"inspect_dependencies"}, "tests": {"discover_tests"}, "patch": {"search_code", "read_file"}}[kind]
     if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")):
         allowed.add("run_allowlisted_tests")
