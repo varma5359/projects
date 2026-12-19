@@ -2,7 +2,7 @@
 
 | Tool | Purpose | Classification | Role | Limit | Side effect |
 |---|---|---|---|---|---|
-| list_files | List approved text files | Read | developer | 500 paths | None |
+| index_repository | Index approved paths, language, symbols, docs and manifests | Read | developer | 1,000 entries | None |\n| list_files | List approved text files | Read | developer | 500 paths | None |
 | search_code | Literal search with file/line evidence | Read | developer | 100 matches | None |
 | read_file | Read bounded excerpt | Read | developer | 200 lines, size cap | None |
 | inspect_dependencies | Read known manifests | Read | developer | Output cap | None |
