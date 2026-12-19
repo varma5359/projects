@@ -1,0 +1,35 @@
+{
+  "fields": [
+    "inspection_id",
+    "run_id",
+    "unit_id",
+    "inspection_timestamp",
+    "defect_flag",
+    "defect_code",
+    "measurement_a",
+    "measurement_b",
+    "received_at"
+  ],
+  "key": [
+    "inspection_id"
+  ],
+  "dates": [
+    "inspection_timestamp",
+    "received_at"
+  ],
+  "numbers": [
+    "defect_flag",
+    "measurement_a",
+    "measurement_b"
+  ],
+  "allowed": {
+    "defect_flag": [
+      "0",
+      "1"
+    ]
+  },
+  "nullable": [
+    "measurement_a",
+    "measurement_b"
+  ]
+}

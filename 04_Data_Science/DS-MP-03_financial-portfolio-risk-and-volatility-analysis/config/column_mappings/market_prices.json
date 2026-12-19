@@ -1,0 +1,11 @@
+{
+  "ticker": "asset_id",
+  "symbol": "asset_id",
+  "instrument_code": "asset_id",
+  "date": "observation_date",
+  "trade_date": "observation_date",
+  "timestamp": "observation_date",
+  "session_date": "observation_date",
+  "adj_close": "adjusted_close",
+  "adjustedclose": "adjusted_close"
+}

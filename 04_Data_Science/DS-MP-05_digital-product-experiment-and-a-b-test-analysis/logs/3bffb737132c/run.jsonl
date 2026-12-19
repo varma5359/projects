@@ -1,0 +1,6 @@
+{"source": "plan_reference", "input": 2, "accepted": 2, "rejected": 0, "duplicates": 0}
+{"source": "customers", "input": 180, "accepted": 180, "rejected": 0, "duplicates": 0}
+{"source": "subscriptions", "input": 192, "accepted": 192, "rejected": 0, "duplicates": 0}
+{"source": "billing_events", "input": 991, "accepted": 987, "rejected": 3, "duplicates": 1}
+{"source": "product_usage", "input": 469, "accepted": 469, "rejected": 0, "duplicates": 0}
+{"batch": "3bffb737132c", "status": "accepted"}

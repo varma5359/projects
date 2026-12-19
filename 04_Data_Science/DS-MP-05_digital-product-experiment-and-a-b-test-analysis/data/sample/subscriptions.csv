@@ -1,0 +1,14 @@
+subscription_id,customer_id,plan_id,start_timestamp,end_timestamp,subscription_status,billing_frequency
+S0,00000,B,2025-01-01,,Active,Monthly
+S1,00001,A,2025-01-01,,Active,Monthly
+S2,00002,A,2025-01-01,2025-05-01,Cancelled,Monthly
+S3,00003,B,2025-01-01,2025-02-01,Cancelled,Monthly
+S4,00004,A,2025-01-01,2025-05-01,Cancelled,Monthly
+S5,00004,A,2025-06-01,,Active,Monthly
+S6,00005,A,2025-01-01,2025-02-01,Cancelled,Monthly
+S7,00006,B,2025-01-01,2025-03-01,Cancelled,Monthly
+S8,00007,A,2025-01-01,,Active,Monthly
+S9,00008,A,2025-01-01,,Active,Monthly
+S10,00009,B,2025-01-01,2025-03-01,Cancelled,Monthly
+S11,00010,A,2025-01-01,,Active,Monthly
+S12,00011,A,2025-01-01,2025-03-01,Cancelled,Monthly

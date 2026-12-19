@@ -1,0 +1,7 @@
+machine_id,line_id,product_id,defect_code,standard_unit,valid_min,valid_max
+M1,L1,P1,OK,C,15,35
+M1,L1,P1,Dent,C,15,35
+M1,L1,P1,Scratch,C,15,35
+M2,L2,P0,OK,C,15,35
+M2,L2,P0,Dent,C,15,35
+M2,L2,P0,Scratch,C,15,35

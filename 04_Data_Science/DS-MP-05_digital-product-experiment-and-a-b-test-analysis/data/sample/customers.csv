@@ -1,0 +1,13 @@
+customer_id,signup_timestamp,acquisition_channel,country_group,customer_type
+00000,2025-01-01,Organic,US,Business
+00001,2025-01-01,Partner,US,Personal
+00002,2025-01-01,Organic,US,Personal
+00003,2025-01-01,Partner,US,Business
+00004,2025-01-01,Organic,US,Personal
+00005,2025-01-01,Partner,US,Personal
+00006,2025-01-01,Organic,US,Business
+00007,2025-01-01,Partner,US,Personal
+00008,2025-01-01,Organic,US,Personal
+00009,2025-01-01,Partner,US,Business
+00010,2025-01-01,Organic,US,Personal
+00011,2025-01-01,Partner,US,Personal

@@ -1,0 +1,5 @@
+run_id,production_timestamp,line_id,machine_id,shift_id,product_id,batch_id,units_started,units_inspected,units_passed_first_time,units_reworked,units_scrapped
+R1-0,2025-01-02 06:00:00,L1,M1,Day,P1,B0,24,24,22,1,1
+R1-1,2025-01-02 18:00:00,L1,M1,Night,P1,B1,24,24,19,2,3
+R1-2,2025-01-03 06:00:00,L1,M1,Day,P1,B2,24,24,23,0,1
+R1-3,2025-01-03 18:00:00,L1,M1,Night,P1,B3,24,24,19,2,3

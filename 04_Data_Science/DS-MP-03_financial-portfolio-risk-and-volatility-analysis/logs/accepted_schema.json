@@ -1,0 +1,29 @@
+{
+  "asset_reference": {
+    "asset_id": "asset_id",
+    "asset_name": "asset_name",
+    "asset_class": "asset_class",
+    "currency": "currency",
+    "exchange": "exchange"
+  },
+  "market_calendar": {
+    "exchange": "exchange",
+    "calendar_date": "calendar_date",
+    "is_trading_day": "is_trading_day"
+  },
+  "portfolio_weights": {
+    "portfolio_id": "portfolio_id",
+    "asset_id": "asset_id",
+    "weight": "weight",
+    "effective_from": "effective_from",
+    "effective_to": "effective_to"
+  },
+  "market_prices": {
+    "adjusted_volume": "adjusted_volume",
+    "session_date": "observation_date",
+    "ticker": "asset_id",
+    "adjusted_close": "adjusted_close",
+    "currency": "currency",
+    "provider": "provider"
+  }
+}

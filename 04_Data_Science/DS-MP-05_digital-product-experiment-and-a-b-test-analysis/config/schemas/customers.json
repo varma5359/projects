@@ -1,0 +1,28 @@
+{
+  "fields": [
+    "customer_id",
+    "signup_timestamp",
+    "acquisition_channel",
+    "country_group",
+    "customer_type"
+  ],
+  "key": [
+    "customer_id"
+  ],
+  "dates": [
+    "signup_timestamp"
+  ],
+  "allowed": {
+    "acquisition_channel": [
+      "Organic",
+      "Partner"
+    ],
+    "country_group": [
+      "US"
+    ],
+    "customer_type": [
+      "Personal",
+      "Business"
+    ]
+  }
+}

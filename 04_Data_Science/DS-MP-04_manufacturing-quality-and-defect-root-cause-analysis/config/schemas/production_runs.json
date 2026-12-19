@@ -1,0 +1,42 @@
+{
+  "fields": [
+    "run_id",
+    "production_timestamp",
+    "line_id",
+    "machine_id",
+    "shift_id",
+    "product_id",
+    "batch_id",
+    "units_started",
+    "units_inspected",
+    "units_passed_first_time",
+    "units_reworked",
+    "units_scrapped"
+  ],
+  "key": [
+    "run_id"
+  ],
+  "dates": [
+    "production_timestamp"
+  ],
+  "numbers": [
+    "units_started",
+    "units_inspected",
+    "units_passed_first_time",
+    "units_reworked",
+    "units_scrapped"
+  ],
+  "integers": [
+    "units_started",
+    "units_inspected",
+    "units_passed_first_time",
+    "units_reworked",
+    "units_scrapped"
+  ],
+  "allowed": {
+    "shift_id": [
+      "Day",
+      "Night"
+    ]
+  }
+}

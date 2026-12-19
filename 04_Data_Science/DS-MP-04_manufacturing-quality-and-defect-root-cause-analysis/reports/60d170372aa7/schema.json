@@ -1,0 +1,93 @@
+{
+  "old": {
+    "reference_data": {
+      "machine_id": "machine_id",
+      "line_id": "line_id",
+      "product_id": "product_id",
+      "defect_code": "defect_code",
+      "standard_unit": "standard_unit",
+      "valid_min": "valid_min",
+      "valid_max": "valid_max"
+    },
+    "production_runs": {
+      "run_id": "run_id",
+      "production_timestamp": "production_timestamp",
+      "line_id": "line_id",
+      "machine_id": "machine_id",
+      "shift_id": "shift_id",
+      "product_id": "product_id",
+      "batch_id": "batch_id",
+      "units_started": "units_started",
+      "units_inspected": "units_inspected",
+      "units_passed_first_time": "units_passed_first_time",
+      "units_reworked": "units_reworked",
+      "units_scrapped": "units_scrapped"
+    },
+    "inspection_events": {
+      "inspection_id": "inspection_id",
+      "run_id": "run_id",
+      "unit_id": "unit_id",
+      "inspection_timestamp": "inspection_timestamp",
+      "defect_flag": "defect_flag",
+      "defect_code": "defect_code",
+      "measurement_a": "measurement_a",
+      "measurement_b": "measurement_b",
+      "received_at": "received_at"
+    },
+    "sensor_readings": {
+      "reading_id": "reading_id",
+      "machine_id": "machine_id",
+      "event_timestamp": "event_timestamp",
+      "sensor_name": "sensor_name",
+      "reading_value": "reading_value",
+      "unit": "unit",
+      "received_at": "received_at"
+    }
+  },
+  "new": {
+    "reference_data": {
+      "machine_id": "machine_id",
+      "line_id": "line_id",
+      "product_id": "product_id",
+      "defect_code": "defect_code",
+      "standard_unit": "standard_unit",
+      "valid_min": "valid_min",
+      "valid_max": "valid_max"
+    },
+    "production_runs": {
+      "run_id": "run_id",
+      "production_timestamp": "production_timestamp",
+      "line_id": "line_id",
+      "machine_id": "machine_id",
+      "shift_id": "shift_id",
+      "product_id": "product_id",
+      "batch_id": "batch_id",
+      "units_started": "units_started",
+      "units_inspected": "units_inspected",
+      "units_passed_first_time": "units_passed_first_time",
+      "units_reworked": "units_reworked",
+      "units_scrapped": "units_scrapped"
+    },
+    "inspection_events": {
+      "inspection_id": "inspection_id",
+      "run_id": "run_id",
+      "unit_id": "unit_id",
+      "inspection_timestamp": "inspection_timestamp",
+      "defect_flag": "defect_flag",
+      "defect_code": "defect_code",
+      "measurement_a": "measurement_a",
+      "measurement_b": "measurement_b",
+      "received_at": "received_at"
+    },
+    "sensor_readings": {
+      "reading_id": "reading_id",
+      "equipment_code": "machine_id",
+      "event_timestamp": "event_timestamp",
+      "sensor_name": "sensor_name",
+      "reading_value": "reading_value",
+      "unit": "unit",
+      "received_at": "received_at"
+    }
+  },
+  "review_required": true
+}

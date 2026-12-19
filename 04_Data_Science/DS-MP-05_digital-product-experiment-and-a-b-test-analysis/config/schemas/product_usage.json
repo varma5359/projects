@@ -1,0 +1,29 @@
+{
+  "fields": [
+    "usage_event_id",
+    "customer_id",
+    "event_timestamp",
+    "activity_type",
+    "quantity"
+  ],
+  "key": [
+    "usage_event_id"
+  ],
+  "dates": [
+    "event_timestamp"
+  ],
+  "numbers": [
+    "quantity"
+  ],
+  "integers": [
+    "quantity"
+  ],
+  "nullable": [
+    "quantity"
+  ],
+  "allowed": {
+    "activity_type": [
+      "Visit"
+    ]
+  }
+}

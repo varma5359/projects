@@ -1,0 +1,26 @@
+{
+  "fields": [
+    "machine_id",
+    "line_id",
+    "product_id",
+    "defect_code",
+    "standard_unit",
+    "valid_min",
+    "valid_max"
+  ],
+  "key": [
+    "machine_id",
+    "line_id",
+    "product_id",
+    "defect_code"
+  ],
+  "numbers": [
+    "valid_min",
+    "valid_max"
+  ],
+  "allowed": {
+    "standard_unit": [
+      "C"
+    ]
+  }
+}

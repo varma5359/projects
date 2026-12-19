@@ -1,0 +1,30 @@
+{
+  "fields": [
+    "subscription_id",
+    "customer_id",
+    "plan_id",
+    "start_timestamp",
+    "end_timestamp",
+    "subscription_status",
+    "billing_frequency"
+  ],
+  "key": [
+    "subscription_id"
+  ],
+  "dates": [
+    "start_timestamp",
+    "end_timestamp"
+  ],
+  "nullable": [
+    "end_timestamp"
+  ],
+  "allowed": {
+    "subscription_status": [
+      "Active",
+      "Cancelled"
+    ],
+    "billing_frequency": [
+      "Monthly"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "fields": [
+    "portfolio_id",
+    "asset_id",
+    "weight",
+    "effective_from",
+    "effective_to"
+  ],
+  "key": [
+    "portfolio_id",
+    "asset_id",
+    "effective_from"
+  ],
+  "numbers": [
+    "weight"
+  ],
+  "dates": [
+    "effective_from",
+    "effective_to"
+  ]
+}

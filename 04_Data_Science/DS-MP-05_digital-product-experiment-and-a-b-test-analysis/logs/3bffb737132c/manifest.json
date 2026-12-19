@@ -1,0 +1,112 @@
+{
+  "batch": "3bffb737132c",
+  "version": "2.0",
+  "config_hash": "8fd3f8112b736bfc3487a4254214540d9d1e7b3e16f3eef83a754620f8dea241",
+  "sources": [
+    {
+      "source": "plan_reference",
+      "file": "plan_reference.csv",
+      "sha256": "ab9469d978cf870c987b1aec3b83cec4ecc7855cfb4b915a8e079f64bfa86bd7",
+      "arrival": "2026-12-19T04:48:51.377773+00:00"
+    },
+    {
+      "source": "customers",
+      "file": "customers.csv",
+      "sha256": "4f069381ab6188e22f89faa29306e903dc95ce55d31641b208df50ae560a0672",
+      "arrival": "2026-12-19T04:48:51.370480+00:00"
+    },
+    {
+      "source": "subscriptions",
+      "file": "subscriptions.csv",
+      "sha256": "865151e147be28bcc265e0579689b549d6de794fb608a97cb95df31ac6691f28",
+      "arrival": "2026-12-19T04:48:51.376643+00:00"
+    },
+    {
+      "source": "billing_events",
+      "file": "billing_events.csv",
+      "sha256": "9052a3fdbb786ef705fcf80189cd8144fc107a12cda7dd9f36e68758f1576ef5",
+      "arrival": "2026-12-19T04:48:51.382940+00:00"
+    },
+    {
+      "source": "product_usage",
+      "file": "product_usage.csv",
+      "sha256": "6164f3f29a39e3144194984b8d181a206d1d5ac0b9b30cea39251a52795520a8",
+      "arrival": "2026-12-19T04:48:51.385703+00:00"
+    }
+  ],
+  "status": "accepted",
+  "steps": [
+    {
+      "source": "plan_reference",
+      "input": 2,
+      "accepted": 2,
+      "rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "source": "customers",
+      "input": 180,
+      "accepted": 180,
+      "rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "source": "subscriptions",
+      "input": 192,
+      "accepted": 192,
+      "rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "source": "billing_events",
+      "input": 991,
+      "accepted": 987,
+      "rejected": 3,
+      "duplicates": 1
+    },
+    {
+      "source": "product_usage",
+      "input": 469,
+      "accepted": 469,
+      "rejected": 0,
+      "duplicates": 0
+    }
+  ],
+  "transformations": [
+    {
+      "source": "plan_reference",
+      "loaded": 2,
+      "normalized": 2,
+      "after_exact_replays": 2,
+      "replays": 0
+    },
+    {
+      "source": "customers",
+      "loaded": 180,
+      "normalized": 180,
+      "after_exact_replays": 180,
+      "replays": 0
+    },
+    {
+      "source": "subscriptions",
+      "loaded": 192,
+      "normalized": 192,
+      "after_exact_replays": 192,
+      "replays": 0
+    },
+    {
+      "source": "billing_events",
+      "loaded": 991,
+      "normalized": 991,
+      "after_exact_replays": 990,
+      "replays": 1
+    },
+    {
+      "source": "product_usage",
+      "loaded": 469,
+      "normalized": 469,
+      "after_exact_replays": 469,
+      "replays": 0
+    }
+  ]
+}

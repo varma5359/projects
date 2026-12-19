@@ -1,0 +1,13 @@
+category,cluster,metric,days,exposed,pairs,stores,difference,low,high,p,skew,test
+Food,Central,units,1120,383,40,20,3.9526706,3.0739311,4.83141,1.3780258e-08,0.21164156,store paired t
+Food,Central,margin,1120,383,40,20,-19.672741,-22.368477,-16.977006,3.9998978e-12,0.63815107,store paired t
+Food,Digital,units,56,16,2,1,13.641186,,,,,insufficient
+Food,Digital,margin,56,16,2,1,-21.534461,,,,,insufficient
+Food,Outer,units,1120,410,40,20,4.0624359,3.2705789,4.8542929,1.6522394e-09,0.30882947,store paired t
+Food,Outer,margin,1120,410,40,20,-15.469709,-17.41224,-13.527179,8.4950696e-13,-0.42313079,store paired t
+Home,Central,units,1120,383,40,20,4.5628345,3.8700469,5.255622,2.4083228e-11,-0.25526317,store paired t
+Home,Central,margin,1120,383,40,20,-121.81619,-137.71446,-105.91793,1.6883064e-12,-0.3831813,store paired t
+Home,Digital,units,56,16,2,1,8.5948204,,,,,insufficient
+Home,Digital,margin,56,16,2,1,-251.15706,,,,,insufficient
+Home,Outer,units,1120,396,40,20,4.363485,3.6082827,5.1186873,2.272997e-10,-0.049489224,store paired t
+Home,Outer,margin,1120,396,40,20,-113.67466,-126.24965,-101.09967,8.7118094e-14,0.23355144,store paired t

@@ -1,0 +1,44 @@
+{
+  "fields": [
+    "event_id",
+    "invoice_id",
+    "customer_id",
+    "event_type",
+    "event_timestamp",
+    "amount",
+    "currency",
+    "status",
+    "received_at"
+  ],
+  "key": [
+    "event_id"
+  ],
+  "dates": [
+    "event_timestamp",
+    "received_at"
+  ],
+  "numbers": [
+    "amount"
+  ],
+  "money": [
+    "amount"
+  ],
+  "decimal": ",",
+  "allowed": {
+    "currency": [
+      "USD"
+    ],
+    "event_type": [
+      "invoice",
+      "payment",
+      "refund",
+      "chargeback",
+      "credit_note",
+      "failed"
+    ],
+    "status": [
+      "posted",
+      "failed"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "fields": [
+    "observation_date",
+    "asset_id",
+    "adjusted_close",
+    "currency",
+    "provider"
+  ],
+  "key": [
+    "asset_id",
+    "observation_date"
+  ],
+  "dates": [
+    "observation_date"
+  ],
+  "numbers": [
+    "adjusted_close"
+  ],
+  "allowed": {
+    "currency": [
+      "USD"
+    ]
+  }
+}

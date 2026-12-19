@@ -1,0 +1,14 @@
+index,rows
+duplicate,2
+missing,0
+age_band,0
+sex_category,0
+admission_type,0
+discharge_disposition,0
+length_of_stay_days,1
+prior_admissions_12m,0
+comorbidity_count,0
+readmitted_30d,0
+followup_observed,0
+dates,1
+outcome,0

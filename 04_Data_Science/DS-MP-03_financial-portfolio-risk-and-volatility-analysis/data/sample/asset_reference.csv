@@ -1,0 +1,4 @@
+asset_id,asset_name,asset_class,currency,exchange
+A,Index A,Equity,USD,SIM
+B,Index B,Equity,USD,SIM
+C,Index C,Equity,USD,SIM
