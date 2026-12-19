@@ -17,6 +17,6 @@ def fetch_goods_receipt_mcp(po_number:str,supplier_id:str)->dict:
  return fetch_goods_receipt(po_number,supplier_id).model_dump(mode="json")
 @server.tool()
 def calculate_invoice_variance_mcp(invoice:dict,purchase_order:dict,goods_receipt:dict)->list[dict]:
- """Deterministic reconciliation; never approves or posts a payable."""
+ """Deterministic reconciliation; never approves or posts payable."""
  return [v.model_dump(mode="json") for v in reconcile(InvoiceExtraction.model_validate(invoice),PurchaseOrder.model_validate(purchase_order),GoodsReceipt.model_validate(goods_receipt)).variances]
 if __name__=="__main__":server.run(transport="stdio")
