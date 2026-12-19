@@ -44,11 +44,15 @@ def search_vectors(query: str, repository_sha: str, repository_path: str, limit:
     if not path.exists():
         return []
     query_vector = embed_text(query)
+    query_terms = set(TOKEN_PATTERN.findall(query.lower()))
     with sqlite3.connect(path) as connection:
         rows = connection.execute("SELECT file_path, start_line, content, vector FROM repository_chunks WHERE repository_path = ? AND repository_sha = ?", (repository_path, repository_sha)).fetchall()
     results = []
     for file_path, start_line, content, stored_vector in rows:
         vector = json.loads(stored_vector)
-        score = sum(left * right for left, right in zip(query_vector, vector))
-        results.append({"path": file_path, "start_line": start_line, "content": content, "score": round(score, 4)})
+        cosine_score = sum(left * right for left, right in zip(query_vector, vector))
+        content_terms = set(TOKEN_PATTERN.findall(content.lower()))
+        lexical_score = len(query_terms & content_terms) / len(query_terms) if query_terms else 0.0
+        score = 0.35 * cosine_score + 0.65 * lexical_score
+        results.append({"path": file_path, "start_line": start_line, "content": content, "score": round(score, 4), "lexical_score": round(lexical_score, 4)})
     return sorted(results, key=lambda item: item["score"], reverse=True)[:limit]
