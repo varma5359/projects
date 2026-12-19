@@ -1,0 +1,28 @@
+name: GAI-MP-01 CI
+
+on:
+  push:
+    paths:
+      - "07_GenAI_Agentic_AI_Developer/GAI-MP-01_enterprise-multi-document-rag-knowledge-assistant/**"
+      - ".github/workflows/project-ci.yml"
+  pull_request:
+    paths:
+      - "07_GenAI_Agentic_AI_Developer/GAI-MP-01_enterprise-multi-document-rag-knowledge-assistant/**"
+      - ".github/workflows/project-ci.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 07_GenAI_Agentic_AI_Developer/GAI-MP-01_enterprise-multi-document-rag-knowledge-assistant
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev]"
+      - run: python -m compileall src tests
+      - run: pytest -q

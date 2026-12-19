@@ -1,3 +1,0 @@
-document_id,title,department,classification,version,effective_from,effective_to,owner,groups,source_uri
-pump_restart_sop,Pump Restart Standard Operating Procedure,maintenance,internal,2,2026-01-01,,Maintenance Operations,maintenance,data/corpus/pump_restart_sop.md
-safety_policy,Industrial Safety Policy,all,public,3,2026-01-01,,Safety Office,all,data/corpus/safety_policy.md
