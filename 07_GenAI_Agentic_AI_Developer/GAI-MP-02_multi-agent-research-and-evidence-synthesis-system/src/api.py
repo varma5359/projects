@@ -1,10 +1,23 @@
-from fastapi import FastAPI, HTTPException
+import time, uuid
+from fastapi import FastAPI, HTTPException, Request
+from src.observability import log_event
 from langgraph.types import Command
 from src.models import ResearchBrief
 from src.workflow import build_workflow
 
 app=FastAPI(title="Northstar Research and Evidence System",version="0.1.0")
 workflow=build_workflow()
+
+@app.middleware("http")
+async def request_trace(request: Request, call_next):
+    request_id=uuid.uuid4().hex
+    started=time.perf_counter()
+    response=await call_next(request)
+    log_event("http_request", request_id=request_id, method=request.method,
+        path=request.url.path, status_code=response.status_code,
+        latency_ms=round((time.perf_counter()-started)*1000,2))
+    response.headers["X-Request-ID"]=request_id
+    return response
 
 @app.get("/health")
 def health():
