@@ -1,0 +1,160 @@
+import fnmatch
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from src.config import ROOT, EXCLUDED, MAX_FILE_BYTES, MAX_OUTPUT_CHARS, TOOL_TIMEOUT
+from src.models import CodeMatch, FileExcerpt, TestSummary, PatchProposal, PatchValidation
+
+SECRET_NAMES = {".env", ".env.local", ".env.production", "id_rsa", "id_ed25519", "credentials.json"}
+TEXT_SUFFIXES = {".py", ".md", ".txt", ".toml", ".yaml", ".yml", ".json", ".ini", ".cfg", ".js", ".ts", ".tsx", ".jsx", ".html", ".css", ".sql", ".sh"}
+
+class RepositoryError(ValueError):
+    pass
+
+def repository_root(root: Path = ROOT) -> Path:
+    resolved = root.expanduser().resolve()
+    if not resolved.is_dir():
+        raise RepositoryError("Repository root is not a directory")
+    return resolved
+
+def snapshot_sha(root: Path = ROOT) -> str:
+    root = repository_root(root)
+    try:
+        result = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=3, check=False)
+        if result.returncode == 0 and result.stdout.strip():
+            return result.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    digest = hashlib.sha256()
+    for path in sorted(iter_files(root)):
+        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+def _safe_path(path: str, root: Path = ROOT) -> Path:
+    root = repository_root(root)
+    candidate = (root / path).resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError as exc:
+        raise RepositoryError("Path is outside the approved repository") from exc
+    if candidate.is_symlink():
+        raise RepositoryError("Symlinks are not allowed")
+    if any(part in EXCLUDED for part in candidate.relative_to(root).parts):
+        raise RepositoryError("Path is excluded from repository inspection")
+    if candidate.name.lower() in SECRET_NAMES or candidate.name.lower().startswith(".env"):
+        raise RepositoryError("Secret-like files are not available")
+    return candidate
+
+def iter_files(root: Path = ROOT):
+    root = repository_root(root)
+    for current, dirs, names in os.walk(root, followlinks=False):
+        dirs[:] = [d for d in dirs if d not in EXCLUDED and not (Path(current) / d).is_symlink()]
+        for name in names:
+            path = Path(current) / name
+            relative = path.relative_to(root)
+            if path.is_symlink() or name.lower() in SECRET_NAMES or name.lower().startswith(".env"):
+                continue
+            if any(part in EXCLUDED for part in relative.parts) or path.suffix.lower() not in TEXT_SUFFIXES:
+                continue
+            try:
+                if path.stat().st_size <= MAX_FILE_BYTES:
+                    yield path
+            except OSError:
+                continue
+
+def list_files(path_glob: str = "**/*", root: Path = ROOT) -> list[str]:
+    root = repository_root(root)
+    return [p.relative_to(root).as_posix() for p in iter_files(root) if fnmatch.fnmatch(p.relative_to(root).as_posix(), path_glob)][:500]
+
+def search_code(query: str, path_glob: str | None = None, root: Path = ROOT) -> list[CodeMatch]:
+    if not query.strip():
+        raise RepositoryError("Search query cannot be empty")
+    root = repository_root(root)
+    matches = []
+    for path in iter_files(root):
+        relative = path.relative_to(root).as_posix()
+        if path_glob and not fnmatch.fnmatch(relative, path_glob):
+            continue
+        try:
+            for number, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+                if query.casefold() in line.casefold():
+                    matches.append(CodeMatch(path=relative, line=number, text=line[:500]))
+                    if len(matches) >= 100:
+                        return matches
+        except OSError:
+            continue
+    return matches
+
+def read_file(path: str, start_line: int = 1, end_line: int = 120, root: Path = ROOT) -> FileExcerpt:
+    if start_line < 1 or end_line < start_line or end_line - start_line > 200:
+        raise RepositoryError("Line range must be valid and no wider than 200 lines")
+    target = _safe_path(path, root)
+    if not target.is_file() or target.suffix.lower() not in TEXT_SUFFIXES or target.stat().st_size > MAX_FILE_BYTES:
+        raise RepositoryError("File is unavailable or exceeds the inspection limit")
+    lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
+    content = "\n".join(lines[start_line - 1:end_line])[:MAX_OUTPUT_CHARS]
+    return FileExcerpt(path=target.relative_to(repository_root(root)).as_posix(), start_line=start_line, end_line=min(end_line, len(lines)), content=content, repository_sha=snapshot_sha(root))
+
+def inspect_dependencies(root: Path = ROOT) -> dict:
+    result = {}
+    for name in ("pyproject.toml", "requirements.txt", "package.json", "Pipfile"):
+        path = root / name
+        if path.is_file() and not path.is_symlink() and path.stat().st_size <= MAX_FILE_BYTES:
+            result[name] = path.read_text(encoding="utf-8", errors="replace")[:MAX_OUTPUT_CHARS]
+    return result
+
+def discover_tests(root: Path = ROOT) -> list[str]:
+    root = repository_root(root)
+    return [p.relative_to(root).as_posix() for p in iter_files(root) if p.name.startswith("test_") or p.name.endswith("_test.py")][:100]
+
+def run_allowlisted_tests(test_target: str, root: Path = ROOT) -> TestSummary:
+    root = repository_root(root)
+    allowed = discover_tests(root)
+    if test_target not in allowed and test_target not in {"all", "tests"}:
+        raise RepositoryError("Test target is not in the discovered pytest allowlist")
+    target = str(root) if test_target in {"all", "tests"} else str(_safe_path(test_target, root))
+    try:
+        result = subprocess.run([sys.executable, "-m", "pytest", "-q", target], cwd=root, capture_output=True, text=True, timeout=TOOL_TIMEOUT, shell=False)
+        output = (result.stdout + result.stderr)[-MAX_OUTPUT_CHARS:]
+        return TestSummary(target=test_target, passed=result.returncode == 0, exit_code=result.returncode, output=output)
+    except subprocess.TimeoutExpired as exc:
+        output = ((exc.stdout or "") + (exc.stderr or ""))[-MAX_OUTPUT_CHARS:] if isinstance(exc.stdout, str) else "Test execution timed out"
+        return TestSummary(target=test_target, passed=False, exit_code=-1, output=output, timed_out=True)
+
+def validate_diff_scope(diff: str, base_sha: str, root: Path = ROOT) -> PatchValidation:
+    issues = []
+    current = snapshot_sha(root)
+    if base_sha != current:
+        issues.append("Repository snapshot changed; regenerate the proposal and request review again")
+    if not diff.startswith("diff --git "):
+        issues.append("Proposal must be a unified git diff")
+    paths = re.findall(r"^diff --git a/(.*?) b/(.*?)$", diff, flags=re.MULTILINE)
+    changed = []
+    for old, new in paths:
+        changed.extend([old, new])
+        for item in (old, new):
+            try:
+                target = _safe_path(item, root)
+                if target.suffix.lower() not in TEXT_SUFFIXES:
+                    issues.append(f"Unsupported file type: {item}")
+            except RepositoryError as exc:
+                issues.append(str(exc))
+    if not paths:
+        issues.append("Diff contains no file changes")
+    if len(set(changed)) > 5:
+        issues.append("A proposal may touch at most five files")
+    if any(line.startswith(("+++ /dev/null", "--- /dev/null")) for line in diff.splitlines()):
+        issues.append("File deletion proposals are not accepted")
+    return PatchValidation(valid=not issues, base_sha=base_sha, issues=issues)
+
+def apply_approved_patch(proposal: PatchProposal, approval_token: str, expected_token: str, root: Path = ROOT) -> None:
+    if not approval_token or approval_token != expected_token:
+        raise RepositoryError("Explicit local approval is required")
+    validation = validate_diff_scope(proposal.diff, proposal.base_sha, root)
+    if not validation.valid:
+        raise RepositoryError("; ".join(validation.issues))
+    raise RepositoryError("Patch application is intentionally disabled in this portfolio demo; review and apply the diff manually")
