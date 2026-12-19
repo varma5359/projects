@@ -65,3 +65,9 @@ def test_working_tree_change_invalidates_snapshot(tmp_path):
     before=snapshot_sha(root)
     (root/"app.py").write_text("def changed():\n    return True\n",encoding="utf-8")
     assert snapshot_sha(root)!=before
+
+def test_repository_parent_named_private_does_not_hide_files(tmp_path):
+    root=tmp_path/"private"
+    root.mkdir()
+    make_repo(root)
+    assert "app.py" in list_files(root=root)
