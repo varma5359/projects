@@ -1,0 +1,2 @@
+CEDARLINE SAMPLE
+INVOICE_JSON: {"supplier_id":"SUP-200","supplier_name":"Cedar Ridge Components","invoice_number":"INV-1002","invoice_date":"2026-12-02","currency":"USD","po_number":"PO-7002","line_items":[{"description":"USB-C cables","item_code":"CABLE-USB","quantity":"20","unit_price":"5.20","tax_rate":"8.25","line_total":"104.00"}],"subtotal":"104.00","tax_total":"8.58","total":"112.58","source_page":1,"confidence":0.92,"evidence":{"invoice_number":"page 1: INV-1002","total":"page 1: 112.58"}}
