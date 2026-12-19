@@ -64,7 +64,31 @@ def prepare_case(invoice, match):
         return case
 
 
-def review_case(case_id, reviewer_id, decision, invoice):
+def prepare_extraction_case(document_id, reason):
+    initialize_db()
+    key = hashlib.sha256(f"extraction:{document_id}:{reason}".encode("utf-8")).hexdigest()
+    with sqlite3.connect(DB_PATH) as db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute("SELECT payload FROM approval_cases WHERE idempotency_key=?", (key,)).fetchone()
+        if row:
+            return ApprovalCase.model_validate_json(row[0])
+        case = ApprovalCase(
+            case_id=str(uuid4()),
+            invoice_number=None,
+            supplier_id=None,
+            status="review_required",
+            reasons=["Invoice extraction is incomplete; manual document review is required"],
+            evidence={"document_id": document_id, "extraction_error": reason},
+            idempotency_key=key,
+        )
+        db.execute(
+            "INSERT INTO approval_cases(case_id, invoice_number, supplier_id, status, idempotency_key, payload) VALUES(?,?,?,?,?,?)",
+            (case.case_id, "", "", case.status, key, case.model_dump_json()),
+        )
+        return case
+
+
+def review_case(case_id, reviewer_id, decision, invoice=None):
     if not reviewer_id or not reviewer_id.strip():
         raise ValueError("Reviewer identity is required")
     if decision not in {"approve", "reject"}:
@@ -81,7 +105,9 @@ def review_case(case_id, reviewer_id, decision, invoice):
             raise ValueError("Approval case not found")
 
         case = ApprovalCase.model_validate_json(row[0])
-        if case.invoice_number != invoice.invoice_number or case.supplier_id != invoice.supplier_id:
+        if invoice is None and decision == "approve":
+            raise ValueError("An invoice with validated fields is required before payable preparation")
+        if invoice is not None and (case.invoice_number != invoice.invoice_number or case.supplier_id != invoice.supplier_id):
             raise ValueError("Review invoice does not match the approval case")
 
         target = "payable_prepared" if decision == "approve" else "rejected"
