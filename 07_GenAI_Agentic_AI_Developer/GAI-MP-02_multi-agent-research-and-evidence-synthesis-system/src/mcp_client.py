@@ -10,7 +10,7 @@ async def call_research_tool(name: str, arguments: dict):
             available=await session.list_tools()
             if name not in {tool.name for tool in available.tools}:
                 raise RuntimeError(f"MCP server does not expose {name}")
-            result=await session.call_tool(name,arguments)
+            result=await asyncio.wait_for(session.call_tool(name,arguments),timeout=15)
             if not result.content:
                 return {}
             return json.loads(result.content[0].text)
