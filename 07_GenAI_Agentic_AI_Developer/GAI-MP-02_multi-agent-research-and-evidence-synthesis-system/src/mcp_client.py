@@ -17,8 +17,13 @@ async def call_research_tool(name: str, arguments: dict):
                 latency_ms=round((time.perf_counter()-started)*1000,2))
             if not result.content:
                 return {}
-            value=result.content[0].text
-            for _ in range(3):
+            value=getattr(result,"structuredContent",None)
+            if value is None:
+                value=result.content[0].text if result.content else {}
+            for _ in range(4):
+                if isinstance(value,dict) and set(value)=={"result"}:
+                    value=value["result"]
+                    continue
                 if not isinstance(value,str):
                     break
                 try:
