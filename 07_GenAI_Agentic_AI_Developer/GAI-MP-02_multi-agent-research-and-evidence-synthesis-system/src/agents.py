@@ -35,3 +35,23 @@ def synthesize_report(brief: ResearchBrief, claims: list[dict], assessments: lis
         paragraphs=paragraphs,evidence_claim_ids=[item["claim_id"] for item in supported],
         limitations=["Synthetic source registry only","Draft requires human review",
                      "Unsupported claims are excluded"])
+
+def choose_search_queries(question: str) -> list[str]:
+    """Use an LLM function call to select a bounded search query; caller enforces policy."""
+    if not os.getenv("OPENAI_API_KEY"):
+        return [question]
+    from langchain_openai import ChatOpenAI
+    tool_schema = {
+        "name": "search_sources",
+        "description": "Search the approved research source registry for evidence relevant to a research question.",
+        "parameters": {"type": "object", "properties": {
+            "query": {"type": "string", "description": "A focused source-search query"}
+        }, "required": ["query"]}
+    }
+    model = ChatOpenAI(model=os.getenv("CHAT_MODEL", "gpt-4o-mini"), temperature=0)
+    response = model.bind_tools([tool_schema], tool_choice="auto").invoke(
+        [("system", "Choose one focused search query by calling search_sources. Do not set source permissions."),
+         ("human", question)]
+    )
+    queries = [call["args"].get("query", "").strip() for call in response.tool_calls]
+    return [query for query in queries[:3] if query] or [question]
