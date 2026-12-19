@@ -1,0 +1,6 @@
+source,input,accepted,rejected,duplicates
+plan_reference,2,2,0,0
+customers,180,180,0,0
+subscriptions,192,192,0,0
+billing_events,989,985,3,1
+product_usage,469,469,0,0

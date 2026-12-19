@@ -1,0 +1,3 @@
+plan_id,plan_name,list_price,currency,effective_from,effective_to,reason,source_file,batch,row_number,original
+A,Basic,20,USD,2025-01-01 00:00:00+00:00,2026-01-01 00:00:00+00:00,,plan_reference.csv,b0b422cdd93e,2,"{""currency"": ""USD"", ""effective_from"": ""2025-01-01"", ""effective_to"": ""2026-01-01"", ""list_price"": ""20"", ""plan_id"": ""A"", ""plan_name"": ""Basic""}"
+B,Plus,40,USD,2025-01-01 00:00:00+00:00,2026-01-01 00:00:00+00:00,,plan_reference.csv,b0b422cdd93e,3,"{""currency"": ""USD"", ""effective_from"": ""2025-01-01"", ""effective_to"": ""2026-01-01"", ""list_price"": ""40"", ""plan_id"": ""B"", ""plan_name"": ""Plus""}"

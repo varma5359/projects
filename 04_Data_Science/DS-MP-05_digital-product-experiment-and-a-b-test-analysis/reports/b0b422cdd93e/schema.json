@@ -1,0 +1,91 @@
+{
+  "old": {
+    "plan_reference": {
+      "plan_id": "plan_id",
+      "plan_name": "plan_name",
+      "list_price": "list_price",
+      "currency": "currency",
+      "effective_from": "effective_from",
+      "effective_to": "effective_to"
+    },
+    "customers": {
+      "customer_id": "customer_id",
+      "signup_timestamp": "signup_timestamp",
+      "acquisition_channel": "acquisition_channel",
+      "country_group": "country_group",
+      "customer_type": "customer_type"
+    },
+    "subscriptions": {
+      "subscription_id": "subscription_id",
+      "customer_id": "customer_id",
+      "plan_id": "plan_id",
+      "start_timestamp": "start_timestamp",
+      "end_timestamp": "end_timestamp",
+      "subscription_status": "subscription_status",
+      "billing_frequency": "billing_frequency"
+    },
+    "billing_events": {
+      "event_id": "event_id",
+      "invoice_id": "invoice_id",
+      "customer_id": "customer_id",
+      "event_type": "event_type",
+      "event_timestamp": "event_timestamp",
+      "amount": "amount",
+      "currency": "currency",
+      "status": "status",
+      "received_at": "received_at"
+    },
+    "product_usage": {
+      "usage_event_id": "usage_event_id",
+      "customer_id": "customer_id",
+      "event_timestamp": "event_timestamp",
+      "activity_type": "activity_type",
+      "quantity": "quantity"
+    }
+  },
+  "new": {
+    "plan_reference": {
+      "plan_id": "plan_id",
+      "plan_name": "plan_name",
+      "list_price": "list_price",
+      "currency": "currency",
+      "effective_from": "effective_from",
+      "effective_to": "effective_to"
+    },
+    "customers": {
+      "customer_id": "customer_id",
+      "signup_timestamp": "signup_timestamp",
+      "acquisition_channel": "acquisition_channel",
+      "country_group": "country_group",
+      "customer_type": "customer_type"
+    },
+    "subscriptions": {
+      "subscription_id": "subscription_id",
+      "customer_id": "customer_id",
+      "plan_id": "plan_id",
+      "start_timestamp": "start_timestamp",
+      "end_timestamp": "end_timestamp",
+      "subscription_status": "subscription_status",
+      "billing_frequency": "billing_frequency"
+    },
+    "billing_events": {
+      "event_id": "event_id",
+      "invoice_id": "invoice_id",
+      "client_id": "customer_id",
+      "event_type": "event_type",
+      "event_timestamp": "event_timestamp",
+      "amount": "amount",
+      "currency": "currency",
+      "status": "status",
+      "received_at": "received_at"
+    },
+    "product_usage": {
+      "usage_event_id": "usage_event_id",
+      "customer_id": "customer_id",
+      "event_timestamp": "event_timestamp",
+      "activity_type": "activity_type",
+      "quantity": "quantity"
+    }
+  },
+  "review_required": true
+}
