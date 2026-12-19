@@ -1,5 +1,6 @@
 import asyncio
 import json
+import os
 import sys
 import time
 from contextlib import AsyncExitStack
@@ -18,6 +19,7 @@ class ProcurementMCPClient:
         params = StdioServerParameters(
             command=sys.executable,
             args=["-m", "src.mcp_server.server"],
+            env=os.environ.copy(),
         )
         read_stream, write_stream = await self.stack.enter_async_context(stdio_client(params))
         self.session = await self.stack.enter_async_context(ClientSession(read_stream, write_stream))
