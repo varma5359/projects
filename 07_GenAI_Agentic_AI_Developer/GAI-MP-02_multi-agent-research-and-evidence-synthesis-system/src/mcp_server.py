@@ -45,7 +45,7 @@ def open_source(source_id: str, allowed_domains: list[str], excluded_domains: li
 def extract_claims(source: dict) -> list[dict]:
     """Extract traceable sentence-level claims from one opened source passage."""
     import re
-    sentences=[part.strip() for part in re.split(r"(?<=[.!?])\\s+",source["passage"]) if len(part.strip())>30]
+    sentences=[part.strip() for part in re.split(r"(?<=[.!?])\s+",source["passage"]) if len(part.strip())>30]
     return [{"claim_id":f'{source["source_id"]}-C{index+1}',"text":sentence,
         "source_id":source["source_id"],"source_url":source["url"],
         "source_title":source["title"],"quote":sentence}
