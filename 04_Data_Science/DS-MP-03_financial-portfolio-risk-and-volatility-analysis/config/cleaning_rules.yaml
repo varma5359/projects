@@ -1,0 +1,22 @@
+version: '2.0'
+formats:
+- '%Y-%m-%d'
+- '%d/%m/%Y'
+- '%Y-%m-%d %H:%M:%S'
+- '%Y-%m-%dT%H:%M:%S%z'
+nulls:
+- ''
+- NA
+- 'NULL'
+- N/A
+jump: 0.15
+coverage: 0.9
+windows:
+- 10
+- 20
+annual_days: 252
+sources:
+- asset_reference
+- market_calendar
+- portfolio_weights
+- market_prices

@@ -2,7 +2,7 @@
 
 Operations should first audit follow-up completeness across facilities and burden groups. Of 1,099 eligible index patients, 117 lacked complete observation. Among 982 observed patients, 141 had an unplanned inpatient return within days 1-30 (14.36%, Wilson 95% interval 12.30-16.69%). These are simulated retrospective associations. Never use this exercise for individual care, diagnosis or treatment.
 
-Use Python 3.13 in this folder with a fresh virtual environment. Run `python -m pip install -r requirements.txt`, `python main.py`, then `python -m pytest -q`. Open `jupyter lab analysis.ipynb` for the walkthrough. See validation.txt for the recorded test run. All data is fictional. Use only synthetic inputs. Keep raw snapshots for audit and use a new directory for corrections.
+Use Python 3.13 in this folder with a fresh virtual environment. Run `python -m pip install -r requirements.txt`, `python main.py`, then `python -m pytest -q`. Open `jupyter lab notebooks` for the walkthrough. See outputs/validation.txt for the recorded test run. All data is fictional. Use only synthetic inputs. Keep raw snapshots for audit and use a new directory for corrections.
 
 ### Protocol and privacy
 Seed 29 simulates 1,200 adult keys, repeat encounters for every fifth key, positive Poisson-based stays and a binary return label whose probability depends on prior admissions, stay and condition count. Follow-up loss also depends on burden. No real people, text notes or direct identifiers. The outcome is a supplied synthetic label independent of later generated episode dates. All dates in the generated extract are in scope.

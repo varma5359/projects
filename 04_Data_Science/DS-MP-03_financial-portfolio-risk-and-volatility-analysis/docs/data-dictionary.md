@@ -1,0 +1,3 @@
+# Market feeds
+
+All identifiers are text. asset_reference is unique by asset_id. asset_name and asset_class describe the instrument, exchange sets the calendar and currency the valuation unit. market_calendar holds an exchange and UTC calendar_date with binary is_trading_day. market_prices is unique per asset_id and observation_date, with positive adjusted_close in the quoted currency and provider provenance. portfolio_weights stores fractional target weight by portfolio_id, asset_id and effective_from, through effective_to inclusive. No required value can be imputed. Optional adjusted_volume remains in the original payload.

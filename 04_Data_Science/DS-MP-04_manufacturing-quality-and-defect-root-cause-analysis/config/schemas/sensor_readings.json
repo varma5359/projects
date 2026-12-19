@@ -1,0 +1,29 @@
+{
+  "fields": [
+    "reading_id",
+    "machine_id",
+    "event_timestamp",
+    "sensor_name",
+    "reading_value",
+    "unit",
+    "received_at"
+  ],
+  "key": [
+    "reading_id"
+  ],
+  "dates": [
+    "event_timestamp",
+    "received_at"
+  ],
+  "numbers": [
+    "reading_value"
+  ],
+  "nullable": [
+    "reading_value"
+  ],
+  "allowed": {
+    "sensor_name": [
+      "Temperature"
+    ]
+  }
+}

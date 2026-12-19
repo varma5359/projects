@@ -1,103 +1,154 @@
+import hashlib
+import json
+import logging
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from .intake import execute, flag, validate_schema
-from .quality import build_quality_fact_tables, reconcile_production_metrics, summarize
+
+from src.cleaning import parse_fields
+from src.ingestion import discover_production_batches, load_source_file
+from src.profiling import profile_quality_dataset
+from src.quarantine import quarantine_invalid_records, reconcile_pipeline_run
+from src.reporting import analyze, publish
+from src.schema_mapping import (
+    flag,
+    load_config,
+    normalize_source_schema,
+    validate_schema,
+)
+from src.validation import validate
 
 
-def validate_production_schema(df: pd.DataFrame, schema_config: dict) -> dict:
-    """Check headers and report domain violations against a feed specification."""
-    report = validate_schema(df,schema_config)
-    report["invalid"] = {}
-    for col, values in schema_config.get("allowed",{}).items():
-        if col in df:
-            report["invalid"][col] = int((~df[col].isin(values)).sum())
-    for col in schema_config.get("numbers",[]):
-        if col in df:
-            report["invalid"][col] = int((df[col].notna() & pd.to_numeric(df[col],errors="coerce").isna()).sum())
-    return report
+def prepare(raw: pd.DataFrame, name: str, config: dict, batch: str) -> tuple:
+    """Profile, validate and mark exact replay versus conflicting identity."""
+    spec = config["tables"][name]
+    data = normalize_source_schema(raw, name, config)
+    schema = validate_schema(data, spec)
+    if schema["missing"]:
+        raise ValueError(f"{name}: missing {schema['missing']}")
+    mapping = dict(zip(raw.columns, data.columns))
+    normalized = data.apply(lambda s: s.str.strip().replace(config["nulls"], pd.NA))
+    profile = profile_quality_dataset(normalized, name)
+    frame = normalized[spec["fields"]].copy()
+    frame["reason"] = ""
+    frame["source_file"] = name + ".csv"
+    frame["batch"] = batch
+    frame["row_number"] = np.arange(len(frame)) + 2
+    frame["original"] = [
+        json.dumps(row, sort_keys=True) for row in raw.to_dict("records")
+    ]
+    parse_fields(frame, spec, config, profile)
+    duplicates = raw.duplicated()
+    keys = spec["key"]
+    conflicts = frame.loc[~duplicates].duplicated(keys, keep=False)
+    flag(frame, conflicts.reindex(frame.index, fill_value=False), "conflicting key")
+    return (
+        frame.loc[~duplicates].copy(),
+        frame[duplicates],
+        profile.reset_index(),
+        mapping,
+    )
 
 
-def normalize_measurement_units(df: pd.DataFrame, unit_config: dict) -> pd.DataFrame:
-    """Apply registered scale and offset without modifying the source reading."""
-    d = df.copy()
-    d["temperature_c"] = np.nan
-    for unit,(scale,offset) in unit_config.items():
-        mask = d.unit.eq(unit)
-        d.loc[mask,"temperature_c"] = d.loc[mask,"reading_value"]*scale+offset
-    flag(d,~d.unit.isin(unit_config),"unknown unit")
-    return d
-
-
-def clean_sensor_readings(df: pd.DataFrame, range_config: dict) -> pd.DataFrame:
-    """Retain extreme readings and distinguish observed from unavailable samples."""
-    d = normalize_measurement_units(df,range_config["units"])
-    d["outlier"] = d.temperature_c.notna() & ~d.temperature_c.between(d.valid_min,d.valid_max)
-    d["missing_reading"] = d.temperature_c.isna()
-    return d
-
-
-def clean_inspection_events(df: pd.DataFrame, cleaning_config: dict) -> pd.DataFrame:
-    """Keep measurement gaps and audit inconsistent outcomes."""
-    d = df.copy()
-    flag(d,d.defect_flag.eq(0) != d.defect_code.eq("OK"),"flag and code disagree")
-    d["missing_measurement"] = d[["measurement_a","measurement_b"]].isna().any(axis=1)
-    return d
-
-
-def check_times(d: pd.DataFrame, col: str, config: dict) -> None:
-    """Window by UTC event time. Late arrivals restate the original window."""
-    flag(d,~d[col].between(pd.Timestamp(config["start"],tz="UTC"),
-                           pd.Timestamp(config["end"],tz="UTC"),inclusive="left"),"outside period")
-    if "received_at" in d:
-        lag = d.received_at-d[col]
-        flag(d,lag<pd.Timedelta(0),"negative delay")
-        d["late"] = lag>pd.Timedelta(hours=config["delay_hours"])
-
-
-def validate(name: str, d: pd.DataFrame, tables: dict, config: dict) -> pd.DataFrame:
-    """Validate reference ownership, component balances and chronology."""
-    keys = ["machine_id","line_id","product_id"]
-    if name=="reference_data":
-        flag(d,d.valid_min>=d.valid_max,"reference range")
-        return d
-    ref = tables["reference_data"]
-    if name=="production_runs":
-        check_times(d,"production_timestamp",config)
-        owned = pd.MultiIndex.from_frame(d[keys]).isin(pd.MultiIndex.from_frame(ref[keys]))
-        flag(d,pd.Series(~owned,index=d.index),"unknown equipment combination")
-        flag(d,d.filter(regex="^units_").lt(0).any(axis=1) |
-             (d.units_inspected>d.units_started) |
-             (d.units_passed_first_time+d.units_reworked+d.units_scrapped!=d.units_inspected),
-             "production balance")
-    if name=="inspection_events":
-        check_times(d,"inspection_timestamp",config)
-        runs = tables["production_runs"][["run_id","production_timestamp",*keys]]
-        d = d.merge(runs,on="run_id",how="left",validate="m:1")
-        flag(d,d.machine_id.isna(),"unknown run")
-        age = d.inspection_timestamp-d.production_timestamp
-        flag(d,~age.between(pd.Timedelta(0),pd.Timedelta(hours=12),inclusive="left"),"outside shift")
-        codes = keys+["defect_code"]
-        valid = pd.MultiIndex.from_frame(d[codes]).isin(pd.MultiIndex.from_frame(ref[codes]))
-        flag(d,pd.Series(~valid,index=d.index),"unregistered defect")
-        d = clean_inspection_events(d,config)
-    if name=="sensor_readings":
-        check_times(d,"event_timestamp",config)
-        limits = ref[["machine_id","valid_min","valid_max"]].drop_duplicates()
-        d = d.merge(limits,on="machine_id",how="left",validate="m:1")
-        flag(d,d.valid_min.isna(),"missing machine limits")
-        d = clean_sensor_readings(d,config)
-    return d
-
-
-def analyze(tables: dict, config: dict, folder: Path) -> dict:
-    """Check unit coverage before aggregating independent facts."""
-    facts = build_quality_fact_tables(tables["production_runs"],tables["inspection_events"],
-                                      tables["sensor_readings"])
-    reconcile_production_metrics(facts)
-    return summarize(facts,config,folder)
+def execute(
+    data_dir: Path, config_path: Path, output_dir: Path, domain, analyze
+) -> dict:
+    """Run one snapshot. Only complete batches receive a success manifest."""
+    config = load_config(config_path)
+    config_hash = hashlib.sha256(
+        json.dumps(config, sort_keys=True).encode()
+    ).hexdigest()
+    if not config["formats"] or not config["tables"] or not config["version"]:
+        raise ValueError("Check formats, contract and version")
+    files = discover_production_batches(data_dir, config)
+    identity = config_hash + "".join(f["sha256"] for f in files)
+    batch = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    root = Path(output_dir)
+    folder = root / "reports" / batch
+    quarantine = root / "data/quarantine" / batch
+    logs = root / "logs" / batch
+    for target in [quarantine, logs]:
+        target.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = dict(
+        batch=batch,
+        version=config["version"],
+        config_hash=config_hash,
+        sources=files,
+        status="running",
+        steps=[],
+    )
+    status = logs / "manifest.json"
+    previous = root / "logs" / "accepted_schema.json"
+    baseline = json.loads(previous.read_text()) if previous.exists() else {}
+    schemas, tables, counts, profiles, rejected, repeats = {}, {}, [], [], [], []
+    try:
+        for name, spec in config["tables"].items():
+            raw = load_source_file(Path(data_dir) / f"{name}.csv", spec)
+            frame, replay, profile, mapping = prepare(raw, name, config, batch)
+            manifest.setdefault("transformations", []).append(
+                dict(
+                    source=name,
+                    loaded=len(raw),
+                    normalized=len(raw),
+                    after_exact_replays=len(frame),
+                    replays=len(replay),
+                )
+            )
+            profiles.append(profile)
+            repeats.append(replay)
+            schemas[name] = mapping
+            clean = domain(name, frame, tables, config)
+            valid, bad = quarantine_invalid_records(clean, clean.reason)
+            rejected.append(bad)
+            meta = dict(source=name, key=spec["key"], duplicates=len(replay))
+            count = reconcile_pipeline_run(meta, raw, valid, bad)
+            counts.append(count)
+            manifest["steps"].append(count)
+            tables[name] = valid
+        pd.concat([p.astype(object) for p in profiles]).to_csv(
+            folder / "profile.csv", index=False
+        )
+        pd.concat(rejected).to_csv(quarantine / "quarantine.csv", index=False)
+        pd.concat(repeats).to_csv(quarantine / "duplicates.csv", index=False)
+        pd.DataFrame(counts).to_csv(folder / "reconciliation.csv", index=False)
+        diff = folder / "schema.json"
+        if not diff.exists():
+            diff.write_text(
+                json.dumps(
+                    dict(
+                        old=baseline, new=schemas, review_required=schemas != baseline
+                    ),
+                    indent=2,
+                )
+            )
+        results = analyze(tables, config, folder)
+        publish(root, batch, tables, results)
+        previous.write_text(json.dumps(schemas, indent=2))
+        manifest["status"] = "accepted"
+        return dict(
+            path=folder,
+            quarantine=quarantine,
+            results=results,
+            tables=tables,
+            manifest=manifest,
+        )
+    except Exception as error:
+        manifest.update(status="failed", error=str(error))
+        logging.error("Batch %s stopped: %s", batch, error)
+        raise
+    finally:
+        status.write_text(json.dumps(manifest, indent=2))
+        (logs / "run.jsonl").write_text(
+            "\n".join(
+                json.dumps(x)
+                for x in [*counts, dict(batch=batch, status=manifest["status"])]
+            )
+            + "\n"
+        )
 
 
 def run_quality_pipeline(data_dir: Path, config_path: Path, output_dir: Path) -> dict:
     """Rebuild one immutable plant snapshot."""
-    return execute(data_dir,config_path,output_dir,validate,analyze)
+    return execute(data_dir, config_path, output_dir, validate, analyze)

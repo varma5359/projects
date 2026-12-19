@@ -1,0 +1,17 @@
+{
+  "fields": [
+    "asset_id",
+    "asset_name",
+    "asset_class",
+    "currency",
+    "exchange"
+  ],
+  "key": [
+    "asset_id"
+  ],
+  "allowed": {
+    "currency": [
+      "USD"
+    ]
+  }
+}

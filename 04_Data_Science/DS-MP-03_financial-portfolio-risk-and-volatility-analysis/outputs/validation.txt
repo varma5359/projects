@@ -1,0 +1,5 @@
+2026-12-19 Python 3.13.14
+python -m pytest -q -p no:cacheprovider
+4 passed in 4.11s
+python main.py passed
+01_pipeline_review.ipynb and 02_risk_investigation.ipynb code cells passed

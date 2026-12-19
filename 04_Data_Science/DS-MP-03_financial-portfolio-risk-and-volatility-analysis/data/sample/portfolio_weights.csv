@@ -1,0 +1,4 @@
+portfolio_id,asset_id,weight,effective_from,effective_to
+Core,A,0.5,2025-01-01,2025-02-28
+Core,B,0.3,2025-01-01,2025-02-28
+Core,C,0.2,2025-01-01,2025-02-28

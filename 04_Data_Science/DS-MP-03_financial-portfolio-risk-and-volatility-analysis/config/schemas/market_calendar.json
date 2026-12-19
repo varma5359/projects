@@ -1,0 +1,23 @@
+{
+  "fields": [
+    "exchange",
+    "calendar_date",
+    "is_trading_day"
+  ],
+  "key": [
+    "exchange",
+    "calendar_date"
+  ],
+  "dates": [
+    "calendar_date"
+  ],
+  "numbers": [
+    "is_trading_day"
+  ],
+  "allowed": {
+    "is_trading_day": [
+      "0",
+      "1"
+    ]
+  }
+}

@@ -1,4 +1,0 @@
-asset_id,asset_name,asset_class,currency,exchange,reason,source_file,batch,row_number,original
-A,Index A,Equity,USD,SIM,,asset_reference.csv,0540ac7b10ce,2,"{""asset_class"": ""Equity"", ""asset_id"": ""A"", ""asset_name"": ""Index A"", ""currency"": ""USD"", ""exchange"": ""SIM""}"
-B,Index B,Equity,USD,SIM,,asset_reference.csv,0540ac7b10ce,3,"{""asset_class"": ""Equity"", ""asset_id"": ""B"", ""asset_name"": ""Index B"", ""currency"": ""USD"", ""exchange"": ""SIM""}"
-C,Index C,Equity,USD,SIM,,asset_reference.csv,0540ac7b10ce,4,"{""asset_class"": ""Equity"", ""asset_id"": ""C"", ""asset_name"": ""Index C"", ""currency"": ""USD"", ""exchange"": ""SIM""}"

@@ -1,0 +1,9 @@
+2026-12-19
+3.13.14
+python -m pytest -q -p no:cacheprovider
+.....                                                                    [100%]
+5 passed in 5.97s
+python main.py passed
+01_data_quality_and_reconciliation.ipynb code cells passed
+02_cohort_retention.ipynb code cells passed
+03_customer_value_analysis.ipynb code cells passed

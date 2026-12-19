@@ -1,5 +1,0 @@
-2026-12-19 Python 3.13.14
-python -m pytest -q : 2 passed, panel assertion counted both metrics. Corrected expected count.
-python -m pytest -q test_retail.py::test_panel
-.                                                                        [100%]
-1 passed in 7.32s

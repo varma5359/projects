@@ -1,0 +1,30 @@
+{
+  "fields": [
+    "plan_id",
+    "plan_name",
+    "list_price",
+    "currency",
+    "effective_from",
+    "effective_to"
+  ],
+  "key": [
+    "plan_id",
+    "effective_from"
+  ],
+  "dates": [
+    "effective_from",
+    "effective_to"
+  ],
+  "numbers": [
+    "list_price"
+  ],
+  "money": [
+    "list_price"
+  ],
+  "decimal": ".",
+  "allowed": {
+    "currency": [
+      "USD"
+    ]
+  }
+}

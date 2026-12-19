@@ -1,120 +1,152 @@
+import hashlib
+import json
+import logging
 from pathlib import Path
-import matplotlib.pyplot as plt
+
 import numpy as np
 import pandas as pd
-from .intake import execute, flag
+
+from src.cleaning import parse_fields
+from src.ingestion import discover_input_files, load_source_file
+from src.profiling import profile_dataset
+from src.reconciliation import reconcile_pipeline_run, split_valid_and_quarantined
+from src.reporting import analyze, publish
+from src.schema import load_config, normalize_column_names, validate_schema
+from src.validation import validate
 
 
-def clean_market_data(df: pd.DataFrame, cleaning_config: dict) -> pd.DataFrame:
-    """Flag invalid prices and unusually large chronological changes."""
-    d = df.sort_values(["asset_id","observation_date"]).copy()
-    flag(d,d.adjusted_close.le(0),"nonpositive close")
-    move = d.groupby("asset_id").adjusted_close.pct_change(fill_method=None)
-    d["jump"] = move.abs() > cleaning_config["jump"]
-    return d
+def prepare(raw: pd.DataFrame, name: str, config: dict, batch: str) -> tuple:
+    """Profile, validate and mark exact replay versus conflicting identity."""
+    spec = config["tables"][name]
+    data = normalize_column_names(raw, spec.get("aliases", {}))
+    schema = validate_schema(data, spec)
+    if schema["missing"]:
+        raise ValueError(f"{name}: missing {schema['missing']}")
+    mapping = dict(zip(raw.columns, data.columns))
+    normalized = data.apply(lambda s: s.str.strip().replace(config["nulls"], pd.NA))
+    profile = profile_dataset(normalized, name)
+    frame = normalized[spec["fields"]].copy()
+    frame["reason"] = ""
+    frame["source_file"] = name + ".csv"
+    frame["batch"] = batch
+    frame["row_number"] = np.arange(len(frame)) + 2
+    frame["original"] = [
+        json.dumps(row, sort_keys=True) for row in raw.to_dict("records")
+    ]
+    parse_fields(frame, spec, config, profile)
+    duplicates = raw.duplicated()
+    keys = spec["key"]
+    conflicts = frame.loc[~duplicates].duplicated(keys, keep=False)
+    if (conflicts & frame.loc[~duplicates, keys].notna().all(axis=1)).any():
+        raise ValueError(f"{name}: conflicting key {keys}")
+    return (
+        frame.loc[~duplicates].copy(),
+        frame[duplicates],
+        profile.reset_index(),
+        mapping,
+    )
 
 
-def validate(name: str, d: pd.DataFrame, tables: dict, config: dict) -> pd.DataFrame:
-    """Check market keys, reference currency, calendar and weight intervals."""
-    if name in ["portfolio_weights","market_prices"]:
-        ref = tables["asset_reference"].set_index("asset_id")
-        flag(d,~d.asset_id.isin(ref.index),"unknown asset")
-    if name == "portfolio_weights":
-        flag(d,~d.weight.between(0,1) | (d.effective_from>d.effective_to),"allocation")
-    if name == "market_prices":
-        flag(d,d.currency.ne(d.asset_id.map(ref.currency)),"currency mismatch")
-        cal = tables["market_calendar"]
-        sessions = cal[cal.is_trading_day==1].set_index(["exchange","calendar_date"])
-        pairs = pd.MultiIndex.from_arrays([d.asset_id.map(ref.exchange),d.observation_date])
-        flag(d,pd.Series(~pairs.isin(sessions.index),index=d.index),"outside session")
-        return clean_market_data(d,config)
-    return d
+def execute(
+    data_dir: Path, config_path: Path, output_dir: Path, domain, analyze
+) -> dict:
+    """Run one snapshot. Only complete batches receive a success manifest."""
+    config = load_config(config_path)
+    config_hash = hashlib.sha256(
+        json.dumps(config, sort_keys=True).encode()
+    ).hexdigest()
+    if not config["formats"] or not config["tables"] or not config["version"]:
+        raise ValueError("Check formats, contract and version")
+    files = discover_input_files(data_dir, config)
+    identity = config_hash + "".join(f["sha256"] for f in files)
+    batch = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    root = Path(output_dir)
+    folder = root / "reports" / batch
+    quarantine = root / "data/quarantine" / batch
+    logs = root / "logs" / batch
+    for target in [quarantine, logs]:
+        target.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = dict(
+        batch=batch,
+        version=config["version"],
+        config_hash=config_hash,
+        sources=files,
+        status="running",
+        steps=[],
+    )
+    status = logs / "manifest.json"
+    previous = root / "logs" / "accepted_schema.json"
+    baseline = json.loads(previous.read_text()) if previous.exists() else {}
+    schemas, tables, counts, profiles, rejected, repeats = {}, {}, [], [], [], []
+    try:
+        for name, spec in config["tables"].items():
+            raw = load_source_file(Path(data_dir) / f"{name}.csv", spec)
+            frame, replay, profile, mapping = prepare(raw, name, config, batch)
+            manifest.setdefault("transformations", []).append(
+                dict(
+                    source=name,
+                    loaded=len(raw),
+                    normalized=len(raw),
+                    after_exact_replays=len(frame),
+                    replays=len(replay),
+                )
+            )
+            profiles.append(profile)
+            repeats.append(replay)
+            schemas[name] = mapping
+            clean = domain(name, frame, tables, config)
+            valid, bad = split_valid_and_quarantined(clean, clean.reason)
+            rejected.append(bad)
+            meta = dict(source=name, key=spec["key"], duplicates=len(replay))
+            count = reconcile_pipeline_run(meta, raw, valid, bad)
+            counts.append(count)
+            manifest["steps"].append(count)
+            tables[name] = valid
+        pd.concat([p.astype(object) for p in profiles]).to_csv(
+            folder / "profile.csv", index=False
+        )
+        pd.concat(rejected).to_csv(quarantine / "quarantine.csv", index=False)
+        pd.concat(repeats).to_csv(quarantine / "duplicates.csv", index=False)
+        pd.DataFrame(counts).to_csv(folder / "reconciliation.csv", index=False)
+        diff = folder / "schema.json"
+        if not diff.exists():
+            diff.write_text(
+                json.dumps(
+                    dict(
+                        old=baseline, new=schemas, review_required=schemas != baseline
+                    ),
+                    indent=2,
+                )
+            )
+        results = analyze(tables, config, folder)
+        publish(root, batch, tables, results)
+        previous.write_text(json.dumps(schemas, indent=2))
+        manifest["status"] = "accepted"
+        return dict(
+            path=folder,
+            quarantine=quarantine,
+            results=results,
+            tables=tables,
+            manifest=manifest,
+        )
+    except Exception as error:
+        manifest.update(status="failed", error=str(error))
+        logging.error("Batch %s stopped: %s", batch, error)
+        raise
+    finally:
+        status.write_text(json.dumps(manifest, indent=2))
+        (logs / "run.jsonl").write_text(
+            "\n".join(
+                json.dumps(x)
+                for x in [*counts, dict(batch=batch, status=manifest["status"])]
+            )
+            + "\n"
+        )
 
 
-def build_market_returns(prices_df: pd.DataFrame, method: str = "simple") -> pd.DataFrame:
-    """Use the preceding aligned session only. A missing quote breaks the chain."""
-    if method not in ["simple","log"]:
-        raise ValueError("Choose simple or log")
-    d = prices_df.sort_values(["asset_id","observation_date"]).copy()
-    previous = d.groupby("asset_id").adjusted_close.shift()
-    ratio = d.adjusted_close / previous.where(previous>0)
-    d["return"] = np.log(ratio) if method=="log" else ratio-1
-    return d
-
-
-def path_metrics(series: pd.Series, window: int, annual: int) -> pd.DataFrame:
-    """Compound observed returns and include starting capital in peak history."""
-    growth = (1+series).cumprod()
-    return pd.DataFrame({"return":series,"cumulative":growth-1,
-        "drawdown":growth/growth.cummax().clip(lower=1)-1,
-        "volatility":series.rolling(window).std()*np.sqrt(annual)})
-
-
-def calculate_portfolio_risk(returns_df: pd.DataFrame, weights_df: pd.DataFrame,
-                             config: dict) -> pd.DataFrame:
-    """Daily rebalance at effective weights. Require complete invested returns."""
-    results = []
-    for portfolio,w in weights_df.groupby("portfolio_id"):
-        x = returns_df.merge(w,on="asset_id",how="left")
-        x = x[x.observation_date.between(x.effective_from,x.effective_to)]
-        dates = pd.Index(returns_df.observation_date.unique()).sort_values()
-        totals = x.groupby("observation_date").weight.sum().reindex(dates)
-        if x.duplicated(["observation_date","asset_id"]).any() or not np.allclose(totals,1):
-            raise ValueError("Overlapping or incomplete effective weights")
-        x = x[x.weight>0].copy()
-        x["contribution"] = x.weight*x["return"]
-        daily = x.groupby("observation_date").contribution.agg(lambda s:s.sum(skipna=False))
-        metrics = path_metrics(daily,config["window"],config["annual_days"])
-        results.append(metrics.assign(portfolio=portfolio).reset_index())
-    return pd.concat(results,ignore_index=True)
-
-
-def analyze(tables: dict, config: dict, folder: Path) -> dict:
-    """Publish aligned observations, pair counts and alternative risk assumptions."""
-    ref = tables["asset_reference"]
-    calendar = tables["market_calendar"]
-    dates = calendar[calendar.is_trading_day==1].merge(ref,on="exchange")
-    grid = dates[["asset_id","calendar_date"]].rename(columns={"calendar_date":"observation_date"})
-    keys = ["asset_id","observation_date"]
-    d = grid.merge(tables["market_prices"][keys+["adjusted_close"]],how="left",
-                   validate="1:1").sort_values(keys)
-    d["gap"] = d.adjusted_close.isna()
-    if set(d.asset_id)!=set(ref.asset_id) or (1-d.groupby("asset_id").gap.mean()).min()<config["coverage"]:
-        raise ValueError("Insufficient market coverage")
-    r = build_market_returns(d)
-    r["log_return"] = build_market_returns(d,"log")["return"]
-    wide = r.pivot(index="observation_date",columns="asset_id",values="return")
-    present = wide.notna().astype(int)
-    paths = []
-    for asset,s in wide.items():
-        m = path_metrics(s,config["windows"][-1],config["annual_days"])
-        paths.append(m.assign(asset=asset,max_drawdown=m.drawdown.min()).reset_index())
-    rows = []
-    weights = tables["portfolio_weights"]
-    for policy in ["strict","bridge"]:
-        sample = r if policy=="strict" else build_market_returns(d[~d.gap])
-        if policy=="bridge":
-            sample = d[keys].merge(sample,on=keys,how="left")
-        for mix in ["scheduled","equal"]:
-            w = weights.copy()
-            if mix=="equal":
-                w["weight"] = 1/w.groupby(["portfolio_id","effective_from"]).weight.transform("size")
-            for window in config["windows"]:
-                risk = calculate_portfolio_risk(sample,w,dict(config,window=window))
-                if policy=="strict" and mix=="scheduled" and window==config["windows"][-1]:
-                    primary = risk
-                for pid, part in risk.groupby("portfolio"):
-                    rows.append(dict(policy=policy,window=window,mix=mix,portfolio=pid,
-                        sessions=part["return"].count(),mean_vol=part.volatility.mean(),
-                        max_drawdown=part.drawdown.min(),annual_sd=part["return"].std()*np.sqrt(config["annual_days"])))
-    primary.pivot(index="observation_date",columns="portfolio",values="drawdown").plot(ylabel="Drawdown fraction")
-    plt.tight_layout()
-    plt.savefig(folder/"drawdown.png")
-    plt.close()
-    return dict(returns=r,assets=pd.concat(paths),correlation=wide.corr().reset_index(),
-                counts=(present.T@present).reset_index(),risk=primary,sensitivity=pd.DataFrame(rows))
-
-
-def run_market_data_pipeline(data_dir: Path, config_path: Path, output_dir: Path) -> dict:
+def run_market_data_pipeline(
+    data_dir: Path, config_path: Path, output_dir: Path
+) -> dict:
     """Process a complete historical market snapshot."""
-    return execute(data_dir,config_path,output_dir,validate,analyze)
+    return execute(data_dir, config_path, output_dir, validate, analyze)

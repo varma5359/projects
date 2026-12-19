@@ -1,103 +1,155 @@
+import hashlib
+import json
+import logging
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from .intake import execute, flag, validate_schema
-from .economics import analyze
+
+from src.cleaning import parse_fields
+from src.ingestion import discover_customer_data_sources, load_source_file
+from src.profiling import profile_customer_dataset
+from src.reporting import analyze, publish
+from src.schema_mapping import (
+    flag,
+    load_config,
+    normalize_customer_schema,
+    validate_schema,
+)
+from src.validation import quarantine_customer_records, reconcile_pipeline_run, validate
 
 
-def validate_customer_contract(df: pd.DataFrame, source_name: str, schema_config: dict) -> dict:
-    """Report structural and categorical contract violations."""
-    spec = schema_config["tables"][source_name]
-    report = validate_schema(df,spec)
-    report["invalid"] = {c:int((~df[c].isin(values)).sum())
-                         for c,values in spec.get("allowed",{}).items() if c in df}
-    return report
+def prepare(raw: pd.DataFrame, name: str, config: dict, batch: str) -> tuple:
+    """Profile, validate and mark exact replay versus conflicting identity."""
+    spec = config["tables"][name]
+    data = normalize_customer_schema(raw, name, config)
+    schema = validate_schema(data, spec)
+    if schema["missing"]:
+        raise ValueError(f"{name}: missing {schema['missing']}")
+    mapping = dict(zip(raw.columns, data.columns))
+    normalized = data.apply(lambda s: s.str.strip().replace(config["nulls"], pd.NA))
+    profile = profile_customer_dataset(normalized, name)
+    frame = normalized[spec["fields"]].copy()
+    frame["reason"] = ""
+    frame["source_file"] = name + ".csv"
+    frame["batch"] = batch
+    frame["row_number"] = np.arange(len(frame)) + 2
+    frame["original"] = [
+        json.dumps(row, sort_keys=True) for row in raw.to_dict("records")
+    ]
+    parse_fields(frame, spec, config, profile)
+    duplicates = raw.duplicated()
+    keys = spec["key"]
+    conflicts = frame.loc[~duplicates].duplicated(keys, keep=False)
+    flag(frame, conflicts.reindex(frame.index, fill_value=False), "conflicting key")
+    return (
+        frame.loc[~duplicates].copy(),
+        frame[duplicates],
+        profile.reset_index(),
+        mapping,
+    )
 
 
-def normalize_customer_identifiers(df: pd.DataFrame, id_config: dict) -> pd.DataFrame:
-    """Trim identifier edges only. Never infer identity from similar values."""
-    out = df.copy()
-    for key in id_config["key"] + ["customer_id"]:
-        if key in out:
-            out[key] = out[key].astype("string").str.strip()
-    return out
+def execute(
+    data_dir: Path, config_path: Path, output_dir: Path, domain, analyze
+) -> dict:
+    """Run one snapshot. Only complete batches receive a success manifest."""
+    config = load_config(config_path)
+    config_hash = hashlib.sha256(
+        json.dumps(config, sort_keys=True).encode()
+    ).hexdigest()
+    if not config["formats"] or not config["tables"] or not config["version"]:
+        raise ValueError("Check formats, contract and version")
+    files = discover_customer_data_sources(data_dir, config)
+    identity = config_hash + "".join(f["sha256"] for f in files)
+    batch = hashlib.sha256(identity.encode()).hexdigest()[:12]
+    root = Path(output_dir)
+    folder = root / "reports" / batch
+    quarantine = root / "data/quarantine" / batch
+    logs = root / "logs" / batch
+    for target in [quarantine, logs]:
+        target.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = dict(
+        batch=batch,
+        version=config["version"],
+        config_hash=config_hash,
+        sources=files,
+        status="running",
+        steps=[],
+    )
+    status = logs / "manifest.json"
+    previous = root / "logs" / "accepted_schema.json"
+    baseline = json.loads(previous.read_text()) if previous.exists() else {}
+    schemas, tables, counts, profiles, rejected, repeats = {}, {}, [], [], [], []
+    try:
+        for name, spec in config["tables"].items():
+            raw = load_source_file(Path(data_dir) / f"{name}.csv", spec)
+            frame, replay, profile, mapping = prepare(raw, name, config, batch)
+            manifest.setdefault("transformations", []).append(
+                dict(
+                    source=name,
+                    loaded=len(raw),
+                    normalized=len(raw),
+                    after_exact_replays=len(frame),
+                    replays=len(replay),
+                )
+            )
+            profiles.append(profile)
+            repeats.append(replay)
+            schemas[name] = mapping
+            clean = domain(name, frame, tables, config)
+            valid, bad = quarantine_customer_records(clean, clean.reason)
+            rejected.append(bad)
+            meta = dict(source=name, key=spec["key"], duplicates=len(replay))
+            count = reconcile_pipeline_run(meta, raw, valid, bad)
+            counts.append(count)
+            manifest["steps"].append(count)
+            tables[name] = valid
+        pd.concat([p.astype(object) for p in profiles]).to_csv(
+            folder / "profile.csv", index=False
+        )
+        pd.concat(rejected).to_csv(quarantine / "quarantine.csv", index=False)
+        pd.concat(repeats).to_csv(quarantine / "duplicates.csv", index=False)
+        pd.DataFrame(counts).to_csv(folder / "reconciliation.csv", index=False)
+        diff = folder / "schema.json"
+        if not diff.exists():
+            diff.write_text(
+                json.dumps(
+                    dict(
+                        old=baseline, new=schemas, review_required=schemas != baseline
+                    ),
+                    indent=2,
+                )
+            )
+        results = analyze(tables, config, folder)
+        publish(root, batch, tables, results)
+        previous.write_text(json.dumps(schemas, indent=2))
+        manifest["status"] = "accepted"
+        return dict(
+            path=folder,
+            quarantine=quarantine,
+            results=results,
+            tables=tables,
+            manifest=manifest,
+        )
+    except Exception as error:
+        manifest.update(status="failed", error=str(error))
+        logging.error("Batch %s stopped: %s", batch, error)
+        raise
+    finally:
+        status.write_text(json.dumps(manifest, indent=2))
+        (logs / "run.jsonl").write_text(
+            "\n".join(
+                json.dumps(x)
+                for x in [*counts, dict(batch=batch, status=manifest["status"])]
+            )
+            + "\n"
+        )
 
 
-def clean_billing_events(df: pd.DataFrame, cleaning_config: dict) -> pd.DataFrame:
-    """Parse source amounts and distinguish event dates from late receipt."""
-    d = df.copy()
-    spec = cleaning_config["tables"]["billing_events"]
-    amounts = d.amount.astype("string").str.replace(spec["decimal"],".",regex=False)
-    valid = amounts.str.fullmatch(r"\d+(?:\.\d{1,2})?")
-    d["amount"] = pd.to_numeric(amounts.where(valid),errors="coerce")
-    flag(d,d.amount.isna(),"invalid amount")
-    flag(d,d.event_type.eq("failed")!=d.status.eq("failed"),"event status mismatch")
-    flag(d,d.received_at<d.event_timestamp,"receipt precedes event")
-    d["late"] = d.received_at.dt.strftime("%Y-%m")>d.event_timestamp.dt.strftime("%Y-%m")
-    return d
-
-
-def reconcile_billing_events(events_df: pd.DataFrame, reconciliation_config: dict) -> pd.DataFrame:
-    """Audit unique notifications, single-charge invoices and cumulative reversals."""
-    d = events_df.copy()
-    flag(d,d.event_id.duplicated(False),"duplicate notification")
-    keys = ["customer_id","invoice_id"]
-    groups = d.groupby(keys)
-    d["gross"] = d.amount.where(d.event_type=="payment",0)
-    d["billed"] = d.amount.where(d.event_type=="invoice",0)
-    d["net"] = d.amount*d.event_type.map(reconciliation_config["signs"])
-    d["reversals"] = d.gross-d.net
-    d["refunds"] = d.amount.where(d.event_type=="refund",0)
-    posted = d.event_type.eq("payment")
-    paid_at = d.event_timestamp.where(posted).groupby([d.customer_id,d.invoice_id]).transform("min")
-    flag(d,(d.reversals>0)&(d.event_timestamp<paid_at),"early reversal")
-    invalid = ((groups.billed.transform("sum")<groups.gross.transform("sum")) |
-               (groups.gross.transform("sum").round(2)<groups.reversals.transform("sum").round(2)) |
-               (groups.event_type.transform(lambda s:(s=="invoice").sum())!=1) |
-               (groups.event_type.transform(lambda s:(s=="payment").sum())>1))
-    flag(d,invalid,"unbalanced invoice")
-    flag(d,d.reason.ne("").groupby([d.customer_id,d.invoice_id]).transform("any"),"invoice held")
-    return d
-
-
-def validate(name: str, d: pd.DataFrame, tables: dict, config: dict) -> pd.DataFrame:
-    """Enforce customer links, plan periods, status transitions and billing rules."""
-    d = normalize_customer_identifiers(d,config["tables"][name])
-    close = pd.Timestamp(config["close"],tz="UTC")
-    if name=="plan_reference":
-        flag(d,(d.list_price<0)|(d.effective_to<=d.effective_from),"plan period or price")
-        return d
-    if name=="customers":
-        flag(d,d.signup_timestamp>=close,"incomplete cohort")
-        return d
-    signup = d.customer_id.map(tables["customers"].set_index("customer_id").signup_timestamp)
-    flag(d,signup.isna(),"unknown customer")
-    if name=="subscriptions":
-        flag(d,(d.start_timestamp<signup)|(d.end_timestamp<=d.start_timestamp)|
-             (d.subscription_status.eq("Cancelled")!=d.end_timestamp.notna()),"invalid period")
-        plans = tables["plan_reference"]
-        linked = d.merge(plans,on="plan_id",how="left")
-        applicable = linked[linked.start_timestamp.between(linked.effective_from,linked.effective_to,inclusive="left")]
-        flag(d,d.subscription_id.map(applicable.subscription_id.value_counts()).ne(1),"plan version")
-        ordered = d[d.reason==""].sort_values("start_timestamp")
-        prior_end = ordered.end_timestamp.fillna(close).groupby(ordered.customer_id).shift()
-        if (ordered.start_timestamp<prior_end).any():
-            raise ValueError("Overlapping subscription periods")
-        return d
-    flag(d,(d.event_timestamp<signup)|(d.event_timestamp>=close),"outside customer window")
-    if name=="product_usage":
-        flag(d,d.quantity<0,"negative usage")
-        return d
-    d = clean_billing_events(d,config)
-    periods = tables["subscriptions"]
-    joined = d.merge(periods,on="customer_id",how="left")
-    matches = joined.event_timestamp.between(joined.start_timestamp,
-                                             joined.end_timestamp.fillna(close),inclusive="left")
-    flag(d,d.event_type.isin(["invoice","payment","failed"]) &
-         ~d.event_id.isin(joined.loc[matches,"event_id"]),"outside subscription")
-    return reconcile_billing_events(d,config)
-
-
-def run_customer_analytics_pipeline(data_dir: Path, config_path: Path, output_dir: Path) -> dict:
+def run_customer_analytics_pipeline(
+    data_dir: Path, config_path: Path, output_dir: Path
+) -> dict:
     """Publish reconciled economics for a full subscription snapshot."""
-    return execute(data_dir,config_path,output_dir,validate,analyze)
+    return execute(data_dir, config_path, output_dir, validate, analyze)

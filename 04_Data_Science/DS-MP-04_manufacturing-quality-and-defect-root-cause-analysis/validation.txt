@@ -1,5 +1,0 @@
-2026-12-19
-Python 3.13.14
-python -m pytest -q
-....                                                                     [100%]
-4 passed in 6.92s

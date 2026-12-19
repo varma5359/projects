@@ -1,5 +1,0 @@
-{"source": "asset_reference", "input": 3, "accepted": 3, "rejected": 0, "duplicates": 0}
-{"source": "market_calendar", "input": 120, "accepted": 120, "rejected": 0, "duplicates": 0}
-{"source": "portfolio_weights", "input": 6, "accepted": 6, "rejected": 0, "duplicates": 0}
-{"source": "market_prices", "input": 259, "accepted": 255, "rejected": 3, "duplicates": 1}
-{"batch": "671926e429ca", "status": "accepted"}

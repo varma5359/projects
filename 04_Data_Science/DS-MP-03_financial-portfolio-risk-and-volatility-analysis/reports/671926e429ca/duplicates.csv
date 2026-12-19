@@ -1,2 +1,0 @@
-asset_id,asset_name,asset_class,currency,exchange,reason,source_file,batch,row_number,original,calendar_date,is_trading_day,portfolio_id,weight,effective_from,effective_to,observation_date,adjusted_close,provider
-A,,,USD,,,market_prices.csv,671926e429ca,257,"{""adjusted_close"": ""100.4261"", ""adjusted_volume"": ""330"", ""currency"": ""USD"", ""provider"": ""P1"", ""session_date"": ""01/01/2025"", ""ticker"": ""A""}",,,,,,,2025-01-01 00:00:00+00:00,100.4261,P1
