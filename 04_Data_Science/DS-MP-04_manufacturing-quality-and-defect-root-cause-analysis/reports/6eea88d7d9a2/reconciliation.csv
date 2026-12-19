@@ -1,0 +1,5 @@
+source,input,accepted,rejected,duplicates
+reference_data,6,6,0,0
+production_runs,32,32,0,0
+inspection_events,771,768,3,0
+sensor_readings,98,96,1,1

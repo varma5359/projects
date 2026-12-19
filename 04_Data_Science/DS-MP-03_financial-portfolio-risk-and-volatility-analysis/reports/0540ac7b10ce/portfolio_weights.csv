@@ -1,0 +1,7 @@
+portfolio_id,asset_id,weight,effective_from,effective_to,reason,source_file,batch,row_number,original
+Core,A,0.5,2025-01-01 00:00:00+00:00,2025-02-28 00:00:00+00:00,,portfolio_weights.csv,0540ac7b10ce,2,"{""asset_id"": ""A"", ""effective_from"": ""2025-01-01"", ""effective_to"": ""2025-02-28"", ""portfolio_id"": ""Core"", ""weight"": ""0.5""}"
+Core,B,0.3,2025-01-01 00:00:00+00:00,2025-02-28 00:00:00+00:00,,portfolio_weights.csv,0540ac7b10ce,3,"{""asset_id"": ""B"", ""effective_from"": ""2025-01-01"", ""effective_to"": ""2025-02-28"", ""portfolio_id"": ""Core"", ""weight"": ""0.3""}"
+Core,C,0.2,2025-01-01 00:00:00+00:00,2025-02-28 00:00:00+00:00,,portfolio_weights.csv,0540ac7b10ce,4,"{""asset_id"": ""C"", ""effective_from"": ""2025-01-01"", ""effective_to"": ""2025-02-28"", ""portfolio_id"": ""Core"", ""weight"": ""0.2""}"
+Core,A,0.3,2025-03-01 00:00:00+00:00,2025-04-30 00:00:00+00:00,,portfolio_weights.csv,0540ac7b10ce,5,"{""asset_id"": ""A"", ""effective_from"": ""2025-03-01"", ""effective_to"": ""2025-04-30"", ""portfolio_id"": ""Core"", ""weight"": ""0.3""}"
+Core,B,0.3,2025-03-01 00:00:00+00:00,2025-04-30 00:00:00+00:00,,portfolio_weights.csv,0540ac7b10ce,6,"{""asset_id"": ""B"", ""effective_from"": ""2025-03-01"", ""effective_to"": ""2025-04-30"", ""portfolio_id"": ""Core"", ""weight"": ""0.3""}"
+Core,C,0.4,2025-03-01 00:00:00+00:00,2025-04-30 00:00:00+00:00,,portfolio_weights.csv,0540ac7b10ce,7,"{""asset_id"": ""C"", ""effective_from"": ""2025-03-01"", ""effective_to"": ""2025-04-30"", ""portfolio_id"": ""Core"", ""weight"": ""0.4""}"

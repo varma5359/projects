@@ -1,0 +1,9 @@
+category,channel,promoted,days,mean_units,net,margin,margin_rate
+Food,Store,False,1447,15.570836,225310,90124,0.4
+Food,Store,True,793,19.764187,129955.5,35917.5,0.27638307
+Food,Web,False,40,28.25,11300,4520,0.4
+Food,Web,True,16,41.5625,5446.5,1456.5,0.26741944
+Home,Store,False,1461,16.602327,1212800,363840,0.3
+Home,Store,True,779,21.159178,680535,103630,0.15227725
+Home,Web,False,40,30.65,61300,18390,0.3
+Home,Web,True,16,39.5,25665,3545,0.13812585

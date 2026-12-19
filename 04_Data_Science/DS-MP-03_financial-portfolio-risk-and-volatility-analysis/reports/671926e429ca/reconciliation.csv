@@ -1,0 +1,5 @@
+source,input,accepted,rejected,duplicates
+asset_reference,3,3,0,0
+market_calendar,120,120,0,0
+portfolio_weights,6,6,0,0
+market_prices,259,255,3,1

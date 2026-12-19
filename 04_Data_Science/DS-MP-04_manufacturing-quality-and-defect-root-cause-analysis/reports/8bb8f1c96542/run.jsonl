@@ -1,0 +1,5 @@
+{"source": "reference_data", "input": 9, "accepted": 9, "rejected": 0, "duplicates": 0}
+{"source": "production_runs", "input": 48, "accepted": 48, "rejected": 0, "duplicates": 0}
+{"source": "inspection_events", "input": 1155, "accepted": 1152, "rejected": 3, "duplicates": 0}
+{"source": "sensor_readings", "input": 146, "accepted": 144, "rejected": 1, "duplicates": 1}
+{"batch": "8bb8f1c96542", "status": "accepted"}

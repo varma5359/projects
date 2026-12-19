@@ -1,0 +1,130 @@
+{
+  "version": "2.0",
+  "formats": [
+    "%Y-%m-%d",
+    "%d/%m/%Y",
+    "%Y-%m-%d %H:%M:%S",
+    "%Y-%m-%dT%H:%M:%S%z"
+  ],
+  "nulls": [
+    "",
+    "NA",
+    "NULL",
+    "N/A"
+  ],
+  "jump": 0.15,
+  "coverage": 0.9,
+  "windows": [
+    10,
+    20
+  ],
+  "annual_days": 252,
+  "tables": {
+    "asset_reference": {
+      "fields": [
+        "asset_id",
+        "asset_name",
+        "asset_class",
+        "currency",
+        "exchange"
+      ],
+      "key": [
+        "asset_id"
+      ],
+      "aliases": {
+        "ticker": "asset_id",
+        "symbol": "asset_id",
+        "instrument_code": "asset_id"
+      },
+      "allowed": {
+        "currency": [
+          "USD"
+        ]
+      }
+    },
+    "market_calendar": {
+      "fields": [
+        "exchange",
+        "calendar_date",
+        "is_trading_day"
+      ],
+      "key": [
+        "exchange",
+        "calendar_date"
+      ],
+      "dates": [
+        "calendar_date"
+      ],
+      "numbers": [
+        "is_trading_day"
+      ],
+      "allowed": {
+        "is_trading_day": [
+          "0",
+          "1"
+        ]
+      }
+    },
+    "portfolio_weights": {
+      "fields": [
+        "portfolio_id",
+        "asset_id",
+        "weight",
+        "effective_from",
+        "effective_to"
+      ],
+      "key": [
+        "portfolio_id",
+        "asset_id",
+        "effective_from"
+      ],
+      "numbers": [
+        "weight"
+      ],
+      "dates": [
+        "effective_from",
+        "effective_to"
+      ],
+      "aliases": {
+        "ticker": "asset_id",
+        "symbol": "asset_id",
+        "instrument_code": "asset_id"
+      }
+    },
+    "market_prices": {
+      "fields": [
+        "observation_date",
+        "asset_id",
+        "adjusted_close",
+        "currency",
+        "provider"
+      ],
+      "key": [
+        "asset_id",
+        "observation_date"
+      ],
+      "dates": [
+        "observation_date"
+      ],
+      "numbers": [
+        "adjusted_close"
+      ],
+      "allowed": {
+        "currency": [
+          "USD"
+        ]
+      },
+      "aliases": {
+        "ticker": "asset_id",
+        "symbol": "asset_id",
+        "instrument_code": "asset_id",
+        "date": "observation_date",
+        "trade_date": "observation_date",
+        "timestamp": "observation_date",
+        "session_date": "observation_date",
+        "adj_close": "adjusted_close",
+        "adjustedclose": "adjusted_close"
+      }
+    }
+  }
+}

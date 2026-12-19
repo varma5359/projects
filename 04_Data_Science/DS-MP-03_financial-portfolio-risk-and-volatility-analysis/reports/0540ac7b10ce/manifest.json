@@ -1,0 +1,62 @@
+{
+  "batch": "0540ac7b10ce",
+  "version": "2.0",
+  "config_hash": "a546b8bb0fb68ced6a3961ff68baa4d7f7e3ae22ca58fa1eb89a33373a791af2",
+  "sources": [
+    {
+      "source": "asset_reference",
+      "file": "asset_reference.csv",
+      "sha256": "16a4f581c8a252dd1512e92d5b0de7395f649deb6225a8060b94dc749f4c0d74",
+      "arrival": "2026-12-19T04:44:53.332741+00:00"
+    },
+    {
+      "source": "market_calendar",
+      "file": "market_calendar.csv",
+      "sha256": "30444c62cc40eee6b062745d7a001323abfcd9e1d3ba0e4d18605dfb4b5227e2",
+      "arrival": "2026-12-19T04:44:53.334385+00:00"
+    },
+    {
+      "source": "portfolio_weights",
+      "file": "portfolio_weights.csv",
+      "sha256": "eecbdb8890a2257fcd7b4de0c89bdcfa7d22dab3f31be3ab1a97ac2cd1e60296",
+      "arrival": "2026-12-19T04:44:53.336991+00:00"
+    },
+    {
+      "source": "market_prices",
+      "file": "market_prices.csv",
+      "sha256": "f3216cd6253ae456e493fe13a01181232882af35cb44f0ce4699c98c269cf993",
+      "arrival": "2026-12-19T04:44:53.339493+00:00"
+    }
+  ],
+  "status": "accepted",
+  "steps": [
+    {
+      "source": "asset_reference",
+      "input": 3,
+      "accepted": 3,
+      "rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "source": "market_calendar",
+      "input": 120,
+      "accepted": 120,
+      "rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "source": "portfolio_weights",
+      "input": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "source": "market_prices",
+      "input": 259,
+      "accepted": 255,
+      "rejected": 3,
+      "duplicates": 1
+    }
+  ]
+}

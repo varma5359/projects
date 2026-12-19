@@ -1,0 +1,9 @@
+category,channel,metric,days,exposed,pairs,stores,difference,low,high,p,skew,test
+Food,Store,units,2240,793,80,40,4.0075532,3.44308,4.5720264,3.7040029e-17,0.23297856,store paired t
+Food,Store,margin,2240,793,80,40,-17.571225,-19.296022,-15.846429,1.4373724e-22,-0.058947737,store paired t
+Food,Web,units,56,16,2,1,13.641186,,,,,insufficient
+Food,Web,margin,56,16,2,1,-21.534461,,,,,insufficient
+Home,Store,units,2240,779,80,40,4.4631597,3.9732867,4.9530328,7.5352888e-21,-0.1506425,store paired t
+Home,Store,margin,2240,779,80,40,-117.74543,-127.5031,-107.98775,3.1037349e-25,-0.26572562,store paired t
+Home,Web,units,56,16,2,1,8.5948204,,,,,insufficient
+Home,Web,margin,56,16,2,1,-251.15706,,,,,insufficient
