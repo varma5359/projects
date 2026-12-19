@@ -1,7 +1,4 @@
 # Evaluation
-
-The committed seed harness is deterministic and demonstrates the scoring path. It currently contains three cases, not the 50+ cases required for full brief acceptance.
-
-Expand to at least 50 synthetic cases covering clean invoices, low-quality scans, missing fields, duplicate invoices, partial receipt, price variance, tax discrepancy, currency mismatch, supplier mismatch, PO mismatch and malicious embedded instructions.
-
-Report field-level precision/recall, exact total match, PO matching accuracy, exception recall, false approval rate and processing time. Keep extraction quality, reconciliation correctness, MCP contract reliability and workflow reliability separate. False approval rate must be zero.
+The reproducible harness generates 50 synthetic invoices: 10 clean, 10 price-variance, 10 over-receipt, 10 currency-mismatch and 10 low-confidence cases. It reports exact expected variance-code matches by case and category.
+This validates deterministic reconciliation only. It does not measure OCR quality or live LLM extraction quality. Expand with scanned documents and human-labelled field ground truth before claiming OCR/LLM precision and recall.
+Required production-facing measures remain field precision/recall, exact monetary-total match, PO matching accuracy, exception recall, false-positive rate, false approval rate (zero), processing time, token use and cost. Keep extraction, reconciliation, MCP contract and workflow reliability scores separate.
