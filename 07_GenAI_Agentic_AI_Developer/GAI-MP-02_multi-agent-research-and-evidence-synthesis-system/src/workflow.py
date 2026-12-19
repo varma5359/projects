@@ -2,7 +2,7 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import interrupt
-from src.agents import create_research_plan, synthesize_report
+from src.agents import create_research_plan, synthesize_report, choose_search_queries
 from src.config import MAX_ROUNDS
 from src.models import ResearchBrief, EvidenceClaim
 from src.mcp_client import call_tool
@@ -26,7 +26,8 @@ def collect_sources(state):
     brief=ResearchBrief.model_validate(state["brief"])
     round_no=state.get("round",0)+1
     sources=list(state.get("sources",[]))
-    for query in state["plan"]["search_queries"]:
+    brief_queries = state["plan"]["search_queries"] + choose_search_queries(brief.question)
+    for query in list(dict.fromkeys(brief_queries))[:3]:
         found=call_tool("search_sources",{
             "query":query,"allowed_domains":brief.allowed_domains,
             "excluded_domains":brief.excluded_domains,"date_from":brief.date_from,
@@ -48,7 +49,8 @@ def collect_sources(state):
 def extract_evidence(state):
     claims=[]
     for source in state.get("sources",[]):
-        sentences=[part.strip() for part in source["passage"].replace("!","。").replace("?","。").split("。") if len(part.strip())>30]
+        import re
+        sentences=[part.strip() for part in re.split(r"(?<=[.!?])\\s+", source["passage"]) if len(part.strip())>30]
         for index,sentence in enumerate(sentences):
             claim_id=f'{source["source_id"]}-C{index+1}'
             claims.append(EvidenceClaim(claim_id=claim_id,text=sentence,source_id=source["source_id"],
