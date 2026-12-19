@@ -54,8 +54,8 @@ def extract_claims(source: dict) -> list[dict]:
         "source_id": source["source_id"],
         "source_url": source["url"],
         "source_title": source["title"],
-        "publisher": source["publisher"],
-        "publication_date": source["publication_date"],
+        "publisher": source.get("publisher", "Unknown"),
+        "publication_date": source.get("publication_date", ""),
         "accessed_at": source.get("accessed_at", ""),
         "quote": sentence
     } for index, sentence in enumerate(sentences)]
