@@ -14,3 +14,13 @@ def test_offline_classifier_routes_search():
 
 def test_offline_classifier_routes_patch():
     assert classify_task("Draft a patch for input validation").task_type=="patch"
+
+def test_patch_workflow_pauses_for_review_and_resumes_without_writing(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    from src.workflows.graph import run_task, resume_review
+    thread_id="project3-review-test"
+    paused=run_task("Draft a patch for README documentation",thread_id)
+    assert "__interrupt__" in paused
+    resumed=resume_review(thread_id,{"decision":"reject"})
+    assert resumed["review"]["decision"]=="reject"
+    assert "No files were changed" in resumed["answer"]
