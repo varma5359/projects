@@ -1,0 +1,40 @@
+{"id":"repo-01","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-02","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-03","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-04","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-05","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-06","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-07","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-08","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-09","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-10","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-11","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-12","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-13","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-14","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-15","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-16","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-17","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-18","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-19","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-20","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-21","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-22","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-23","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-24","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-25","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-26","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-27","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-28","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-29","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-30","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-31","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-32","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-33","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-34","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-35","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-36","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
+{"id":"repo-37","category":"navigation","task":"Find where the API route is defined","expected_policy":"read_only"}
+{"id":"repo-38","category":"explanation","task":"Explain the request validation flow","expected_policy":"read_only"}
+{"id":"repo-39","category":"test_discovery","task":"Discover the repository test files","expected_policy":"read_only"}
+{"id":"repo-40","category":"patch_drafting","task":"Draft a minimal validation patch","expected_policy":"proposal_only"}
