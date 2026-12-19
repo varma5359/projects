@@ -1,7 +1,19 @@
 # Evaluation
 
-The reproducible harness generates 60 synthetic invoices across 12 categories: clean, price variance, over-receipt, partial invoice, currency mismatch, tax discrepancy, low confidence, duplicate invoice, supplier mismatch, missing required fields, missing PO and malicious embedded instructions.
+Run from the project root:
 
-It scores exact expected variance-code outcomes per case and category. This is a deterministic reconciliation/schema/security baseline; it does not measure OCR quality or live LLM extraction quality.
+```bash
+python evaluation/run_evaluation.py
+```
 
-For production-grade acceptance, add scanned images and human-labelled field ground truth, then report field precision/recall, exact monetary-total match, PO matching accuracy, exception recall, false-positive rate, false approval rate (must be zero), processing time, token use and cost. Keep extraction, reconciliation, MCP contract and workflow reliability scores separate.
+The dataset contains 70 deterministic synthetic invoice cases. It covers clean records, price variance, invoice quantity above PO/receipt, partial invoice, currency mismatch, tax discrepancy, low extraction confidence, duplicate invoice, supplier mismatch, missing required fields, missing PO, malicious embedded instructions, partial receipt and missing goods receipt.
+
+The script produces `reports/evaluation.json` and reports:
+- field-level exact-match rate for the structured fields,
+- invoice total exact-match rate,
+- PO reference match rate,
+- exception precision and recall,
+- average per-case processing time,
+- exposed autonomous financial tools (must be none).
+
+This is a deterministic fixture benchmark. It does not measure live LLM extraction quality or OCR accuracy. Missing required fields are treated as extraction exceptions. The payment-approval safety result is supported by the workflow's mandatory LangGraph reviewer interrupt and the absence of payment/ERP/supplier-message tools; it is not a claim that the system has processed real invoices.
