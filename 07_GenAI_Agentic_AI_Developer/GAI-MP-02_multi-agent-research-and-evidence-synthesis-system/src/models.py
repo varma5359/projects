@@ -30,6 +30,9 @@ class EvidenceClaim(BaseModel):
     source_id: str
     source_url: str
     source_title: str
+    publisher: str = ""
+    publication_date: str = ""
+    accessed_at: str = ""
     quote: str
 
 class ClaimAssessment(BaseModel):
