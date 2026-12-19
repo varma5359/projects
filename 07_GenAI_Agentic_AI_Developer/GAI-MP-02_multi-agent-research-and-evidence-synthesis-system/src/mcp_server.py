@@ -40,6 +40,43 @@ def open_source(source_id: str, allowed_domains: list[str], excluded_domains: li
     return {"error":"Source is outside the permitted scope or was not found."}
 
 @mcp.tool()
+def extract_claims(source: dict) -> list[dict]:
+    """Extract traceable sentence-level claims from one opened source passage."""
+    import re
+    sentences=[part.strip() for part in re.split(r"(?<=[.!?])\\s+",source["passage"]) if len(part.strip())>30]
+    return [{"claim_id":f'{source["source_id"]}-C{index+1}',"text":sentence,
+        "source_id":source["source_id"],"source_url":source["url"],
+        "source_title":source["title"],"quote":sentence}
+        for index,sentence in enumerate(sentences)]
+
+@mcp.tool()
+def compare_claims(claims: list[dict], sources: list[dict]) -> list[dict]:
+    """Verify exact quote support and flag simple opposite-direction claim conflicts."""
+    source_map={source["source_id"]:source for source in sources}
+    assessments=[]
+    positive={"increased","rose","grew","improved","higher"}
+    negative={"decreased","fell","declined","worsened","lower"}
+    for claim in claims:
+        source=source_map.get(claim["source_id"])
+        supported=bool(source and claim["quote"] and claim["quote"] in source["passage"])
+        status="supported" if supported else "unsupported"
+        explanation="Exact quote matched its registered source." if supported else "Quote did not match the source passage."
+        words=set(claim["text"].lower().split())
+        for other in claims:
+            if other["claim_id"]==claim["claim_id"]:
+                continue
+            other_words=set(other["text"].lower().split())
+            overlap=words.intersection(other_words)-positive-negative
+            opposite=((words & positive and other_words & negative) or
+                      (words & negative and other_words & positive))
+            if len(overlap)>=3 and opposite:
+                status="conflicting"
+                explanation="Potential opposite-direction claims share key terms; human review is required."
+                break
+        assessments.append({"claim_id":claim["claim_id"],"status":status,"explanation":explanation})
+    return assessments
+
+@mcp.tool()
 def calculate_source_coverage(expected_topics: list[str], source_passages: list[str]) -> dict:
     """Calculate deterministic topic coverage over gathered passages."""
     text=" ".join(source_passages).lower()
