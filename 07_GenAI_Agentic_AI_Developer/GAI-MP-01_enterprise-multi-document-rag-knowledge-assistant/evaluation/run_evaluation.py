@@ -1,7 +1,7 @@
 """Run a lightweight, reproducible retrieval/abstention evaluation on the local corpus."""
 import json
 from pathlib import Path
-from knowledge_assistant.models import QuestionRequest, UserContext
+from knowledge_assistant.models import UserContext
 from knowledge_assistant.retrieval import KnowledgeBase
 from knowledge_assistant.workflow import evidence_is_sufficient
 
@@ -17,7 +17,7 @@ def run():
     cases = [json.loads(line) for line in (project / "evaluation" / "cases.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     user = UserContext(user_id="evaluation-user", department="maintenance", groups=["maintenance"], clearance="internal")
     knowledge = KnowledgeBase()
-    reciprocal_ranks, hits, abstention_hits = [], [], []
+    reciprocal_ranks, hits, abstention_results = [], [], []
     for case in cases:
         chunks = knowledge.search(case["question"], user, top_k=8)
         found = [item.document_id for item in chunks]
@@ -27,13 +27,16 @@ def run():
             reciprocal_ranks.append(1 / rank if rank else 0)
             hits.append(1 if rank else 0)
         if case["id"] in NO_ANSWER_IDS:
-            abstention_hits.append(0 if evidence_is_sufficient(case["question"], [item.model_dump() for item in chunks]) else 1)
+            sufficient = evidence_is_sufficient(case["question"], [item.model_dump() for item in chunks])
+            abstention_results.append({"id": case["id"], "correct": not sufficient, "retrieved_documents": found})
+    failures = [item for item in abstention_results if not item["correct"]]
     metrics = {
         "cases": len(cases),
         "retrieval_cases": len(hits),
         "recall_at_8": round(sum(hits) / len(hits), 3) if hits else None,
         "mrr_at_8": round(sum(reciprocal_ranks) / len(reciprocal_ranks), 3) if reciprocal_ranks else None,
-        "no_answer_abstention_accuracy": round(sum(abstention_hits) / len(abstention_hits), 3) if abstention_hits else None,
+        "no_answer_abstention_accuracy": round(sum(item["correct"] for item in abstention_results) / len(abstention_results), 3) if abstention_results else None,
+        "no_answer_failures": failures,
         "note": "Metrics are produced from the local synthetic corpus; they are not production performance claims."
     }
     output = project / "reports" / "evaluation_results.json"
