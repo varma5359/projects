@@ -1,6 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 from src.models import InvoiceExtraction, MatchResult, PurchaseOrder, GoodsReceipt
-from src.services.cases import prepare_case
+from src.services.cases import prepare_case, prepare_extraction_case
 from src.services.repository import lookup_supplier, fetch_purchase_order, fetch_goods_receipt
 from src.services.reconciliation import reconcile
 
@@ -46,6 +46,13 @@ def calculate_invoice_variance_mcp(invoice: dict, purchase_order: dict, goods_re
         supplier=supplier,
     )
     return [variance.model_dump(mode="json") for variance in result.variances]
+
+
+@server.tool()
+def create_extraction_exception_case(document_id: str, reason: str, actor_role: str) -> dict:
+    """Create a manual-review case when required invoice fields cannot be extracted. AP/admin only."""
+    require_role(actor_role, CASE_ROLES)
+    return prepare_extraction_case(document_id, reason).model_dump(mode="json")
 
 
 @server.tool()
