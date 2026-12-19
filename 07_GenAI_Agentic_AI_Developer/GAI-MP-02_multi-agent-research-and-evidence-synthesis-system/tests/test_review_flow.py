@@ -18,7 +18,7 @@ def test_graph_pauses_and_resumes_for_human_approval(monkeypatch):
             import re
             return [{"claim_id":f'{args["source"]["source_id"]}-C{i+1}',"text":s,"source_id":args["source"]["source_id"],
                 "source_url":args["source"]["url"],"source_title":args["source"]["title"],"quote":s}
-                for i,s in enumerate(re.split(r"(?<=[.!?])\\s+",args["source"]["passage"])) if len(s)>30]
+                for i,s in enumerate(re.split(r"(?<=[.!?])\s+",args["source"]["passage"])) if len(s)>30]
         if name=="compare_claims":
             return [{"claim_id":c["claim_id"],"status":"supported","explanation":"Exact quote matched."}
                     for c in args["claims"]]
