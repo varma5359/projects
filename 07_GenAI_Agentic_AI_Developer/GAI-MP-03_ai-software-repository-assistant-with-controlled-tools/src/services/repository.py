@@ -69,20 +69,34 @@ def iter_files(root: Path = ROOT):
 
 
 def build_repository_index(root: Path = ROOT) -> dict:
-    """Build a bounded metadata index of approved paths, languages, symbols and docs."""
+    """Index safe file metadata and bounded text chunks in the local SQLite vector store."""
+    from src.services.vector_store import index_chunks
     root = repository_root(root)
     language_by_suffix = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript", ".md": "Markdown", ".json": "JSON", ".toml": "TOML", ".yaml": "YAML", ".yml": "YAML", ".sql": "SQL"}
     symbol_pattern = re.compile(r"^\s*(?:async\s+)?(?:def|class|function)\s+([A-Za-z_][A-Za-z0-9_]*)|^\s*(?:export\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE)
     entries = []
+    chunks = []
     for path in iter_files(root):
         relative = path.relative_to(root).as_posix()
         try:
-            content = path.read_text(encoding="utf-8", errors="replace")
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
             continue
+        content = "\n".join(lines)
         symbols = [next(group for group in match.groups() if group) for match in symbol_pattern.finditer(content)][:100]
         entries.append({"path": relative, "language": language_by_suffix.get(path.suffix.lower(), "Text"), "symbols": symbols, "is_documentation": path.name.lower().startswith(("readme", "contributing")) or "docs" in path.parts, "is_dependency_manifest": path.name in {"pyproject.toml", "requirements.txt", "package.json", "Pipfile"}})
-    return {"repository_sha": snapshot_sha(root), "file_count": len(entries), "files": entries[:1000]}
+        for offset in range(0, len(lines), 20):
+            excerpt = "\n".join(lines[offset:offset + 20])[:3000]
+            if excerpt.strip():
+                chunks.append({"path": relative, "start_line": offset + 1, "content": excerpt})
+    sha = snapshot_sha(root)
+    vector_count = index_chunks(chunks, sha, str(root))
+    return {"repository_sha": sha, "file_count": len(entries), "vector_count": vector_count, "vector_store": "local-sqlite-feature-hash", "files": entries[:1000]}
+
+def semantic_search_code(query: str, limit: int = 5, root: Path = ROOT) -> list[dict]:
+    from src.services.vector_store import search_vectors
+    root = repository_root(root)
+    return search_vectors(query, snapshot_sha(root), str(root), limit)
 
 def list_files(path_glob: str = "**/*", root: Path = ROOT) -> list[str]:
     root = repository_root(root)
