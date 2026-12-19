@@ -1,0 +1,13 @@
+2026-12-19
+Python 3.13.14
+python -m pytest -q : 3 passed, replay failed before correction
+python -m pytest -q test_market.py::test_replay
+.                                                                        [100%]
+============================== warnings summary ===============================
+test_market.py::test_replay
+test_market.py::test_replay
+  D:\AI_Projects\projects\04_Data_Science\DS-MP-03_financial-portfolio-risk-and-volatility-analysis\src\intake.py:185: FutureWarning: The behavior of DataFrame concatenation with empty or all-NA entries is deprecated. In a future version, this will no longer exclude empty or all-NA columns when determining the result dtypes. To retain the old behavior, exclude the relevant entries before the concat operation.
+    pd.concat(profiles).to_csv(folder/"profile.csv",index=False)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 2 warnings in 4.13s
