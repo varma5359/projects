@@ -1,5 +1,10 @@
 from langchain_core.tools import tool
-from src.services.repository import list_files as _list, search_code as _search, read_file as _read, inspect_dependencies as _deps, discover_tests as _tests, run_allowlisted_tests as _run
+from src.services.repository import build_repository_index as _index, list_files as _list, search_code as _search, read_file as _read, inspect_dependencies as _deps, discover_tests as _tests, run_allowlisted_tests as _run
+
+@tool
+def index_repository() -> dict:
+    """Index approved repository paths, languages, symbols, documentation and dependency manifests."""
+    return _index()
 
 @tool
 def list_files(path_glob: str = "**/*") -> list[str]:
@@ -31,4 +36,4 @@ def run_allowlisted_tests(test_target: str) -> dict:
     """Run pytest only for a discovered test file or the full tests directory."""
     return _run(test_target).model_dump()
 
-TOOLS = [list_files, search_code, read_file, inspect_dependencies, discover_tests, run_allowlisted_tests]
+TOOLS = [index_repository, list_files, search_code, read_file, inspect_dependencies, discover_tests, run_allowlisted_tests]
