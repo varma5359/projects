@@ -36,13 +36,14 @@ def snapshot_sha(root: Path = ROOT) -> str:
 
 def _safe_path(path: str, root: Path = ROOT) -> Path:
     root = repository_root(root)
-    candidate = (root / path).resolve()
+    original = root / path
+    if original.is_symlink():
+        raise RepositoryError("Symlinks are not allowed")
+    candidate = original.resolve()
     try:
         candidate.relative_to(root)
     except ValueError as exc:
         raise RepositoryError("Path is outside the approved repository") from exc
-    if candidate.is_symlink():
-        raise RepositoryError("Symlinks are not allowed")
     if any(part in EXCLUDED for part in candidate.relative_to(root).parts):
         raise RepositoryError("Path is excluded from repository inspection")
     if candidate.name.lower() in SECRET_NAMES or candidate.name.lower().startswith(".env"):
@@ -116,7 +117,13 @@ def run_allowlisted_tests(test_target: str, root: Path = ROOT) -> TestSummary:
     allowed = discover_tests(root)
     if test_target not in allowed and test_target not in {"all", "tests"}:
         raise RepositoryError("Test target is not in the discovered pytest allowlist")
-    target = str(root) if test_target in {"all", "tests"} else str(_safe_path(test_target, root))
+    tests_dir = root / "tests"
+    if test_target in {"all", "tests"}:
+        if not tests_dir.is_dir():
+            raise RepositoryError("No tests directory is available")
+        target = str(tests_dir)
+    else:
+        target = str(_safe_path(test_target, root))
     try:
         result = subprocess.run([sys.executable, "-m", "pytest", "-q", target], cwd=root, capture_output=True, text=True, timeout=TOOL_TIMEOUT, shell=False)
         output = (result.stdout + result.stderr)[-MAX_OUTPUT_CHARS:]
