@@ -21,18 +21,20 @@ def repository_root(root: Path = ROOT) -> Path:
     return resolved
 
 def snapshot_sha(root: Path = ROOT) -> str:
+    """Fingerprint the commit plus inspected working-tree content."""
     root = repository_root(root)
+    commit = "uncommitted"
     try:
         result = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=3, check=False)
         if result.returncode == 0 and result.stdout.strip():
-            return result.stdout.strip()
+            commit = result.stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         pass
-    digest = hashlib.sha256()
+    digest = hashlib.sha256(commit.encode("utf-8"))
     for path in sorted(iter_files(root)):
-        digest.update(path.relative_to(root).as_posix().encode())
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
         digest.update(path.read_bytes())
-    return digest.hexdigest()
+    return f"{commit}:{digest.hexdigest()[:20]}"
 
 def _safe_path(path: str, root: Path = ROOT) -> Path:
     root = repository_root(root)
