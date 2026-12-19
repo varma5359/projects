@@ -173,6 +173,64 @@ def run_allowlisted_tests(test_target: str, root: Path = ROOT) -> TestSummary:
         output = ((exc.stdout or "") + (exc.stderr or ""))[-MAX_OUTPUT_CHARS:] if isinstance(exc.stdout, str) else "Test execution timed out"
         return TestSummary(target=test_target, passed=False, exit_code=-1, output=output, timed_out=True)
 
+def _check_diff_hunks(diff: str, root: Path) -> list[str]:
+    issues = []
+    current_path = None
+    hunk_start = None
+    expected_lines = []
+    file_hunks = 0
+
+    def check_hunk():
+        if hunk_start is None or current_path is None:
+            return
+        try:
+            target = _safe_path(current_path, root)
+            actual = target.read_text(encoding="utf-8", errors="replace").splitlines()
+            start = max(hunk_start - 1, 0)
+            if actual[start:start + len(expected_lines)] != expected_lines:
+                issues.append(f"Diff context does not match the current file: {current_path}")
+        except (RepositoryError, OSError) as exc:
+            issues.append(str(exc))
+
+    def finish_file():
+        nonlocal file_hunks
+        check_hunk()
+        if current_path is not None and file_hunks == 0:
+            issues.append(f"Diff has no valid hunk for: {current_path}")
+
+    for line in diff.splitlines():
+        if line.startswith("diff --git "):
+            finish_file()
+            match = re.match(r"^diff --git a/(.*?) b/(.*?)$", line)
+            current_path = match.group(1) if match else None
+            hunk_start = None
+            expected_lines = []
+            file_hunks = 0
+        elif line.startswith("@@"):
+            check_hunk()
+            match = re.match(r"^@@ -(\\d+)(?:,\\d+)? \\+\\d+(?:,\\d+)? @@", line)
+            if not match:
+                issues.append("Malformed unified diff hunk header")
+                hunk_start = None
+                expected_lines = []
+                continue
+            hunk_start = int(match.group(1))
+            expected_lines = []
+            file_hunks += 1
+        elif hunk_start is not None:
+            if line.startswith((" ", "-")):
+                expected_lines.append(line[1:])
+            elif line.startswith(("+", "\\")):
+                continue
+            else:
+                check_hunk()
+                hunk_start = None
+                expected_lines = []
+    finish_file()
+    if not file_hunks and not issues:
+        issues.append("Diff contains no hunks")
+    return issues
+
 def validate_diff_scope(diff: str, base_sha: str, root: Path = ROOT) -> PatchValidation:
     issues = []
     current = snapshot_sha(root)
@@ -197,6 +255,7 @@ def validate_diff_scope(diff: str, base_sha: str, root: Path = ROOT) -> PatchVal
         issues.append("A proposal may touch at most five files")
     if any(line.startswith(("+++ /dev/null", "--- /dev/null")) for line in diff.splitlines()):
         issues.append("File deletion proposals are not accepted")
+    issues.extend(_check_diff_hunks(diff, root))
     return PatchValidation(valid=not issues, base_sha=base_sha, issues=issues)
 
 def apply_approved_patch(proposal: PatchProposal, approval_token: str, expected_token: str, root: Path = ROOT) -> None:
