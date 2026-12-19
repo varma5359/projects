@@ -13,8 +13,8 @@ class ProcurementMCPClient:
   return await asyncio.wait_for(self.session.list_tools(),timeout=MCP_TIMEOUT_SECONDS)
  async def call(self,name,arguments):
   if self.session is None:raise RuntimeError("MCP client is not connected")
-  available={x.name for x in (await self.session.list_tools()).tools}
-  if name not in available:raise ValueError("Unknown MCP tool")
+  names={x.name for x in (await self.session.list_tools()).tools}
+  if name not in names:raise ValueError("Unknown MCP tool")
   return await asyncio.wait_for(self.session.call_tool(name,arguments),timeout=MCP_TIMEOUT_SECONDS)
  async def close(self):await self.stack.aclose()
 async def discover_tools():
