@@ -96,8 +96,8 @@ class MatchResult(BaseModel):
 
 class ApprovalCase(BaseModel):
     case_id: str
-    invoice_number: str
-    supplier_id: str
+    invoice_number: str | None = None
+    supplier_id: str | None = None
     status: Literal["review_required", "approved", "rejected", "payable_prepared"]
     reasons: list[str]
     evidence: dict
