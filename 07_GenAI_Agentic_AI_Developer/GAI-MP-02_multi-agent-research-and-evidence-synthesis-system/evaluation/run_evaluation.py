@@ -7,9 +7,12 @@ cases=[json.loads(line) for line in (ROOT/"evaluation/cases.jsonl").read_text(en
 
 def rank_sources(question, corpus):
     import re
+    from urllib.parse import urlparse
     terms={word for word in re.findall(r"[a-z0-9]+",question.lower()) if len(word)>3}
     ranked=[]
     for source in corpus:
+        if urlparse(source["url"]).hostname == "excluded.example.net":
+            continue
         words=set(re.findall(r"[a-z0-9]+",(source["title"]+" "+source["passage"]).lower()))
         score=len(terms & words)/max(len(terms),1)
         if score:
@@ -33,6 +36,7 @@ def main():
         "recall_at_3":round(sum(recalls)/len(recalls),4) if recalls else 0,
         "mrr":round(sum(reciprocal_ranks)/len(reciprocal_ranks),4) if reciprocal_ranks else 0,
         "no_answer_cases":sum(1 for case in cases if not case["expected_sources"]),
+        "gold_expected_claim_count":sum(len(case.get("expected_claims",[])) for case in cases),
         "interpretation":"Deterministic lexical registry baseline only; not an LLM answer-quality or production benchmark."
     }
     print(json.dumps(result,indent=2))
