@@ -1,7 +1,9 @@
 import json
+import sys
 from pathlib import Path
-from src.services.repository import validate_diff_scope, snapshot_sha
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from src.services.repository import validate_diff_scope, snapshot_sha
 CASES=[json.loads(line) for line in (ROOT/"evaluation/cases.jsonl").read_text().splitlines() if line.strip()]
 def main():
     counts={}
