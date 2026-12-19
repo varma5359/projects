@@ -40,6 +40,11 @@ def synthesize_report(brief: ResearchBrief, claims: list[dict], assessments: lis
             total_tokens=usage.get("total_tokens"))
         text=response.content
         paragraphs=[part.strip() for part in str(text).split("\n") if part.strip()]
+        claim_ids=[item["claim_id"] for item in supported]
+        verified_paragraphs=[part for part in paragraphs if any(claim_id in part for claim_id in claim_ids)]
+        if len(verified_paragraphs) != len(paragraphs):
+            log_event("unverified_report_paragraphs_dropped", dropped=len(paragraphs)-len(verified_paragraphs), prompt_version=PROMPT_VERSION)
+        paragraphs=verified_paragraphs
     else:
         paragraphs=[f'{item["text"]} [Evidence: {item["claim_id"]}; source: {item["source_id"]}]'
                     for item in supported]
