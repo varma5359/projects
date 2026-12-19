@@ -31,7 +31,14 @@ def synthesize_report(brief: ResearchBrief, claims: list[dict], assessments: lis
             ("human","Brief: {brief}\nSupported evidence: {claims}")
         ])
         model=ChatOpenAI(model=os.getenv("CHAT_MODEL","gpt-4o-mini"),temperature=0)
-        text=model.invoke(prompt.format_messages(brief=brief.question,claims=supported)).content
+        response=model.invoke(prompt.format_messages(brief=brief.question,claims=supported))
+        usage=getattr(response,"usage_metadata",None) or response.response_metadata.get("token_usage",{})
+        log_event("report_synthesized",prompt_version=PROMPT_VERSION,
+            model=os.getenv("CHAT_MODEL","gpt-4o-mini"),
+            input_tokens=usage.get("input_tokens",usage.get("prompt_tokens")),
+            output_tokens=usage.get("output_tokens",usage.get("completion_tokens")),
+            total_tokens=usage.get("total_tokens"))
+        text=response.content
         paragraphs=[part.strip() for part in str(text).split("\n") if part.strip()]
     else:
         paragraphs=[f'{item["text"]} [Evidence: {item["claim_id"]}; source: {item["source_id"]}]'
@@ -58,5 +65,8 @@ def choose_search_queries(question: str) -> list[str]:
         [("system", "Choose one focused search query by calling search_sources. Do not set source permissions."),
          ("human", question)]
     )
+    usage=getattr(response,"usage_metadata",None) or response.response_metadata.get("token_usage",{})
+    log_event("research_tool_choice",prompt_version=PROMPT_VERSION,
+        model=os.getenv("CHAT_MODEL","gpt-4o-mini"),total_tokens=usage.get("total_tokens"))
     queries = [call["args"].get("query", "").strip() for call in response.tool_calls]
     return [query for query in queries[:3] if query] or [question]
