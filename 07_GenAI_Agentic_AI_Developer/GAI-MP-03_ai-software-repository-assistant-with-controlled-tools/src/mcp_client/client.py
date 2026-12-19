@@ -23,7 +23,7 @@ class RepositoryMCPClient:
         allowed = {item.name for item in tools.tools}
         if name not in allowed:
             raise ValueError("Unknown MCP tool")
-        return await self.session.call_tool(name, arguments)
+        return await asyncio.wait_for(self.session.call_tool(name, arguments), timeout=20)
 
     async def close(self):
         await self.stack.aclose()
