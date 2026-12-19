@@ -4,7 +4,8 @@
 |---|---|---|---|---|---|
 | index_repository | Index approved paths, language, symbols, docs and manifests | Read | developer | 1,000 entries | None |
 | list_files | List approved text files | Read | developer | 500 paths | None |
-| semantic_search_code | Retrieve relevant chunks from the local SQLite vector index | Read | developer | Top 20 | None |\n| search_code | Literal search with file/line evidence | Read | developer | 100 matches | None |
+| semantic_search_code | Retrieve relevant chunks from the local SQLite vector index | Read | developer | Top 20 | None |
+| search_code | Literal search with file/line evidence | Read | developer | 100 matches | None |
 | read_file | Read bounded excerpt | Read | developer | 200 lines, size cap | None |
 | inspect_dependencies | Read known manifests | Read | developer | Output cap | None |
 | discover_tests | Find pytest files | Read | developer | 100 files | None |
