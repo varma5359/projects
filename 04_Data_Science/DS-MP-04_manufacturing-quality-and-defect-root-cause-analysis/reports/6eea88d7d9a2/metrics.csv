@@ -1,0 +1,3 @@
+line_id,inspected,units_started,units_passed_first_time,defects,units_reworked,units_scrapped,late_units,yield_rate,defect_rate,rework_rate,scrap_rate
+L1,384,384,348,36,15,21,0,0.90625,0.09375,0.0390625,0.0546875
+L2,384,384,320,64,26,38,0,0.8333333333,0.1666666667,0.06770833333,0.09895833333

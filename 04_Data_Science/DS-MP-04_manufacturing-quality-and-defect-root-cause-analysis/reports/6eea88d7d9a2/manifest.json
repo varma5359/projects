@@ -1,0 +1,62 @@
+{
+  "batch": "6eea88d7d9a2",
+  "version": "2.0",
+  "config_hash": "febfc9533654f8de1cbf8984df2bc5cfa46000bf5e6a65aeea628856f0ffc9fd",
+  "sources": [
+    {
+      "source": "reference_data",
+      "file": "reference_data.csv",
+      "sha256": "34bb45a626efd9e4166c1cfdc5e3724ae288f60edd697fe56013bc9aff7ec7d1",
+      "arrival": "2026-12-19T04:46:46.304391+00:00"
+    },
+    {
+      "source": "production_runs",
+      "file": "production_runs.csv",
+      "sha256": "ea595bc8bb1c6e95662dddfa8e88549a17e84f05311fc3db4d22e34067cb74a2",
+      "arrival": "2026-12-19T04:46:46.301920+00:00"
+    },
+    {
+      "source": "inspection_events",
+      "file": "inspection_events.csv",
+      "sha256": "6b6c71417cefc2d2357850e0aefa5ce29fabfd05ee5c82ba9f4f2a1a51f0a0be",
+      "arrival": "2026-12-19T04:46:46.310348+00:00"
+    },
+    {
+      "source": "sensor_readings",
+      "file": "sensor_readings.csv",
+      "sha256": "592c8d9c9caf0915db70a80b525f67a01e6d564bb8d23efffd1e66e60415625f",
+      "arrival": "2026-12-19T04:46:46.314817+00:00"
+    }
+  ],
+  "status": "accepted",
+  "steps": [
+    {
+      "source": "reference_data",
+      "input": 6,
+      "accepted": 6,
+      "rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "source": "production_runs",
+      "input": 32,
+      "accepted": 32,
+      "rejected": 0,
+      "duplicates": 0
+    },
+    {
+      "source": "inspection_events",
+      "input": 771,
+      "accepted": 768,
+      "rejected": 3,
+      "duplicates": 0
+    },
+    {
+      "source": "sensor_readings",
+      "input": 98,
+      "accepted": 96,
+      "rejected": 1,
+      "duplicates": 1
+    }
+  ]
+}

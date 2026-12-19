@@ -1,0 +1,4 @@
+line_id,inspected_before,units_started_before,units_passed_first_time_before,defects_before,units_reworked_before,units_scrapped_before,late_units_before,yield_rate_before,defect_rate_before,rework_rate_before,scrap_rate_before,inspected_after,units_started_after,units_passed_first_time_after,defects_after,units_reworked_after,units_scrapped_after,late_units_after,yield_rate_after,defect_rate_after,rework_rate_after,scrap_rate_after
+L1,384.0,384.0,348.0,36.0,15.0,21.0,0.0,0.90625,0.09375,0.0390625,0.0546875,384,384.0,348.0,36.0,15.0,21.0,0,0.90625,0.09375,0.0390625,0.0546875
+L2,384.0,384.0,320.0,64.0,26.0,38.0,0.0,0.8333333333333334,0.16666666666666666,0.06770833333333333,0.09895833333333333,384,384.0,320.0,64.0,26.0,38.0,0,0.8333333333333334,0.16666666666666666,0.06770833333333333,0.09895833333333333
+L3,,,,,,,,,,,,384,384.0,294.0,90.0,41.0,49.0,96,0.765625,0.234375,0.10677083333333333,0.12760416666666666

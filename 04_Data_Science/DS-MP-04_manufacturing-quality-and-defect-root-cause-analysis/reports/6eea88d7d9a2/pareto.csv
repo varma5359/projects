@@ -1,0 +1,17 @@
+level,defect_code,events,inspected,cumulative_share,dimension
+P0,Scratch,36,384,0.5625,product_id
+P0,Dent,28,384,1,product_id
+P1,Dent,21,384,0.5833333333,product_id
+P1,Scratch,15,384,1,product_id
+L2,Scratch,36,384,0.5625,line_id
+L2,Dent,28,384,1,line_id
+L1,Dent,21,384,0.5833333333,line_id
+L1,Scratch,15,384,1,line_id
+M2,Scratch,36,384,0.5625,machine_id
+M2,Dent,28,384,1,machine_id
+M1,Dent,21,384,0.5833333333,machine_id
+M1,Scratch,15,384,1,machine_id
+Day,Scratch,30,384,0.612244898,shift_id
+Night,Dent,30,384,0.5882352941,shift_id
+Night,Scratch,21,384,1,shift_id
+Day,Dent,19,384,1,shift_id
