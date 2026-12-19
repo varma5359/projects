@@ -1,5 +1,5 @@
 from langchain_core.tools import tool
-from src.services.repository import build_repository_index as _index, list_files as _list, search_code as _search, read_file as _read, inspect_dependencies as _deps, discover_tests as _tests, run_allowlisted_tests as _run
+from src.services.repository import build_repository_index as _index, semantic_search_code as _semantic, list_files as _list, search_code as _search, read_file as _read, inspect_dependencies as _deps, discover_tests as _tests, run_allowlisted_tests as _run
 
 @tool
 def index_repository() -> dict:
@@ -10,6 +10,11 @@ def index_repository() -> dict:
 def list_files(path_glob: str = "**/*") -> list[str]:
     """List text files in the approved repository, optionally filtered by a glob."""
     return _list(path_glob)
+
+@tool
+def semantic_search_code(query: str, limit: int = 5) -> list[dict]:
+    """Find relevant repository chunks using the local SQLite vector store."""
+    return _semantic(query, limit)
 
 @tool
 def search_code(query: str, path_glob: str | None = None) -> list[dict]:
@@ -36,4 +41,4 @@ def run_allowlisted_tests(test_target: str) -> dict:
     """Run pytest only for a discovered test file or the full tests directory."""
     return _run(test_target).model_dump()
 
-TOOLS = [index_repository, list_files, search_code, read_file, inspect_dependencies, discover_tests, run_allowlisted_tests]
+TOOLS = [index_repository, list_files, semantic_search_code, search_code, read_file, inspect_dependencies, discover_tests, run_allowlisted_tests]
