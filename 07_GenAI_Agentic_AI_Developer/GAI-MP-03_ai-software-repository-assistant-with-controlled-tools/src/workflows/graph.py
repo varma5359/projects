@@ -52,7 +52,7 @@ def retrieve_node(state: AssistantState):
     return {"evidence": evidence, "tool_calls": state.get("tool_calls", 0) + 1}
 
 def inspect_node(state: AssistantState):
-    if state["task_type"] == "tests" and any(word in state.get("query", "").lower() for word in ("run", "execute")):
+    if state["task_type"] == "tests" and any(word in state.get("query", "").lower() for word in ("run", "execute")) and not any(item.get("tool") == "run_allowlisted_tests" for item in state.get("evidence", [])):
         result = run_allowlisted_tests("all").model_dump()
     else:
         result = {"evidence_count": len(state.get("evidence", [])), "repository_sha": state["repository_sha"]}
