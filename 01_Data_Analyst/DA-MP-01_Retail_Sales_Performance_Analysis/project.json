@@ -1,0 +1,10 @@
+{
+  "id": "DA-MP-01",
+  "role": "Data Analyst",
+  "name": "Retail Sales Performance and Profitability Intelligence",
+  "source": "data/raw/sales_data.csv",
+  "workbook": "source_code/workbook/Retail.xlsx",
+  "report": "reports/management_summary.md",
+  "currency": "INR",
+  "tools": ["Microsoft Excel", "Power Query", "PivotTables", "PivotCharts"]
+}
