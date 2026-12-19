@@ -116,7 +116,7 @@ def reject(state):
 def build_workflow():
     graph=StateGraph(ResearchState)
     for name,fn in [("plan",plan_research),("research",collect_sources),("extract",extract_evidence),
-                    ("verify",verify_claims),("draft",draft_report),("review",review_draft),
+                    ("verify",verify_claims),("abstain",abstain_report),("draft",draft_report),("review",review_draft),
                     ("more",request_more),("publish",publish),("reject",reject)]:
         graph.add_node(name,fn)
     graph.add_edge(START,"plan")
