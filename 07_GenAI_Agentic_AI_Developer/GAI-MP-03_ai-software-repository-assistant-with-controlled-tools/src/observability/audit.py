@@ -23,4 +23,4 @@ def record_model_metrics(operation: str, correlation_id: str, response, latency_
     cost=None
     if input_rate is not None and output_rate is not None:
         cost=round(input_tokens*float(input_rate)/1_000_000+output_tokens*float(output_rate)/1_000_000,8)
-    record_event("model_call_completed",correlation_id,{"operation":operation,"model":os.getenv("OPENAI_MODEL","gpt-4o-mini"),"latency_ms":round(latency_ms,2),"input_tokens":input_tokens,"output_tokens":output_tokens,"estimated_cost_usd":cost})
+    record_event("model_call_completed",correlation_id,{"operation":operation,"model":os.getenv("OPENAI_MODEL","gpt-4o-mini"),"prompt_version":"repository-assistant-v1","latency_ms":round(latency_ms,2),"input_tokens":input_tokens,"output_tokens":output_tokens,"estimated_cost_usd":cost})
