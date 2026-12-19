@@ -53,7 +53,7 @@ def _safe_path(path: str, root: Path = ROOT) -> Path:
         raise RepositoryError("Path is outside the approved repository") from exc
     if any(part in EXCLUDED for part in candidate.relative_to(root).parts):
         raise RepositoryError("Path is excluded from repository inspection")
-    if is_secret_path(candidate) or any(part.lower() in SECRET_DIRECTORIES for part in candidate.relative_to(root).parts):
+    if is_secret_path(candidate.relative_to(root)):
         raise RepositoryError("Secret-like files are not available")
     return candidate
 
@@ -64,7 +64,7 @@ def iter_files(root: Path = ROOT):
         for name in names:
             path = Path(current) / name
             relative = path.relative_to(root)
-            if path.is_symlink() or is_secret_path(path) or any(part.lower() in SECRET_DIRECTORIES for part in relative.parts):
+            if path.is_symlink() or is_secret_path(relative):
                 continue
             if any(part in EXCLUDED for part in relative.parts) or path.suffix.lower() not in TEXT_SUFFIXES:
                 continue
