@@ -1,5 +1,5 @@
 from pathlib import Path
-from knowledge_assistant.ingestion import LocalHashEmbeddings, load_documents
+from knowledge_assistant.ingestion import LocalHashEmbeddings, build_index, load_documents
 
 def test_local_embeddings_are_deterministic():
     embeddings = LocalHashEmbeddings()
@@ -13,3 +13,11 @@ def test_synthetic_corpus_loads_metadata():
     pump = next(doc for doc in docs if doc.metadata["document_id"] == "pump_restart_sop")
     assert pump.metadata["classification"] == "internal"
     assert pump.metadata["version"] == "2"
+
+def test_reindex_does_not_duplicate_document_chunks(tmp_path):
+    base = Path(__file__).parents[1]
+    corpus, metadata, index = base / "data" / "corpus", base / "data" / "metadata.csv", tmp_path / "chroma"
+    first = build_index(corpus, metadata, index)
+    first_count = first._collection.count()
+    second = build_index(corpus, metadata, index)
+    assert second._collection.count() == first_count

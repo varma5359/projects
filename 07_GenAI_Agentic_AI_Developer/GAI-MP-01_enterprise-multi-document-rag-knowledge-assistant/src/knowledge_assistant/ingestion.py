@@ -63,7 +63,7 @@ def load_documents(corpus_path: Path, metadata_path: Path):
                 "owner": row.get("owner", "Knowledge Team"),
                 "groups": [x.strip() for x in row.get("groups", "").split(";") if x.strip()],
                 "source_uri": row.get("source_uri", str(path)),
-                "page": item.metadata.get("page", index + 1 if path.suffix.lower() == ".pdf" else None),
+                "page": item.metadata.get("page", index + 1),
             }
             documents.append(Document(page_content=item.page_content, metadata=meta))
     return documents
@@ -83,7 +83,7 @@ def build_index(corpus_path: Path, metadata_path: Path, persist_path: Path):
     persist_path.mkdir(parents=True, exist_ok=True)
     store = Chroma(collection_name="meridian_knowledge", persist_directory=str(persist_path),
                    embedding_function=get_embeddings())
-    # Replace each indexed document on refresh so reruns do not duplicate stale chunks.
+    # Replace each document's prior chunks on refresh; do not retain stale versions or duplicates.
     for document_id in {doc.metadata["document_id"] for doc in documents}:
         existing = store.get(where={"document_id": document_id})
         if existing.get("ids"):
