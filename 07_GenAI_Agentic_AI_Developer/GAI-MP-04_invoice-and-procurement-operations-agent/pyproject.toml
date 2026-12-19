@@ -12,4 +12,5 @@ ocr = ["pytesseract>=0.3.13,<1","Pillow>=10,<13"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]\nmarkers = ["integration: starts a local MCP server process"]
+testpaths = ["tests"]
+markers = ["integration: starts a local MCP server process"]
