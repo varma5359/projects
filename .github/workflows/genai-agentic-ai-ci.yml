@@ -69,3 +69,21 @@ jobs:
       - run: pytest -q
       - run: python evaluation/run_evaluation.py
       - run: python -m src.mcp_client.client
+
+  procurement-agent-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 07_GenAI_Agentic_AI_Developer/GAI-MP-04_invoice-and-procurement-operations-agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install --upgrade pip
+      - run: pip install -e ".[dev]"
+      - run: python -m compileall src tests
+      - run: pytest -q
+      - run: python evaluation/run_evaluation.py
+      - run: python -m src.mcp_client.client
