@@ -1,4 +1,5 @@
 import os, re
+from functools import lru_cache
 from typing import TypedDict
 from pydantic import BaseModel, Field
 from langgraph.graph import END, START, StateGraph
@@ -10,7 +11,7 @@ class AnswerDraft(BaseModel):
     answer: str
     citations: list[Citation] = Field(default_factory=list)
     abstain: bool = False
-    confidence_rationale: str
+    confidence_rationale: str = ""
 
 class AssistantState(TypedDict, total=False):
     request: QuestionRequest
@@ -18,12 +19,19 @@ class AssistantState(TypedDict, total=False):
     answer: GroundedAnswer
     error: str
 
-STOP_WORDS = {"what","which","who","when","where","why","how","should","must","does","do","the","a","an","is","are","can","i","we","you","to","for","of","in","on","before","after","and","or","be","it","this","that"}
+STOP_WORDS = {"what","which","who","when","where","why","how","should","must","does","do","the","a","an","is","are","can","i","we","you","to","for","of","in","on","before","after","and","or","be","it","this","that","not","either","fact"}
 
 def validate_request(state: AssistantState) -> dict:
     if len(state["request"].question.strip()) < 4:
         return {"error": "Please provide a more specific question."}
     return {}
+
+def route_validation(state: AssistantState) -> str:
+    return "invalid" if state.get("error") else "retrieve"
+
+def invalid_request(state: AssistantState) -> dict:
+    return {"answer": GroundedAnswer(answer=state.get("error", "Invalid question."),
+        citations=[], abstain=True, confidence_rationale="The request did not pass input validation.", mode="abstain")}
 
 def retrieve_evidence(state: AssistantState, knowledge) -> dict:
     request = state["request"]
@@ -34,7 +42,7 @@ def evidence_is_sufficient(question: str, evidence: list[dict]) -> bool:
     if not evidence:
         return False
     terms = {word for word in re.findall(r"[a-z0-9]+", question.lower()) if word not in STOP_WORDS}
-    source_text = " ".join(item["text"] for item in evidence).lower()
+    source_text = " ".join((item.get("title", "") + " " + item["text"]) for item in evidence).lower()
     matched = terms.intersection(set(re.findall(r"[a-z0-9]+", source_text)))
     if not matched:
         return False
@@ -44,8 +52,7 @@ def evidence_is_sufficient(question: str, evidence: list[dict]) -> bool:
     return True
 
 def check_evidence(state: AssistantState) -> str:
-    question = state["request"].question
-    return "generate" if evidence_is_sufficient(question, state.get("evidence", [])) else "abstain"
+    return "generate" if evidence_is_sufficient(state["request"].question, state.get("evidence", [])) else "abstain"
 
 def validate_citations(draft: AnswerDraft, evidence: list[dict]) -> list[Citation]:
     valid = []
@@ -104,17 +111,23 @@ def abstain(state: AssistantState) -> dict:
 def build_workflow(knowledge):
     graph = StateGraph(AssistantState)
     graph.add_node("validate", validate_request)
+    graph.add_node("invalid", invalid_request)
     graph.add_node("retrieve", lambda state: retrieve_evidence(state, knowledge))
     graph.add_node("generate", lambda state: generate_answer(state, knowledge))
     graph.add_node("abstain", abstain)
     graph.add_edge(START, "validate")
-    graph.add_edge("validate", "retrieve")
+    graph.add_conditional_edges("validate", route_validation, {"invalid": "invalid", "retrieve": "retrieve"})
+    graph.add_edge("invalid", END)
     graph.add_conditional_edges("retrieve", check_evidence, {"generate": "generate", "abstain": "abstain"})
     graph.add_edge("generate", END)
     graph.add_edge("abstain", END)
     return graph.compile(checkpointer=MemorySaver())
 
+@lru_cache(maxsize=8)
+def get_workflow(knowledge):
+    return build_workflow(knowledge)
+
 def answer_question(request: QuestionRequest, knowledge) -> GroundedAnswer:
-    workflow = build_workflow(knowledge)
-    result = workflow.invoke({"request": request}, config={"configurable": {"thread_id": request.user.user_id}})
+    result = get_workflow(knowledge).invoke(
+        {"request": request}, config={"configurable": {"thread_id": request.user.user_id}})
     return result["answer"]

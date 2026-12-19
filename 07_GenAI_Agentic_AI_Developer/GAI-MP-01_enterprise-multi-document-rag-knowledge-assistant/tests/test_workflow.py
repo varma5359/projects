@@ -36,6 +36,12 @@ def test_workflow_abstains_when_exact_value_is_not_in_evidence(monkeypatch):
     answer = answer_question(make_request("What is the exact pressure limit for every pump?"), FakeKnowledge())
     assert answer.abstain is True
 
+def test_blank_question_is_rejected_before_retrieval(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    answer = answer_question(make_request("     "), FakeKnowledge())
+    assert answer.abstain is True
+    assert "specific question" in answer.answer.lower()
+
 def test_citation_must_match_source_quote():
     evidence = [{"document_id":"pump_restart_sop","version":"2","text":"The work area must be clear."}]
     good = AnswerDraft(answer="Keep the area clear.", citations=[{
