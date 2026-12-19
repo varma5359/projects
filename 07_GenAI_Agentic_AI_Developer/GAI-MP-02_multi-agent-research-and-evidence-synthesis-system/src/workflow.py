@@ -44,27 +44,23 @@ def collect_sources(state):
                     sources.append(opened)
         if len(sources)>=brief.max_sources:
             break
-    return {"sources":sources[:brief.max_sources],"round":round_no}
+    coverage=call_tool("calculate_source_coverage", {
+        "expected_topics": state["plan"]["search_queries"],
+        "source_passages": [item["passage"] for item in sources]
+    })
+    return {"sources":sources[:brief.max_sources],"round":round_no,"coverage":coverage}
 
 def extract_evidence(state):
     claims=[]
     for source in state.get("sources",[]):
-        import re
-        sentences=[part.strip() for part in re.split(r"(?<=[.!?])\\s+", source["passage"]) if len(part.strip())>30]
-        for index,sentence in enumerate(sentences):
-            claim_id=f'{source["source_id"]}-C{index+1}'
-            claims.append(EvidenceClaim(claim_id=claim_id,text=sentence,source_id=source["source_id"],
-                source_url=source["url"],source_title=source["title"],quote=sentence).model_dump())
+        extracted=call_tool("extract_claims", {"source":source})
+        claims.extend(extracted)
     return {"claims":claims}
 
 def verify_claims(state):
-    sources={item["source_id"]:item for item in state.get("sources",[])}
-    assessments=[]
-    for claim in state.get("claims",[]):
-        source=sources.get(claim["source_id"])
-        supported=bool(source and claim["quote"] in source["passage"])
-        assessments.append({"claim_id":claim["claim_id"],"status":"supported" if supported else "unsupported",
-                            "explanation":"Exact extracted quote matched source passage." if supported else "Quote did not match source passage."})
+    assessments=call_tool("compare_claims", {
+        "claims":state.get("claims",[]), "sources":state.get("sources",[])
+    })
     return {"assessments":assessments}
 
 def review_draft(state):
