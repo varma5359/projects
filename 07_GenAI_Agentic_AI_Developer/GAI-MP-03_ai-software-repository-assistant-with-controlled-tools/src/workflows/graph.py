@@ -28,21 +28,23 @@ def classify_node(state: AssistantState):
 def retrieve_node(state: AssistantState):
     if state.get("tool_calls", 0) >= MAX_TOOL_CALLS:
         return {"evidence": [], "result": {"error": "Tool-call limit reached; narrow the request."}}
+    index_result = call_tool_sync("mcp_index_repository", {})
+    index_data = getattr(index_result, "structuredContent", None) or str(index_result)
     selected = select_and_run_tool(state["task"])
     if selected:
-        evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}]
+        evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}, {"tool": "mcp_index_repository", "result": index_data}]
     elif state["task_type"] in {"explain", "search", "patch"}:
         result = call_tool_sync("mcp_search_code", {"query": state["query"]})
         structured = getattr(result, "structuredContent", None)
         if structured is None:
             structured = [part.text for part in getattr(result, "content", []) if getattr(part, "text", None)]
-        evidence = [{"tool": "mcp_search_code", "result": structured}]
+        evidence = [{"tool": "mcp_search_code", "result": structured}, {"tool": "mcp_index_repository", "result": index_data}]
     elif state["task_type"] == "dependencies":
         result = call_tool_sync("mcp_inspect_dependencies", {})
-        evidence = [{"tool": "mcp_inspect_dependencies", "result": getattr(result, "structuredContent", None) or str(result)}]
+        evidence = [{"tool": "mcp_inspect_dependencies", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
     else:
         result = call_tool_sync("mcp_discover_tests", {})
-        evidence = [{"tool": "mcp_discover_tests", "result": getattr(result, "structuredContent", None) or str(result)}]
+        evidence = [{"tool": "mcp_discover_tests", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
     return {"evidence": evidence, "tool_calls": state.get("tool_calls", 0) + 1}
 
 def inspect_node(state: AssistantState):
