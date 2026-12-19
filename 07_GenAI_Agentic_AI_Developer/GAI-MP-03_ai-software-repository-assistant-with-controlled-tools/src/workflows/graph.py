@@ -6,6 +6,7 @@ from src.agents.model import classify_task, draft_patch, select_and_run_tool, sy
 from src.services.repository import search_code, inspect_dependencies, discover_tests, run_allowlisted_tests, snapshot_sha, validate_diff_scope
 from src.mcp_client.client import call_tool_sync
 from src.models import PatchProposal
+from src.observability.audit import record_event
 
 MAX_TOOL_CALLS = 5
 
@@ -27,34 +28,51 @@ def classify_node(state: AssistantState):
     return {"task_type": plan.task_type, "query": plan.query, "repository_sha": snapshot_sha(), "tool_calls": 0}
 
 def retrieve_node(state: AssistantState):
+    correlation_id = state.get("correlation_id", "local")
     if state.get("tool_calls", 0) >= MAX_TOOL_CALLS:
         return {"evidence": [], "result": {"error": "Tool-call limit reached; narrow the request."}}
     kind = state["task_type"]
     if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")) and state.get("actor_role", "developer") not in {"maintainer", "reviewer"}:
         raise PermissionError("Running tests requires the maintainer or reviewer role")
-    index_result = call_tool_sync("mcp_index_repository", {})
-    index_data = getattr(index_result, "structuredContent", None) or str(index_result)
-    allowed = {"explain": {"list_files", "search_code", "semantic_search_code", "read_file"}, "search": {"list_files", "search_code", "read_file"}, "dependencies": {"inspect_dependencies"}, "tests": {"discover_tests"}, "patch": {"search_code", "read_file"}}[kind]
-    if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")):
-        allowed.add("run_allowlisted_tests")
-    selected = select_and_run_tool(state["task"], allowed, state.get("correlation_id", "local"))
-    if selected:
-        evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}, {"tool": "mcp_index_repository", "result": index_data}]
-    elif state["task_type"] in {"explain", "search", "patch"}:
-        result = call_tool_sync("mcp_semantic_search", {"query": state["query"], "limit": 5})
-        structured = getattr(result, "structuredContent", None)
-        if structured is None:
-            structured = [part.text for part in getattr(result, "content", []) if getattr(part, "text", None)]
-        evidence = [{"tool": "mcp_semantic_search", "result": structured}, {"tool": "mcp_index_repository", "result": index_data}]
-    elif state["task_type"] == "dependencies":
-        result = call_tool_sync("mcp_inspect_dependencies", {})
-        evidence = [{"tool": "mcp_inspect_dependencies", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
-    else:
-        result = call_tool_sync("mcp_discover_tests", {})
-        evidence = [{"tool": "mcp_discover_tests", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
-    return {"evidence": evidence, "tool_calls": state.get("tool_calls", 0) + 1}
+    try:
+        index_result = call_tool_sync("mcp_index_repository", {})
+        if getattr(index_result, "isError", False):
+            raise RuntimeError("MCP repository index returned an error")
+        index_data = getattr(index_result, "structuredContent", None) or str(index_result)
+        allowed = {"explain": {"list_files", "search_code", "semantic_search_code", "read_file"}, "search": {"list_files", "search_code", "semantic_search_code", "read_file"}, "dependencies": {"inspect_dependencies"}, "tests": {"discover_tests"}, "patch": {"search_code", "read_file"}}[kind]
+        if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")):
+            allowed.add("run_allowlisted_tests")
+        selected = select_and_run_tool(state["task"], allowed, correlation_id)
+        if selected:
+            evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}, {"tool": "mcp_index_repository", "result": index_data}]
+        elif kind in {"explain", "search", "patch"}:
+            result = call_tool_sync("mcp_semantic_search", {"query": state["query"], "limit": 5})
+            if getattr(result, "isError", False):
+                raise RuntimeError("MCP semantic search returned an error")
+            structured = getattr(result, "structuredContent", None)
+            if structured is None:
+                structured = [part.text for part in getattr(result, "content", []) if getattr(part, "text", None)]
+            evidence = [{"tool": "mcp_semantic_search", "result": structured}, {"tool": "mcp_index_repository", "result": index_data}]
+        elif kind == "dependencies":
+            result = call_tool_sync("mcp_inspect_dependencies", {})
+            if getattr(result, "isError", False):
+                raise RuntimeError("MCP dependency inspection returned an error")
+            evidence = [{"tool": "mcp_inspect_dependencies", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
+        else:
+            result = call_tool_sync("mcp_discover_tests", {})
+            if getattr(result, "isError", False):
+                raise RuntimeError("MCP test discovery returned an error")
+            evidence = [{"tool": "mcp_discover_tests", "result": getattr(result, "structuredContent", None) or str(result)}, {"tool": "mcp_index_repository", "result": index_data}]
+        return {"evidence": evidence, "tool_calls": state.get("tool_calls", 0) + 1}
+    except PermissionError:
+        raise
+    except Exception as exc:
+        record_event("repository_tool_failure", correlation_id, {"error_type": type(exc).__name__})
+        return {"evidence": [], "result": {"error": "Repository inspection tool failed or timed out; no action was taken."}, "tool_calls": state.get("tool_calls", 0) + 1}
 
 def inspect_node(state: AssistantState):
+    if state.get("result", {}).get("error"):
+        return {"result": state["result"]}
     if state["task_type"] == "tests" and any(word in state.get("query", "").lower() for word in ("run", "execute")) and not any(item.get("tool") == "run_allowlisted_tests" for item in state.get("evidence", [])):
         result = run_allowlisted_tests("all").model_dump()
     else:
