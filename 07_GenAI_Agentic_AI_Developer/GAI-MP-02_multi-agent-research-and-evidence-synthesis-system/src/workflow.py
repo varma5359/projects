@@ -4,7 +4,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import interrupt
 from src.agents import create_research_plan, synthesize_report, choose_search_queries
 from src.config import MAX_ROUNDS
-from src.models import ResearchBrief
+from src.models import ResearchBrief, ResearchReport
 from src.mcp_client import call_tool
 
 class ResearchState(TypedDict, total=False):
