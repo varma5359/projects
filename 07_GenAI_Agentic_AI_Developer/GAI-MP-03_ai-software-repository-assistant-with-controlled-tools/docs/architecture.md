@@ -4,7 +4,7 @@ LangChain provides prompt composition, structured task classification, model too
 
 `START → classify → retrieve → (inspect | propose → review) → synthesize → END`.
 
-State carries the task, typed task class, repository snapshot SHA, evidence, tool-call count, proposal and review decision. The MCP client starts an independent stdio server, discovers the read-only tools and invokes them. LangChain tools and MCP tool calls both pass through deterministic repository validation.
+State carries the task, typed task class, repository snapshot SHA, evidence, tool-call count, proposal and review decision. The MCP client starts an independent stdio server, discovers the read-only tools and invokes them. Repository files are chunked and indexed in a local SQLite vector store using deterministic feature-hash embeddings; no hosted embedding API is required. LangChain tools and MCP tool calls both pass through deterministic repository validation.
 
 ## Sequence
 1. API validates a Pydantic task request and assigns a correlation ID.
