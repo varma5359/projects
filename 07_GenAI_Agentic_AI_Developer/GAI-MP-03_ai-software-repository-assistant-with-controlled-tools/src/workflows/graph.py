@@ -22,7 +22,7 @@ class AssistantState(TypedDict, total=False):
     answer: str
 
 def classify_node(state: AssistantState):
-    plan = classify_task(state["task"])
+    plan = classify_task(state["task"], state.get("correlation_id", "local"))
     return {"task_type": plan.task_type, "query": plan.query, "repository_sha": snapshot_sha(), "tool_calls": 0}
 
 def retrieve_node(state: AssistantState):
@@ -30,7 +30,7 @@ def retrieve_node(state: AssistantState):
         return {"evidence": [], "result": {"error": "Tool-call limit reached; narrow the request."}}
     index_result = call_tool_sync("mcp_index_repository", {})
     index_data = getattr(index_result, "structuredContent", None) or str(index_result)
-    selected = select_and_run_tool(state["task"])
+    selected = select_and_run_tool(state["task"], state.get("correlation_id", "local"))
     if selected:
         evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}, {"tool": "mcp_index_repository", "result": index_data}]
     elif state["task_type"] in {"explain", "search", "patch"}:
@@ -56,7 +56,7 @@ def inspect_node(state: AssistantState):
 
 def proposal_node(state: AssistantState):
     context = "\n".join(str(item) for item in state.get("evidence", []))
-    diff = draft_patch(state["task"], context, state["repository_sha"])
+    diff = draft_patch(state["task"], context, state["repository_sha"], state.get("correlation_id", "local"))
     proposal = PatchProposal(title="Proposed repository change", task=state["task"], diff=diff, base_sha=state["repository_sha"], files=[])
     validation = validate_diff_scope(diff, state["repository_sha"])
     return {"proposal": {**proposal.model_dump(), "validation": validation.model_dump()}}
@@ -71,7 +71,7 @@ def synthesize_node(state: AssistantState):
         answer = "Patch proposal prepared for human review. No files were changed. " + ("The diff passed local scope validation." if proposal.get("validation", {}).get("valid") else "The diff is empty or failed validation; no patch can be applied.")
     else:
         evidence = {"tool_evidence": state.get("evidence", []), "inspection": state.get("result", {}), "repository_sha": state.get("repository_sha")}
-        answer = synthesize_answer(state["task"], str(evidence))
+        answer = synthesize_answer(state["task"], str(evidence), state.get("correlation_id", "local"))
     return {"answer": answer}
 
 def route_after_retrieve(state: AssistantState):
@@ -96,8 +96,8 @@ def build_workflow():
 
 workflow = build_workflow()
 
-def run_task(task: str, thread_id: str):
-    return workflow.invoke({"task": task}, config={"configurable": {"thread_id": thread_id}})
+def run_task(task: str, thread_id: str, correlation_id: str | None = None):
+    return workflow.invoke({"task": task, "correlation_id": correlation_id or thread_id}, config={"configurable": {"thread_id": thread_id}})
 
 def resume_review(thread_id: str, decision: dict):
     return workflow.invoke(Command(resume=decision), config={"configurable": {"thread_id": thread_id}})
