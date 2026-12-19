@@ -1,7 +1,12 @@
 from mcp.server.fastmcp import FastMCP
-from src.services.repository import list_files, search_code, read_file, inspect_dependencies, discover_tests
+from src.services.repository import build_repository_index, list_files, search_code, read_file, inspect_dependencies, discover_tests
 
 server = FastMCP("blueoak-repository-inspector")
+
+@server.tool()
+def mcp_index_repository() -> dict:
+    """Index safe repository paths, language, symbols, docs and dependency manifests."""
+    return build_repository_index()
 
 @server.tool()
 def mcp_list_files(path_glob: str = "**/*") -> list[str]:
