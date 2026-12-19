@@ -17,7 +17,7 @@ cp .env.example .env
 uvicorn src.api.app:app --reload
 ```
 
-Set `REPOSITORY_ROOT` to the local repository to inspect. `OPENAI_API_KEY` is optional: without it, deterministic offline classification and proposal templates are used. API endpoints: `POST /assistant/tasks`, `POST /assistant/tasks/{thread_id}/review`, and `GET /health`.
+Set `REPOSITORY_ROOT` to the local repository to inspect. `OPENAI_API_KEY` is optional: without it, deterministic offline classification and proposal templates are used. API endpoints: `POST /assistant/tasks`, `POST /assistant/tasks/{thread_id}/review`, and `GET /health`. The demo `X-Actor-Role` header accepts developer, maintainer or reviewer; it is a role simulation, not production authentication.
 
 ## Controlled tools
 
@@ -32,7 +32,7 @@ Paths are resolved under the configured repository root; traversal, symlinks esc
 
 ## Tests and evaluation
 
-Run `pytest -q`, then `python evaluation/run_evaluation.py`. The 40 synthetic tasks measure deterministic navigation/localization and policy behaviour; model answer quality is reported separately and is not inferred from lexical retrieval scores. See `docs/architecture.md`, `docs/threat-model.md`, `docs/tool-registry.md` and `docs/runbook.md`.
+Run `pytest -q`, then `python evaluation/run_evaluation.py`. The 40 synthetic tasks measure local vector localization, test discovery/execution and patch-safety behaviour; model answer quality is reported separately. See `docs/architecture.md`, `docs/threat-model.md`, `docs/tool-registry.md` and `docs/runbook.md`.
 
 ## Demo
 
@@ -45,4 +45,4 @@ Run `pytest -q`, then `python evaluation/run_evaluation.py`. The 40 synthetic ta
 
 ## Limitations and resume integrity
 
-This is a simulated portfolio project, not paid client work or a production security certification. Local Git metadata is used for snapshot identity. The SQLite vector index is local and uses a lightweight feature-hash embedding baseline, not a hosted semantic embedding model. The default checkpointer is in-memory and reviewer identity is a demo header; production requires durable storage, authenticated authorization, stronger sandboxing and independent security review. A model-backed flow requires a configured provider key; offline tests do not prove live provider quality.
+This is a simulated portfolio project, not paid client work or a production security certification. Local Git metadata is used for snapshot identity. The SQLite vector index is local and uses a lightweight feature-hash embedding baseline, not a hosted semantic embedding model. The default checkpointer is in-memory and the actor-role header is a demo claim; production requires durable storage, authenticated authorization, stronger sandboxing and independent security review. A model-backed flow requires a configured provider key; offline tests do not prove live provider quality.
