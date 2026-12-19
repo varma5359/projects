@@ -46,7 +46,7 @@ def extract_claims(source: dict) -> list[dict]:
     """Extract traceable sentence-level claims from one opened source passage."""
     passage = source["passage"]
     for marker in ("!", "?", "."):
-        passage = passage.replace(marker + " ", marker + "\\n")
+        passage = passage.replace(marker + " ", marker + "\n")
     sentences = [part.strip() for part in passage.splitlines() if len(part.strip()) > 30]
     return [{
         "claim_id": f'{source["source_id"]}-C{index + 1}',
