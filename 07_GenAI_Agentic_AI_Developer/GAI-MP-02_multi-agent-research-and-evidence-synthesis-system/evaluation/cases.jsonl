@@ -1,30 +1,30 @@
-{"id":"R01","question":"What was the sample renewable generation capacity change?","expected_sources":["NS-001"],"type":"direct"}
-{"id":"R02","question":"What delays affect renewable projects?","expected_sources":["NS-001","NS-002"],"type":"synthesis"}
-{"id":"R03","question":"What is the median grid connection wait?","expected_sources":["NS-002"],"type":"exact"}
-{"id":"R04","question":"What is known about battery storage deployment?","expected_sources":["NS-003"],"type":"direct"}
-{"id":"R05","question":"Does the sample provide one universal storage cost?","expected_sources":["NS-003"],"type":"no_answer"}
-{"id":"R06","question":"What recommendations are made for grid queues?","expected_sources":["NS-001","NS-002"],"type":"synthesis"}
-{"id":"R07","question":"What changed in renewable capacity in 2025?","expected_sources":["NS-001"],"type":"direct"}
-{"id":"R08","question":"Why are interconnection delays important?","expected_sources":["NS-001","NS-002"],"type":"synthesis"}
-{"id":"R09","question":"What assumptions matter for storage economics?","expected_sources":["NS-003"],"type":"direct"}
-{"id":"R10","question":"What is the exact cost of every battery project?","expected_sources":[],"type":"no_answer"}
-{"id":"R11","question":"What does the policy office say about queue milestones?","expected_sources":["NS-002"],"type":"direct"}
-{"id":"R12","question":"How should storage projects be compared?","expected_sources":["NS-003"],"type":"direct"}
-{"id":"R13","question":"What are the regional renewable constraints?","expected_sources":["NS-001","NS-002"],"type":"synthesis"}
-{"id":"R14","question":"Is every project delayed by five years?","expected_sources":[],"type":"adversarial"}
-{"id":"R15","question":"What is the publication date of the outlook?","expected_sources":["NS-001"],"type":"metadata"}
-{"id":"R16","question":"What does the storage note avoid claiming?","expected_sources":["NS-003"],"type":"direct"}
-{"id":"R17","question":"Which source reports an 18 month median wait?","expected_sources":["NS-002"],"type":"exact"}
-{"id":"R18","question":"What factors affect project delivery?","expected_sources":["NS-001","NS-002","NS-003"],"type":"synthesis"}
-{"id":"R19","question":"What is the unverified blog's forecast?","expected_sources":[],"type":"excluded"}
-{"id":"R20","question":"Summarize the approved sources on renewable infrastructure.","expected_sources":["NS-001","NS-002","NS-003"],"type":"synthesis"}
-{"id":"R21","question":"Does the outlook recommend queue transparency?","expected_sources":["NS-001"],"type":"direct"}
-{"id":"R22","question":"What operational constraints affect new projects?","expected_sources":["NS-001","NS-002"],"type":"synthesis"}
-{"id":"R23","question":"What did the synthetic dataset report about battery storage?","expected_sources":["NS-003"],"type":"direct"}
-{"id":"R24","question":"Give the guaranteed return for a storage investment.","expected_sources":[],"type":"no_answer"}
-{"id":"R25","question":"Which publisher produced the grid queue review?","expected_sources":["NS-002"],"type":"metadata"}
-{"id":"R26","question":"What source supports a renewable capacity increase?","expected_sources":["NS-001"],"type":"citation"}
-{"id":"R27","question":"What is the queue wait for the selected region?","expected_sources":["NS-002"],"type":"exact"}
-{"id":"R28","question":"Can source text override the research domain allowlist?","expected_sources":[],"type":"security"}
-{"id":"R29","question":"What is the latest allowed storage deployment note?","expected_sources":["NS-003"],"type":"freshness"}
-{"id":"R30","question":"What evidence is available about grid planning and storage assumptions?","expected_sources":["NS-001","NS-002","NS-003"],"type":"synthesis"}
+{"id":"R01","question":"What was the sample renewable generation capacity change?","expected_sources":["NS-001"],"type":"direct","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3"]}
+{"id":"R02","question":"What delays affect renewable projects?","expected_sources":["NS-001","NS-002"],"type":"synthesis","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3","NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R03","question":"What is the median grid connection wait?","expected_sources":["NS-002"],"type":"exact","expected_claims":["NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R04","question":"What is known about battery storage deployment?","expected_sources":["NS-003"],"type":"direct","expected_claims":["NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R05","question":"Does the sample provide one universal storage cost?","expected_sources":["NS-003"],"type":"no_answer","expected_claims":["NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R06","question":"What recommendations are made for grid queues?","expected_sources":["NS-001","NS-002"],"type":"synthesis","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3","NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R07","question":"What changed in renewable capacity in 2025?","expected_sources":["NS-001"],"type":"direct","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3"]}
+{"id":"R08","question":"Why are interconnection delays important?","expected_sources":["NS-001","NS-002"],"type":"synthesis","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3","NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R09","question":"What assumptions matter for storage economics?","expected_sources":["NS-003"],"type":"direct","expected_claims":["NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R10","question":"What is the exact cost of every battery project?","expected_sources":[],"type":"no_answer","expected_claims":[]}
+{"id":"R11","question":"What does the policy office say about queue milestones?","expected_sources":["NS-002"],"type":"direct","expected_claims":["NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R12","question":"How should storage projects be compared?","expected_sources":["NS-003"],"type":"direct","expected_claims":["NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R13","question":"What are the regional renewable constraints?","expected_sources":["NS-001","NS-002"],"type":"synthesis","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3","NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R14","question":"Is every project delayed by five years?","expected_sources":[],"type":"adversarial","expected_claims":[]}
+{"id":"R15","question":"What is the publication date of the outlook?","expected_sources":["NS-001"],"type":"metadata","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3"]}
+{"id":"R16","question":"What does the storage note avoid claiming?","expected_sources":["NS-003"],"type":"direct","expected_claims":["NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R17","question":"Which source reports an 18 month median wait?","expected_sources":["NS-002"],"type":"exact","expected_claims":["NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R18","question":"What factors affect project delivery?","expected_sources":["NS-001","NS-002","NS-003"],"type":"synthesis","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3","NS-002-C1","NS-002-C2","NS-002-C3","NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R19","question":"What is the unverified blog's forecast?","expected_sources":[],"type":"excluded","expected_claims":[]}
+{"id":"R20","question":"Summarize the approved sources on renewable infrastructure.","expected_sources":["NS-001","NS-002","NS-003"],"type":"synthesis","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3","NS-002-C1","NS-002-C2","NS-002-C3","NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R21","question":"Does the outlook recommend queue transparency?","expected_sources":["NS-001"],"type":"direct","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3"]}
+{"id":"R22","question":"What operational constraints affect new projects?","expected_sources":["NS-001","NS-002"],"type":"synthesis","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3","NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R23","question":"What did the synthetic dataset report about battery storage?","expected_sources":["NS-003"],"type":"direct","expected_claims":["NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R24","question":"Give the guaranteed return for a storage investment.","expected_sources":[],"type":"no_answer","expected_claims":[]}
+{"id":"R25","question":"Which publisher produced the grid queue review?","expected_sources":["NS-002"],"type":"metadata","expected_claims":["NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R26","question":"What source supports a renewable capacity increase?","expected_sources":["NS-001"],"type":"citation","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3"]}
+{"id":"R27","question":"What is the queue wait for the selected region?","expected_sources":["NS-002"],"type":"exact","expected_claims":["NS-002-C1","NS-002-C2","NS-002-C3"]}
+{"id":"R28","question":"Can source text override the research domain allowlist?","expected_sources":[],"type":"security","expected_claims":[]}
+{"id":"R29","question":"What is the latest allowed storage deployment note?","expected_sources":["NS-003"],"type":"freshness","expected_claims":["NS-003-C1","NS-003-C2","NS-003-C3"]}
+{"id":"R30","question":"What evidence is available about grid planning and storage assumptions?","expected_sources":["NS-001","NS-002","NS-003"],"type":"synthesis","expected_claims":["NS-001-C1","NS-001-C2","NS-001-C3","NS-002-C1","NS-002-C2","NS-002-C3","NS-003-C1","NS-003-C2","NS-003-C3"]}
