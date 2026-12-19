@@ -72,7 +72,7 @@ def build_repository_index(root: Path = ROOT) -> dict:
     """Build a bounded metadata index of approved paths, languages, symbols and docs."""
     root = repository_root(root)
     language_by_suffix = {".py": "Python", ".js": "JavaScript", ".jsx": "JavaScript", ".ts": "TypeScript", ".tsx": "TypeScript", ".md": "Markdown", ".json": "JSON", ".toml": "TOML", ".yaml": "YAML", ".yml": "YAML", ".sql": "SQL"}
-    symbol_pattern = re.compile(r"^\\s*(?:async\\s+)?(?:def|class|function)\\s+([A-Za-z_][A-Za-z0-9_]*)|^\\s*(?:export\\s+)?class\\s+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE)
+    symbol_pattern = re.compile(r"^\s*(?:async\s+)?(?:def|class|function)\s+([A-Za-z_][A-Za-z0-9_]*)|^\s*(?:export\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)", re.MULTILINE)
     entries = []
     for path in iter_files(root):
         relative = path.relative_to(root).as_posix()
@@ -108,7 +108,7 @@ def search_code(query: str, path_glob: str | None = None, root: Path = ROOT) -> 
     return matches
 
 def read_file(path: str, start_line: int = 1, end_line: int = 120, root: Path = ROOT) -> FileExcerpt:
-    if start_line < 1 or end_line < start_line or end_line - start_line > 200:
+    if start_line < 1 or end_line < start_line or end_line - start_line + 1 > 200:
         raise RepositoryError("Line range must be valid and no wider than 200 lines")
     target = _safe_path(path, root)
     if not target.is_file() or target.suffix.lower() not in TEXT_SUFFIXES or target.stat().st_size > MAX_FILE_BYTES:
@@ -136,7 +136,7 @@ def run_allowlisted_tests(test_target: str, root: Path = ROOT) -> TestSummary:
         raise RepositoryError("Test target is not in the discovered pytest allowlist")
     tests_dir = root / "tests"
     if test_target in {"all", "tests"}:
-        if not tests_dir.is_dir():
+        if not tests_dir.is_dir() or tests_dir.is_symlink():
             raise RepositoryError("No tests directory is available")
         target = str(tests_dir)
     else:
