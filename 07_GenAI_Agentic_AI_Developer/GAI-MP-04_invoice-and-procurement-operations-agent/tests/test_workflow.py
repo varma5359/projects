@@ -47,3 +47,25 @@ def test_missing_purchase_order_becomes_review_exception(tmp_path,monkeypatch):
  result=process_invoice("missing-po.txt","missing-po-thread","ap")
  assert "__interrupt__" in result
  assert result["approval_case"]["evidence"]["match"]["variances"][0]["code"]=="MISSING_PO"
+
+def test_incomplete_extraction_requires_rejection_and_cannot_prepare_payable(tmp_path,monkeypatch):
+ import json
+ import pytest
+ import src.services.repository as repository
+ from src.workflows.graph import process_invoice,resume_invoice
+ data=tmp_path/"data"
+ (data/"invoices").mkdir(parents=True)
+ (data/"invoices"/"partial.txt").write_text(
+  "SYNTHETIC\nINVOICE_JSON: "+json.dumps({"supplier_id":"SUP-100","supplier_name":"Northwind"}),encoding="utf-8"
+ )
+ monkeypatch.setattr(repository,"DATA_DIR",data)
+ monkeypatch.setenv("PROCUREMENT_DATA_DIR",str(data))
+ monkeypatch.setenv("PROCUREMENT_DB_PATH",str(tmp_path/"cases.sqlite3"))
+ monkeypatch.setattr("src.services.cases.DB_PATH",tmp_path/"cases.sqlite3")
+ paused=process_invoice("partial.txt","partial-extraction-thread","ap")
+ assert "__interrupt__" in paused
+ assert paused["approval_case"]["invoice_number"] is None
+ with pytest.raises(ValueError,match="validated fields"):
+  resume_invoice("partial-extraction-thread","approve","finance-reviewer","reviewer")
+ rejected=resume_invoice("partial-extraction-thread","reject","finance-reviewer","reviewer")
+ assert rejected["result"]["case"]["status"]=="rejected"
