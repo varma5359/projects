@@ -1,0 +1,3 @@
+{"id":"clean-invoice","document_id":"INV-1001.txt","expected_status":"matched","expected_variances":[]}
+{"id":"price-and-overbilling","document_id":"INV-1002-EXCEPTION.txt","expected_status":"exception","expected_variances":["PRICE_VARIANCE","OVER_RECEIPT"]}
+{"id":"missing-document","document_id":"MISSING.txt","expected_status":"exception","expected_variances":["DOCUMENT_MISSING"]}
