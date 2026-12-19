@@ -1,5 +1,5 @@
 from knowledge_assistant.models import QuestionRequest, UserContext
-from knowledge_assistant.workflow import answer_question
+from knowledge_assistant.workflow import AnswerDraft, answer_question, validate_citations
 
 class FakeKnowledge:
     def search(self, query, user, top_k=8):
@@ -30,3 +30,19 @@ def test_workflow_abstains_when_no_evidence(monkeypatch):
     answer = answer_question(make_request("What is the cafeteria menu tomorrow?"), FakeKnowledge())
     assert answer.abstain is True
     assert answer.citations == []
+
+def test_workflow_abstains_when_exact_value_is_not_in_evidence(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    answer = answer_question(make_request("What is the exact pressure limit for every pump?"), FakeKnowledge())
+    assert answer.abstain is True
+
+def test_citation_must_match_source_quote():
+    evidence = [{"document_id":"pump_restart_sop","version":"2","text":"The work area must be clear."}]
+    good = AnswerDraft(answer="Keep the area clear.", citations=[{
+        "document_id":"pump_restart_sop","title":"Pump SOP","version":"2","quote":"The work area must be clear."
+    }])
+    bad = AnswerDraft(answer="The area is clear.", citations=[{
+        "document_id":"pump_restart_sop","title":"Pump SOP","version":"2","quote":"The pump is safe."
+    }])
+    assert len(validate_citations(good, evidence)) == 1
+    assert validate_citations(bad, evidence) == []
