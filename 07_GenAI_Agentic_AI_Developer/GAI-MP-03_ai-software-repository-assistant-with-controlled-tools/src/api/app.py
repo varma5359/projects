@@ -1,4 +1,5 @@
 from uuid import uuid4
+import time
 from fastapi import FastAPI, Header, HTTPException
 from src.models import TaskRequest
 from src.workflows.graph import run_task, resume_review
@@ -15,12 +16,13 @@ def create_task(request: TaskRequest, x_correlation_id: str | None = Header(defa
     thread_id = str(uuid4())
     correlation_id = x_correlation_id or str(uuid4())
     record_event("task_started", correlation_id, {"repository": request.repository})
+    started = time.perf_counter()
     try:
-        result = run_task(request.task, thread_id)
+        result = run_task(request.task, thread_id, correlation_id)
     except Exception as exc:
         record_event("task_failed", correlation_id, {"error_type": type(exc).__name__})
         raise HTTPException(status_code=400, detail="Unable to process repository task") from exc
-    record_event("task_paused_or_completed", correlation_id, {"thread_id": thread_id})
+    record_event("task_paused_or_completed", correlation_id, {"thread_id": thread_id, "latency_ms": round((time.perf_counter() - started) * 1000, 2)})
     return {"thread_id": thread_id, "correlation_id": correlation_id, "state": result}
 
 @app.post("/assistant/tasks/{thread_id}/review")
