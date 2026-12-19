@@ -1,0 +1,37 @@
+import os
+from src.models import ResearchBrief, ResearchPlan, ResearchReport
+
+def create_research_plan(brief: ResearchBrief) -> ResearchPlan:
+    if os.getenv("OPENAI_API_KEY"):
+        from langchain_openai import ChatOpenAI
+        from langchain_core.prompts import ChatPromptTemplate
+        prompt=ChatPromptTemplate.from_messages([
+            ("system","Create a concise, bounded research plan. Respect allowed/excluded domains and dates. Return only a structured plan."),
+            ("human","Research brief: {brief}")
+        ])
+        model=ChatOpenAI(model=os.getenv("CHAT_MODEL","gpt-4o-mini"),temperature=0).with_structured_output(ResearchPlan)
+        return (prompt|model).invoke({"brief":brief.model_dump_json()})
+    return ResearchPlan(search_queries=[brief.question],
+        scope_note=f"Research {brief.geography} within {brief.date_from} to {brief.date_to}.",
+        stop_conditions=["Stop at source budget","Stop when evidence is insufficient","Never use excluded domains"])
+
+def synthesize_report(brief: ResearchBrief, claims: list[dict], assessments: list[dict]) -> ResearchReport:
+    supported=[claim for claim in claims if any(
+        item["claim_id"]==claim["claim_id"] and item["status"]=="supported" for item in assessments)]
+    if os.getenv("OPENAI_API_KEY") and supported:
+        from langchain_openai import ChatOpenAI
+        from langchain_core.prompts import ChatPromptTemplate
+        prompt=ChatPromptTemplate.from_messages([
+            ("system","Write a concise research draft using only supported claims. Cite claim IDs in every factual paragraph. Do not add external facts."),
+            ("human","Brief: {brief}\nSupported evidence: {claims}")
+        ])
+        model=ChatOpenAI(model=os.getenv("CHAT_MODEL","gpt-4o-mini"),temperature=0)
+        text=model.invoke(prompt.format_messages(brief=brief.question,claims=supported)).content
+        paragraphs=[part.strip() for part in str(text).split("\n") if part.strip()]
+    else:
+        paragraphs=[f'{item["text"]} [Evidence: {item["claim_id"]}; source: {item["source_id"]}]'
+                    for item in supported]
+    return ResearchReport(title=f"Research brief: {brief.question[:80]}",
+        paragraphs=paragraphs,evidence_claim_ids=[item["claim_id"] for item in supported],
+        limitations=["Synthetic source registry only","Draft requires human review",
+                     "Unsupported claims are excluded"])
