@@ -1,5 +1,7 @@
 # Research evaluation
 
-The sample source registry contains three approved synthetic records and one intentionally excluded/unverified record. Tests verify domain/date restrictions, source provenance, exact quote matching, unsupported-claim rejection and bounded human-review transitions.
+The 30-case JSONL dataset contains direct lookups, multi-source synthesis, exact values, excluded sources, freshness, adversarial and no-answer cases. It includes gold source IDs for answerable cases.
 
-For a fuller evaluation, add at least 30 labelled research briefs and record source recall, claim support precision, unsupported-claim rate, citation validity, contradiction detection, reviewer edit/rejection rate and cost per brief. Do not report invented benchmark scores; the current test suite is a functional baseline, not a production-quality metric.
+Run `python evaluation/run_evaluation.py` to calculate Recall@3 and MRR for the deterministic lexical source-registry baseline. Results are written to `reports/baseline.json`. The report explicitly labels this as a retrieval baseline, not an LLM answer-quality or production benchmark.
+
+The workflow's unit/integration tests separately verify exact quote support, unsupported-claim rejection, simple contradiction detection, source policy and human approval/resume. Add independently reviewed claims and human-scored reports before reporting unsupported-claim rate, reviewer edit/rejection rate or model cost.
