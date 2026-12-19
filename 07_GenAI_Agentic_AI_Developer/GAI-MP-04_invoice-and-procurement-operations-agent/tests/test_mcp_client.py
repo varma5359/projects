@@ -14,6 +14,7 @@ def test_mcp_discovers_and_calls_role_scoped_procurement_tools():
         "fetch_goods_receipt_mcp",
         "calculate_invoice_variance_mcp",
         "create_exception_case",
+        "create_extraction_exception_case",
     } <= names
     result = asyncio.run(call_tool(
         "lookup_supplier_mcp",
