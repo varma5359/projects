@@ -20,6 +20,7 @@ class AssistantState(TypedDict, total=False):
     proposal: dict
     review: dict
     answer: str
+    actor_role: str
 
 def classify_node(state: AssistantState):
     plan = classify_task(state["task"], state.get("correlation_id", "local"))
@@ -31,6 +32,8 @@ def retrieve_node(state: AssistantState):
     index_result = call_tool_sync("mcp_index_repository", {})
     index_data = getattr(index_result, "structuredContent", None) or str(index_result)
     kind = state["task_type"]
+    if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")) and state.get("actor_role", "developer") not in {"maintainer", "reviewer"}:
+        raise PermissionError("Running tests requires the maintainer or reviewer role")
     allowed = {"explain": {"list_files", "search_code", "semantic_search_code", "read_file"}, "search": {"list_files", "search_code", "read_file"}, "dependencies": {"inspect_dependencies"}, "tests": {"discover_tests"}, "patch": {"search_code", "read_file"}}[kind]
     if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")):
         allowed.add("run_allowlisted_tests")
@@ -100,8 +103,8 @@ def build_workflow():
 
 workflow = build_workflow()
 
-def run_task(task: str, thread_id: str, correlation_id: str | None = None):
-    return workflow.invoke({"task": task, "correlation_id": correlation_id or thread_id}, config={"configurable": {"thread_id": thread_id}})
+def run_task(task: str, thread_id: str, correlation_id: str | None = None, actor_role: str = "developer"):
+    return workflow.invoke({"task": task, "correlation_id": correlation_id or thread_id, "actor_role": actor_role}, config={"configurable": {"thread_id": thread_id}})
 
 def resume_review(thread_id: str, decision: dict):
     return workflow.invoke(Command(resume=decision), config={"configurable": {"thread_id": thread_id}})
