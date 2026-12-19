@@ -17,4 +17,5 @@ dev = ["pytest>=8,<9", "httpx>=0.27,<1"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]\nmarkers = ["integration: starts a local MCP server process"]
+testpaths = ["tests"]
+markers = ["integration: starts a local MCP server process"]
