@@ -71,3 +71,13 @@ def test_repository_parent_named_private_does_not_hide_files(tmp_path):
     root.mkdir()
     make_repo(root)
     assert "app.py" in list_files(root=root)
+
+def test_patch_hunk_must_match_current_file(tmp_path):
+    root=make_repo(tmp_path)
+    base=snapshot_sha(root)
+    valid="diff --git a/app.py b/app.py\n--- a/app.py\n+++ b/app.py\n@@ -1,1 +1,1 @@\n-def hello():\n+def hello(name=None):\n"
+    assert validate_diff_scope(valid,base,root).valid
+    invalid=valid.replace("def hello():","def missing():")
+    result=validate_diff_scope(invalid,base,root)
+    assert not result.valid
+    assert any("context does not match" in issue for issue in result.issues)
