@@ -56,3 +56,9 @@ def test_repository_index_tracks_language_symbols_and_docs(tmp_path):
     assert "hello" in app["symbols"]
     assert any(item["is_documentation"] for item in index["files"])
     assert all(item["path"]!=".env" for item in index["files"])
+
+def test_working_tree_change_invalidates_snapshot(tmp_path):
+    root=make_repo(tmp_path)
+    before=snapshot_sha(root)
+    (root/"app.py").write_text("def changed():\n    return True\n",encoding="utf-8")
+    assert snapshot_sha(root)!=before
