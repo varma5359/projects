@@ -1,0 +1,1 @@
+[{"receipt_number":"GR-7001","po_number":"PO-7001","supplier_id":"SUP-100","lines":[{"item_code":"PAPER-A4","received_quantity":"10"},{"item_code":"PEN-BLUE","received_quantity":"5"}]},{"receipt_number":"GR-7002","po_number":"PO-7002","supplier_id":"SUP-200","lines":[{"item_code":"CABLE-USB","received_quantity":"18"}]}]
