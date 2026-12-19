@@ -4,7 +4,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.types import interrupt
 from src.agents import create_research_plan, synthesize_report, choose_search_queries
 from src.config import MAX_ROUNDS
-from src.models import ResearchBrief, EvidenceClaim
+from src.models import ResearchBrief
 from src.mcp_client import call_tool
 
 class ResearchState(TypedDict, total=False):
@@ -17,6 +17,7 @@ class ResearchState(TypedDict, total=False):
     round: int
     review: dict
     status: str
+    coverage: dict
 
 def plan_research(state):
     brief=ResearchBrief.model_validate(state["brief"])
