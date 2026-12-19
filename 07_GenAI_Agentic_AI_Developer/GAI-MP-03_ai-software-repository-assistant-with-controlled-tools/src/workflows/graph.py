@@ -22,6 +22,7 @@ class AssistantState(TypedDict, total=False):
     review: dict
     answer: str
     actor_role: str
+    correlation_id: str
 
 def classify_node(state: AssistantState):
     plan = classify_task(state["task"], state.get("correlation_id", "local"))
@@ -100,6 +101,8 @@ def synthesize_node(state: AssistantState):
     return {"answer": answer}
 
 def route_after_retrieve(state: AssistantState):
+    if state.get("result", {}).get("error"):
+        return "inspect"
     return "propose" if state["task_type"] == "patch" else "inspect"
 
 def build_workflow():
