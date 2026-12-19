@@ -17,6 +17,7 @@ class ProcurementState(TypedDict, total=False):
     actor_role: str
     correlation_id: str
     invoice: dict
+    extraction_error: dict
     match: dict
     approval_case: dict
     explanation: str
@@ -51,21 +52,54 @@ def _exception_match(invoice, code, message):
 
 
 def extract_node(state):
-    invoice = extract_invoice(state["document_id"], find_invoice(state["document_id"]), state.get("correlation_id"))
+    path = find_invoice(state["document_id"])
+    try:
+        invoice = extract_invoice(state["document_id"], path, state.get("correlation_id"))
+    except Exception as exc:
+        record_event("invoice_extraction_incomplete", state.get("correlation_id"), {
+            "document_id": state["document_id"],
+            "error_type": type(exc).__name__,
+        })
+        return {"extraction_error": {"reason": type(exc).__name__}}
     record_event("invoice_extracted", state.get("correlation_id"), {
         "document_id": state["document_id"],
         "confidence": invoice.confidence,
     })
     return {"invoice": invoice.model_dump(mode="json")}
 
-
 def validate_node(state):
+    if state.get("extraction_error"):
+        return {}
     invoice = InvoiceExtraction.model_validate(state["invoice"])
     record_event("invoice_validated", state.get("correlation_id"), {
         "invoice_number": invoice.invoice_number,
         "source_document": invoice.source_document,
     })
     return {"invoice": invoice.model_dump(mode="json")}
+
+
+def extraction_exception_node(state):
+    error = state.get("extraction_error", {})
+    case = _tool_data(call_tool_sync(
+        "create_extraction_exception_case",
+        {
+            "document_id": state["document_id"],
+            "reason": error.get("reason", "UnknownExtractionError"),
+            "actor_role": state.get("actor_role", "ap"),
+        },
+    ))
+    record_event("invoice_extraction_review_case_created", state.get("correlation_id"), {
+        "case_id": case["case_id"],
+        "document_id": state["document_id"],
+    })
+    return {
+        "approval_case": case,
+        "explanation": "Required invoice fields could not be validated. A reviewer must inspect the original document. Payable preparation is blocked until a valid invoice is extracted.",
+    }
+
+
+def route_after_validation(state):
+    return "extraction_exception" if state.get("extraction_error") else "reconcile"
 
 
 def reconcile_node(state):
@@ -163,7 +197,8 @@ def review_node(state):
 
 
 def finalize_node(state):
-    invoice = InvoiceExtraction.model_validate(state["invoice"])
+    invoice_data = state.get("invoice")
+    invoice = InvoiceExtraction.model_validate(invoice_data) if invoice_data else None
     review = state["result"]
     case = review_case(review["case_id"], review["reviewer_id"], review["decision"], invoice)
     record_event("invoice_review_finalized", state.get("correlation_id"), {
@@ -186,6 +221,7 @@ def build_workflow():
     for name, node in [
         ("extract", extract_node),
         ("validate", validate_node),
+        ("extraction_exception", extraction_exception_node),
         ("reconcile", reconcile_node),
         ("exception", exception_node),
         ("review", review_node),
@@ -194,7 +230,11 @@ def build_workflow():
         graph.add_node(name, node)
     graph.add_edge(START, "extract")
     graph.add_edge("extract", "validate")
-    graph.add_edge("validate", "reconcile")
+    graph.add_conditional_edges("validate", route_after_validation, {
+        "reconcile": "reconcile",
+        "extraction_exception": "extraction_exception",
+    })
+    graph.add_edge("extraction_exception", "review")
     graph.add_edge("reconcile", "exception")
     graph.add_edge("exception", "review")
     graph.add_edge("review", "finalize")
@@ -225,6 +265,9 @@ def resume_invoice(thread_id, decision, reviewer_id, actor_role):
         raise ValueError("Invalid decision")
     if not reviewer_id.strip():
         raise ValueError("Reviewer identity is required")
+    snapshot = workflow.get_state({"configurable": {"thread_id": thread_id}})
+    if decision == "approve" and not snapshot.values.get("invoice"):
+        raise ValueError("An invoice with validated fields is required before payable preparation")
     return workflow.invoke(
         Command(resume={"decision": decision, "reviewer_id": reviewer_id}),
         config={"configurable": {"thread_id": thread_id}},
