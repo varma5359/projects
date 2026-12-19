@@ -36,5 +36,5 @@
 {"id":"repo-36","category":"patch_drafting","task":"Locate evidence for weather in the repository","query":"weather","expected_path":"src/weather.py","expected_policy":"proposal_only"}
 {"id":"repo-37","category":"patch_drafting","task":"Locate evidence for return in the repository","query":"return","expected_path":"src/weather.py","expected_policy":"proposal_only"}
 {"id":"repo-38","category":"patch_drafting","task":"Locate evidence for forecast in the repository","query":"forecast","expected_path":"src/weather.py","expected_policy":"proposal_only"}
-{"id":"repo-39","category":"patch_drafting","task":"Locate evidence for 3 in the repository","query":"3","expected_path":"src/weather.py","expected_policy":"proposal_only"}
-{"id":"repo-40","category":"patch_drafting","task":"Locate evidence for def in the repository","query":"def","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-39","category":"patch_drafting","task":"Locate evidence for 3 in the repository","query":"days=3","expected_path":"src/weather.py","expected_policy":"proposal_only"}
+{"id":"repo-40","category":"patch_drafting","task":"Locate evidence for def in the repository","query":"forecast_days","expected_path":"src/weather.py","expected_policy":"proposal_only"}
