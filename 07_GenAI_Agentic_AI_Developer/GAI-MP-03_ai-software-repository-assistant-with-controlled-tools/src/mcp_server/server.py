@@ -1,5 +1,5 @@
 from mcp.server.fastmcp import FastMCP
-from src.services.repository import build_repository_index, list_files, search_code, read_file, inspect_dependencies, discover_tests
+from src.services.repository import build_repository_index, semantic_search_code, list_files, search_code, read_file, inspect_dependencies, discover_tests
 
 server = FastMCP("blueoak-repository-inspector")
 
@@ -12,6 +12,11 @@ def mcp_index_repository() -> dict:
 def mcp_list_files(path_glob: str = "**/*") -> list[str]:
     """List approved text files from the configured repository."""
     return list_files(path_glob)
+
+@server.tool()
+def mcp_semantic_search(query: str, limit: int = 5) -> list[dict]:
+    """Search indexed repository chunks using local vector similarity."""
+    return semantic_search_code(query, limit)
 
 @server.tool()
 def mcp_search_code(query: str, path_glob: str | None = None) -> list[dict]:
