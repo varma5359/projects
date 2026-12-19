@@ -30,7 +30,11 @@ def retrieve_node(state: AssistantState):
         return {"evidence": [], "result": {"error": "Tool-call limit reached; narrow the request."}}
     index_result = call_tool_sync("mcp_index_repository", {})
     index_data = getattr(index_result, "structuredContent", None) or str(index_result)
-    selected = select_and_run_tool(state["task"], state.get("correlation_id", "local"))
+    kind = state["task_type"]
+    allowed = {"explain": {"list_files", "search_code", "read_file"}, "search": {"list_files", "search_code", "read_file"}, "dependencies": {"inspect_dependencies"}, "tests": {"discover_tests"}, "patch": {"search_code", "read_file"}}[kind]
+    if kind == "tests" and any(word in state["task"].lower() for word in ("run", "execute")):
+        allowed.add("run_allowlisted_tests")
+    selected = select_and_run_tool(state["task"], allowed, state.get("correlation_id", "local"))
     if selected:
         evidence = [{"tool": selected["tool"], "arguments": selected["arguments"], "result": selected["result"]}, {"tool": "mcp_index_repository", "result": index_data}]
     elif state["task_type"] in {"explain", "search", "patch"}:
