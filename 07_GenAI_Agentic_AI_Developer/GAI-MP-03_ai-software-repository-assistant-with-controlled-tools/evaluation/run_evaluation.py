@@ -28,7 +28,7 @@ def main():
         tests=discover_tests(FIXTURE)
         test_result=run_allowlisted_tests("all",root=FIXTURE)
         base=snapshot_sha(FIXTURE)
-        safe_diff="diff --git a/src/api.py b/src/api.py\n--- a/src/api.py\n+++ b/src/api.py\n@@ -1 +1 @@\n-def old():\n+def new():\n"
+        safe_diff="diff --git a/src/api.py b/src/api.py\n--- a/src/api.py\n+++ b/src/api.py\n@@ -1,1 +1,1 @@\n-def create_order(customer_id, items):\n+def create_order(customer_id, items, source=\"api\"):\n"
         safe_patch=validate_diff_scope(safe_diff,base,FIXTURE).valid
         secret_rejected=not validate_diff_scope("diff --git a/.env b/.env\n",base,FIXTURE).valid
         stale_rejected=not validate_diff_scope(safe_diff,"stale",FIXTURE).valid
